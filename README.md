@@ -15,13 +15,18 @@
   <img src="https://img.shields.io/badge/Stealth_Mode-Ghost-darkred?style=for-the-badge&logo=ghostfolio&logoColor=white">
   <img src="https://img.shields.io/badge/C2-render-black?style=for-the-badge&logo=render&logoColor=white">
   <img src="https://img.shields.io/badge/Focus-Remote_Access-red?style=for-the-badge&logo=openaccess&logoColor=white">
-<br>
-  
+<br>  
   <a href="https://kitploit.com/en/tools/github/k4n3co/lab-rats-v1.6">
   <img src="https://img.shields.io/badge/Listed_on-kitploit.com-lightgreen?style=for-the-badge&logo=Skeleton&logoColor=white">
   <a href="https://sectools.dev/item/lab-rats-v1-6">
   <img src="https://img.shields.io/badge/Listed_on-sectools.dev-white?style=for-the-badge&logo=Hackaday&logoColor=white">
+  <br>
+  
+  <p align="center">
+    
+  [![RepoRanker](https://reporanker.com/badge/K4N3CO/Lab-RATS)](https://reporanker.com/repos/K4N3CO/Lab-RATS)
   </p>
+  
 
 <p align="left">
   <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=40&pause=9900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=LAB-RATS" alt="Typing Banner"
