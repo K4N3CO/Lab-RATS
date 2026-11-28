@@ -634,7 +634,7 @@ https://github.com/user-attachments/assets/c3045352-ea2c-437f-9736-b0988c21a5d8
 
 ---
 
-### NEW! Masked 'One-Click' Initial Install Sequence (Samsung Flip 7)
+### Masked 'One-Click' Initial Install Sequence (Samsung Flip 7)
 
 https://github.com/user-attachments/assets/4f1722b0-f964-4d30-b315-9534e64da317
 
@@ -652,6 +652,12 @@ https://github.com/user-attachments/assets/ccaae63f-493b-44b3-a662-f9d1d2792523
 
 ---
 
+### NEW! Remote C2 Dashboard - LockScreen Bypass:
+
+https://github.com/user-attachments/assets/750fc030-000e-4067-a3ea-fbd0fccfd030
+
+---
+
 ### Remote C2 Dashboard - Covert Camera Hub:
 
 https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
@@ -663,10 +669,10 @@ https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
  />
 </p>
 
-### 00. Lab-RATS Installed on Android Device:
+### 00. Lab-RATS.apk Installed on Android Device:
 
 <details>
-  <summary>📸 View App Screenshot</summary>
+  <summary><b>📸 View App Screenshot</summary></b>
   <br>
   <img src="https://github.com/user-attachments/assets/928a2a7a-a6de-4b32-93ee-7811de3b06a2" alt="Full Web Page Screenshot" width="30%">
 </details>
