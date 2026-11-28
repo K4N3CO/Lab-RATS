@@ -630,7 +630,7 @@ Best for newer devices **running Android 16/17, Professional Fleet Management** 
 
 ### Git Clone & APK-Builder Example *(MacBook-Air M2)*:
 
-https://github.com/user-attachments/assets/035088f1-e906-48c6-a1a6-0f7dd0356276
+https://github.com/user-attachments/assets/c3045352-ea2c-437f-9736-b0988c21a5d8
 
 ---
 
