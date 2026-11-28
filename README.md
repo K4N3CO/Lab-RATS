@@ -494,7 +494,7 @@ Best for newer devices **running Android 16/17, Professional Fleet Management** 
 > **⚠️ Prerequisite**:
 > 
 > Before building the APK, you must configure an active Webhook URL to receive device communications.<br>
-**Step 1.**: Select & configure your preferred option from the section above to proceed.
+**Step 1.** Select & configure your preferred option from the section above to proceed.
 
 ## STEP 2.
 ### Build the APK (on PC)
