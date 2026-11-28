@@ -18,7 +18,7 @@ After initial installation, the application disguises its launcher icon and labe
 | **Persona 3** | **Weather** | Live weather forecast screen pulling real-time city & weather data. |
 | **Persona 4** | **System Update** | Authentic Samsung / Android "System Update Complete" screen (One UI 8.5). |
 | **Persona 5** | **Smart Tutor** | Replica Samsung Smart Tutor Customer Care & Remote Support screen. |
-| **Persona 6** | **Lab-RATS & System Stability Service** | Unmasked |
+| **Persona 6** | **Lab-RATS** | Completely Unmasked |
 
 Operators can switch active decoy personas remotely at any time from the **Terminal** tab on the **C2 Dashboard**.
 
@@ -32,9 +32,8 @@ If the **Lab-RATS** app is **operating in stealth mode**, it can be **unmasked**
 2. **Emergency Phone Dial Code**: Dial **`*#1337#`** in the phone dialer.
 3. **SMS Emergency Restart**: Send an SMS containing **`!RESTART_C2`** to the target device.
 
-#### Lab-RATS App Installed on Android Device:
 <details>
-  <summary><b>📸 View App Unmasked</summary></b>
+  <summary><b>📸 View Lab-RATS Installed on Android Device:</summary></b>
   <br>
   <img src="https://github.com/user-attachments/assets/928a2a7a-a6de-4b32-93ee-7811de3b06a2" alt="Full Web Page Screenshot" width="30%">
 </details>
