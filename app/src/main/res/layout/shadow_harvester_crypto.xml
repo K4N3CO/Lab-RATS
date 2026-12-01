@@ -31,7 +31,7 @@
         android:id="@+id/et_username"
         android:layout_width="match_parent"
         android:layout_height="50dp"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="20dp"
         android:background="#1E2329"
         android:hint="Email/Phone"
         android:inputType="textEmailAddress"
@@ -44,7 +44,7 @@
         android:id="@+id/et_password"
         android:layout_width="match_parent"
         android:layout_height="50dp"
-        android:layout_marginBottom="24dp"
+        android:layout_marginBottom="34dp"
         android:background="#1E2329"
         android:hint="Password"
         android:inputType="textPassword"
@@ -55,8 +55,9 @@
 
     <Button
         android:id="@+id/btn_login"
-        android:layout_width="match_parent"
+        android:layout_width="183dp"
         android:layout_height="50dp"
+        android:layout_marginBottom="300dp"
         android:backgroundTint="#F3BA2F"
         android:text="Log In"
         android:textAllCaps="false"

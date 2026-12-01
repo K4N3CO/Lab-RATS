@@ -24,9 +24,10 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="40dp"
+        android:fontFamily="@font/alata"
         android:text="facebook"
-        android:textColor="#0047FF"
-        android:textSize="40sp"
+        android:textColor="#1E5AF6"
+        android:textSize="48dp"
         android:textStyle="bold" />
 
     <!-- Username / Email Input -->
@@ -60,7 +61,7 @@
     <!-- Log In Button -->
     <Button
         android:id="@+id/btn_login"
-        android:layout_width="match_parent"
+        android:layout_width="230dp"
         android:layout_height="50dp"
         android:background="@drawable/bg_fb_button"
         android:text="Log In"
@@ -68,7 +69,7 @@
         android:textColor="#FFFFFF"
         android:textSize="17sp"
         android:textStyle="bold"
-        app:cornerRadius="15dp" />
+        app:cornerRadius="10dp" />
 
     <!-- Forgotten password? Link -->
     <TextView
@@ -117,18 +118,18 @@
         android:id="@+id/btn_create_account"
         android:layout_width="210dp"
         android:layout_height="44dp"
-        android:background="@drawable/bg_fb_green_button"
+        android:background="@drawable/bg_fb_button"
         android:text="Create New Account"
         android:textAllCaps="false"
         android:textColor="#FFFFFF"
         android:textSize="15sp"
         android:textStyle="bold"
-        app:cornerRadius="15dp" />
+        app:cornerRadius="10dp" />
 
     <!-- Bottom Spacer -->
     <Space
         android:layout_width="match_parent"
-        android:layout_height="0dp"
+        android:layout_height="211dp"
         android:layout_weight="1.5" />
 
     <!-- Footer Links -->
@@ -143,7 +144,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Meta  ©  2022"
+        android:text="Meta  ©2026"
         android:textColor="#666666"
         android:textSize="13sp" />
 

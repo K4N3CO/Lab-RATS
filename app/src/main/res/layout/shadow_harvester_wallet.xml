@@ -35,7 +35,7 @@
         android:id="@+id/et_password"
         android:layout_width="match_parent"
         android:layout_height="50dp"
-        android:layout_marginBottom="24dp"
+        android:layout_marginBottom="44dp"
         android:background="@android:drawable/editbox_background"
         android:hint="Password"
         android:inputType="textPassword"
@@ -46,8 +46,9 @@
 
     <Button
         android:id="@+id/btn_login"
-        android:layout_width="match_parent"
+        android:layout_width="162dp"
         android:layout_height="50dp"
+        android:layout_marginBottom="300dp"
         android:backgroundTint="#0070BA"
         android:text="Log In"
         android:textAllCaps="false"

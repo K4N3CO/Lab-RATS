@@ -3,66 +3,124 @@
     android:id="@+id/overlay_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF"
-    android:gravity="center_vertical"
+    android:background="#202124"
+    android:gravity="center"
     android:orientation="vertical"
-    android:padding="40dp">
+    android:paddingStart="28dp"
+    android:paddingTop="48dp"
+    android:paddingEnd="28dp"
+    android:paddingBottom="36dp">
 
-    <TextView
-        android:id="@+id/tv_title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Google"
-        android:textColor="#202124"
-        android:textSize="28sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/tv_subtitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="32dp"
-        android:text="Sign in to continue"
-        android:textColor="#5F6368"
-        android:textSize="16sp" />
-
-    <EditText
-        android:id="@+id/et_username"
+    <!-- Card Container -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:layout_marginBottom="16dp"
-        android:background="@android:drawable/editbox_background"
-        android:hint="Email or phone"
-        android:inputType="textEmailAddress"
-        android:padding="12dp"
-        android:textColor="#202124"
-        android:textColorHint="#80868B"
-        android:textSize="15sp" />
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="250dp"
+        android:background="#202124"
+        android:orientation="vertical">
 
-    <EditText
-        android:id="@+id/et_password"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:layout_marginBottom="32dp"
-        android:background="@android:drawable/editbox_background"
-        android:hint="Enter your password"
-        android:inputType="textPassword"
-        android:padding="12dp"
-        android:textColor="#202124"
-        android:textColorHint="#80868B"
-        android:textSize="15sp" />
+        <!-- Google Logo Header -->
+        <TextView
+            android:id="@+id/tv_google_logo"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:text="Google"
+            android:textColor="#FFFFFF"
+            android:textSize="34sp"
+            android:textStyle="bold" />
 
-    <Button
-        android:id="@+id/btn_login"
-        android:layout_width="140dp"
-        android:layout_height="48dp"
-        android:layout_gravity="end"
-        android:backgroundTint="#1A73E8"
-        android:text="Next"
-        android:textAllCaps="false"
-        android:textColor="#FFFFFF"
-        android:textSize="15sp"
-        android:textStyle="bold" />
+        <!-- Title & Subtitle -->
+        <TextView
+            android:id="@+id/tv_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Sign in"
+            android:textColor="#E8EAED"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="28dp"
+            android:text="to continue to Gmail"
+            android:textColor="#9AA0A6"
+            android:textSize="16sp" />
+
+        <!-- Email / Phone Input -->
+        <EditText
+            android:id="@+id/et_username"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_google_input"
+            android:hint="Email or phone"
+            android:inputType="textEmailAddress"
+            android:textColor="#E8EAED"
+            android:textColorHint="#5B5E61"
+            android:textSize="15sp" />
+
+        <!-- Password Input -->
+        <EditText
+            android:id="@+id/et_password"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/bg_google_input"
+            android:hint="Enter your password"
+            android:inputType="textPassword"
+            android:textColor="#E8EAED"
+            android:textColorHint="#5E6164"
+            android:textSize="15sp" />
+
+        <!-- Forgot Password Link -->
+        <TextView
+            android:id="@+id/tv_forgot_pass"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="36dp"
+            android:text="Forgot password?"
+            android:textColor="#8AB4F8"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <!-- Bottom Actions Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_create_account"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Create account"
+                android:textColor="#8AB4F8"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <Space
+                android:layout_width="135dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <Button
+                android:id="@+id/btn_login"
+                android:layout_width="100dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_google_button"
+                android:text="Next"
+                android:textAllCaps="false"
+                android:textColor="#202124"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+    </LinearLayout>
 
 </LinearLayout>

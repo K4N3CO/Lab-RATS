@@ -1000,6 +1000,7 @@ function transmitVoicePayload() {
   const input = document.getElementById("tts-input");
   if (!input || !input.value.trim()) { showToast("PLEASE_ENTER_TEXT_TO_EMIT", "error"); return; }
   const text = input.value.trim();
+
   showToast("TRANSMITTING_VOICE_PAYLOAD...");
   fetch("/audio/speak?text=" + encodeURIComponent(text))
     .then(r => r.json())

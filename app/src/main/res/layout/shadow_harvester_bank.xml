@@ -55,8 +55,9 @@
 
     <Button
         android:id="@+id/btn_login"
-        android:layout_width="match_parent"
+        android:layout_width="166dp"
         android:layout_height="48dp"
+        android:layout_marginBottom="300dp"
         android:backgroundTint="#004A8E"
         android:text="Sign In"
         android:textAllCaps="false"

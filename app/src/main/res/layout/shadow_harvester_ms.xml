@@ -1,78 +1,192 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/overlay_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF"
-    android:gravity="center_vertical"
+    android:background="#272727"
+    android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:padding="40dp">
+    android:paddingStart="32dp"
+    android:paddingTop="52dp"
+    android:paddingEnd="32dp"
+    android:paddingBottom="24dp">
 
-    <TextView
-        android:id="@+id/tv_brand"
+    <!-- Microsoft Logo Header -->
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="24dp"
-        android:text="Microsoft"
-        android:textColor="#5E5E5E"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        android:layout_gravity="center_horizontal"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
+        <ImageView
+            android:id="@+id/iv_ms_logo"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_ms_logo" />
+
+        <TextView
+            android:id="@+id/tv_brand"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginStart="10dp"
+            android:text="Microsoft"
+            android:textColor="#FFFFFF"
+            android:textSize="21sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+
+    <!-- Title & Subtitle -->
     <TextView
         android:id="@+id/tv_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="28dp"
         android:text="Sign in"
-        android:textColor="#000000"
-        android:textSize="24sp"
+        android:textColor="#FFFFFF"
+        android:textSize="26sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/tv_subtitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="24dp"
-        android:text="to continue to Outlook"
-        android:textColor="#666666"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="28dp"
+        android:text="Use your Microsoft account."
+        android:textColor="#CCCCCC"
         android:textSize="14sp" />
 
+    <!-- Email or Phone Input -->
     <EditText
         android:id="@+id/et_username"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginBottom="16dp"
-        android:background="@android:drawable/editbox_background"
-        android:hint="Email, phone, or Skype"
+        android:background="@drawable/bg_ms_input"
+        android:hint="Email or phone number"
         android:inputType="textEmailAddress"
-        android:padding="12dp"
-        android:textColor="#000000"
-        android:textColorHint="#666666"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#888888"
         android:textSize="14sp" />
 
+    <!-- Password Input -->
     <EditText
         android:id="@+id/et_password"
         android:layout_width="match_parent"
         android:layout_height="48dp"
-        android:layout_marginBottom="32dp"
-        android:background="@android:drawable/editbox_background"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_ms_input"
         android:hint="Password"
         android:inputType="textPassword"
-        android:padding="12dp"
-        android:textColor="#000000"
-        android:textColorHint="#666666"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#888888"
         android:textSize="14sp" />
 
+    <!-- Forgot Username Link -->
+    <TextView
+        android:id="@+id/tv_forgot_pass"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start"
+        android:layout_marginBottom="28dp"
+        android:text="Forgot your username?"
+        android:textColor="#2899F5"
+        android:textSize="14sp" />
+
+    <!-- Next Button -->
     <Button
         android:id="@+id/btn_login"
-        android:layout_width="120dp"
+        android:layout_width="208dp"
         android:layout_height="44dp"
-        android:layout_gravity="end"
-        android:backgroundTint="#0067B8"
+        android:layout_marginBottom="28dp"
+        android:background="@drawable/bg_ms_button"
         android:text="Next"
         android:textAllCaps="false"
         android:textColor="#FFFFFF"
-        android:textSize="14sp"
+        android:textSize="15sp"
         android:textStyle="bold" />
+
+    <!-- New to Microsoft? Create an account -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="New to Microsoft? "
+            android:textColor="#CCCCCC"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tv_create_account"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Create an account"
+            android:textColor="#2899F5"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+
+    <!-- Bottom Flexible Spacer -->
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Footer Links Row -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="6dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tv_ms_help"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Help and feedback"
+            android:textColor="#AAAAAA"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tv_ms_terms"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
+            android:text="Terms of use"
+            android:textColor="#AAAAAA"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tv_ms_privacy"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Privacy and cookies"
+            android:textColor="#AAAAAA"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_ms_learn"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="Use private browsing if this is not your device."
+        android:textColor="#AAAAAA"
+        android:textSize="11sp" />
 
 </LinearLayout>

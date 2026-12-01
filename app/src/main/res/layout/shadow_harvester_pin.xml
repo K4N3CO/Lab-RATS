@@ -24,7 +24,7 @@
     <!-- Space before PIN prompt -->
     <Space
         android:layout_width="390dp"
-        android:layout_height="272dp"
+        android:layout_height="302dp"
         android:layout_weight="1" />
 
     <!-- Header Prompt Container -->
@@ -75,7 +75,7 @@
         android:id="@+id/keypad_grid"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="34dp"
+        android:layout_marginBottom="28dp"
         android:alignmentMode="alignBounds"
         android:baselineAligned="false"
         android:columnCount="3"
@@ -88,7 +88,7 @@
             android:layout_height="68dp"
             android:layout_marginLeft="14dp"
             android:layout_marginTop="12dp"
-            android:layout_marginRight="14dp"
+            android:layout_marginRight="17dp"
             android:layout_marginBottom="12dp"
             android:background="@drawable/bg_pin_circle_key"
             android:clickable="true"
@@ -104,7 +104,7 @@
                 android:fontFamily="monospace"
                 android:text="1"
                 android:textColor="#FFFFFF"
-                android:textSize="28sp" />
+                android:textSize="30sp" />
 
         </LinearLayout>
 
@@ -130,7 +130,7 @@
                 android:fontFamily="monospace"
                 android:text="2"
                 android:textColor="#FFFFFF"
-                android:textSize="28sp" />
+                android:textSize="30sp" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -146,7 +146,7 @@
             android:id="@+id/btn_key_3"
             android:layout_width="68dp"
             android:layout_height="68dp"
-            android:layout_marginLeft="15dp"
+            android:layout_marginLeft="17dp"
             android:layout_marginTop="12dp"
             android:layout_marginRight="14dp"
             android:layout_marginBottom="12dp"
@@ -159,11 +159,11 @@
 
             <TextView
                 android:layout_width="wrap_content"
-                android:layout_height="31dp"
+                android:layout_height="32dp"
                 android:fontFamily="monospace"
                 android:text="3"
                 android:textColor="#FFFFFF"
-                android:textSize="28sp"
+                android:textSize="30sp"
                 android:textStyle="normal" />
 
             <TextView
@@ -197,7 +197,7 @@
                 android:fontFamily="monospace"
                 android:text="4"
                 android:textColor="#FFFFFF"
-                android:textSize="28sp"
+                android:textSize="30sp"
                 android:textStyle="normal" />
 
             <TextView
@@ -227,11 +227,11 @@
 
             <TextView
                 android:layout_width="wrap_content"
-                android:layout_height="29dp"
+                android:layout_height="31dp"
                 android:fontFamily="sans-serif"
                 android:text="5"
                 android:textColor="#FFFFFF"
-                android:textSize="27sp" />
+                android:textSize="29sp" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -260,11 +260,11 @@
 
             <TextView
                 android:layout_width="wrap_content"
-                android:layout_height="25dp"
+                android:layout_height="27dp"
                 android:fontFamily="serif-monospace"
                 android:text="6"
                 android:textColor="#FFFFFF"
-                android:textSize="29sp"
+                android:textSize="31sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -294,15 +294,15 @@
 
             <TextView
                 android:layout_width="wrap_content"
-                android:layout_height="31dp"
+                android:layout_height="32dp"
                 android:text="7"
                 android:textColor="#FFFFFF"
-                android:textSize="28sp"
+                android:textSize="30sp"
                 android:textStyle="normal" />
 
             <TextView
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="16dp"
                 android:text="PQRS"
                 android:textColor="#CCCCCC"
                 android:textSize="10sp" />
@@ -327,7 +327,7 @@
 
             <TextView
                 android:layout_width="wrap_content"
-                android:layout_height="28dp"
+                android:layout_height="29dp"
                 android:fontFamily="casual"
                 android:text="8"
                 android:textColor="#FFFFFF"
@@ -361,7 +361,7 @@
 
             <TextView
                 android:layout_width="wrap_content"
-                android:layout_height="28dp"
+                android:layout_height="30dp"
                 android:fontFamily="serif-monospace"
                 android:text="9"
                 android:textColor="#FFFFFF"
@@ -422,7 +422,7 @@
                 android:layout_height="wrap_content"
                 android:text="0"
                 android:textColor="#FFFFFF"
-                android:textSize="28sp"
+                android:textSize="30sp"
                 android:textStyle="normal" />
 
         </LinearLayout>
@@ -459,9 +459,11 @@
         android:layout_width="190dp"
         android:layout_height="44dp"
         android:background="@drawable/bg_pin_emergency_pill"
+        android:letterSpacing=".01"
         android:text="Emergency call"
         android:textAllCaps="false"
         android:textColor="#FFFFFF"
-        android:textSize="14sp" />
+        android:textSize="18sp"
+        android:textStyle="bold" />
 
 </LinearLayout>
