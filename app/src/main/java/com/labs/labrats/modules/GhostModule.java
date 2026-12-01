@@ -258,7 +258,7 @@ public class GhostModule extends BaseModule {
         html.append("<div style=\"border-bottom: 1px solid rgba(0, 242, 255, 0.3); margin: 20px 0 25px 0;\"></div>");
 
         boolean isActive = IO_Persistence_Manager.getInstance() != null;
-        html.append("<div id=\"ghost-status-card\" class=\"status-card\" style=\"padding:20px; background:rgba(255,255,255,0.05); border-radius:12px; margin-bottom:25px; border:1px solid ").append(isActive ? "var(--neon-green)" : "var(--danger)").append(";\">");
+        html.append("<div id=\"ghost-status-card\" class=\"status-card\" style=\"padding:20px; background:rgba(255,255,255,0.05); border-radius:12px; margin-bottom:10px; border:1px solid ").append(isActive ? "var(--neon-green)" : "var(--danger)").append(";\">");
         html.append("<div class=\"info-label\" style=\"font-size: 0.7rem;\">GHOST_MODE_STATUS</div>");
         html.append("<div id=\"ghost-status-text\" style=\"font-size:1.1rem; font-weight:bold;\">")
             .append(isActive ? "<span style=\"color:var(--neon-green);\">UPLINK_ESTABLISHED</span>" : "<span style=\"color:var(--danger);\">OFFLINE_AWAITING_PERMISSION</span>")
@@ -269,6 +269,7 @@ public class GhostModule extends BaseModule {
         html.append("<button onclick=\"openSettings()\" class=\"btn btn-small\" style=\"margin-top:15px; border-radius:12px; padding: 10px 25px;\">OPEN_SETTINGS</button>");
         html.append("</div>");
         html.append("</div>");
+        html.append("</div>"); // Close GHOST_OPERATIONS card
 
         // --- GHOST_UTILITIES_SECTION ---
         html.append("<style>.ghost-utilities-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; width: 100%; } @media (max-width: 960px) { .ghost-utilities-grid { grid-template-columns: 1fr !important; } }</style>");
@@ -506,7 +507,6 @@ public class GhostModule extends BaseModule {
         html.append("</div>");
         html.append("</div>");
 
-        html.append("</div>");
         html.append("<script>")
             .append("function pollGhostStatus() {")
             .append("  fetch('/ghost/status').then(r => r.json()).then(data => {")

@@ -1180,7 +1180,7 @@ async function refreshTargetsTable() {
         : rawEndpoint;
 
       let row = `<tr style="background: rgba(255,255,255,0.02); border-radius: 6px;">
-        <td style="padding: 10px; color: var(--neon-cyan); font-weight: bold;">&#9999;&#65039; ${target.deviceId || 'samsung'}</td>
+        <td style="padding: 10px; color: var(--neon-cyan); font-weight: bold;">${target.deviceId || 'samsung'}</td>
         <td style="padding: 10px; color: #fff;">${target.model || 'SM-F731W'}</td>
         <td style="padding: 10px; color: #ccc;">${target.osVersion || target.os || 'Android 16'}</td>
         <td style="padding: 10px; color: #fff;">${target.battery || '100%'}</td>

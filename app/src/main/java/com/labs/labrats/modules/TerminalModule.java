@@ -148,7 +148,7 @@ public class TerminalModule extends BaseModule {
         html.append("<option value=\"max-volume\">MAXIMIZE_VOLUME</option>");
         html.append("<option value=\"silent-mode\">SILENT_MODE</option>");
         html.append("</select>");
-        html.append("<button onclick=\"deviceCmd(document.getElementById('device-cmd-selector').value)\" class=\"btn\" style=\"border-color: var(--neon-green); color: var(--neon-green); background: rgba(57, 255, 20, 0.05); width: 210px !important; margin: 0;\">EXECUTE</button>");
+        html.append("<button onclick=\"deviceCmd(document.getElementById('device-cmd-selector').value)\" class=\"btn\" style=\"border-color: var(--neon-green); color: var(--neon-green); background: rgba(57, 255, 20, 0.05); width: 130px !important; margin: 0;\">EXECUTE</button>");
         html.append("</div></div>");
 
         // 2. Force Open App
@@ -161,7 +161,7 @@ public class TerminalModule extends BaseModule {
             html.append("<option value=\"").append(app.packageName).append("\">").append(escapeHtml(app.name)).append("</option>");
         }
         html.append("</select>");
-        html.append("<button onclick=\"openApp()\" class=\"btn\" style=\"border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(0, 242, 255, 0.05); width: 210px !important; margin: 0;\">OPEN_APP</button>");
+        html.append("<button onclick=\"openApp()\" class=\"btn\" style=\"border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(0, 242, 255, 0.05); width: 130px !important; margin: 0;\">OPEN_APP</button>");
         html.append("</div></div>");
 
         // 3. Force Open URL
@@ -169,7 +169,7 @@ public class TerminalModule extends BaseModule {
         html.append("<div class=\"info-label\" style=\"text-align: left; color: var(--neon-cyan); font-size: 0.8rem;\">FORCE_OPEN_URL</div>");
         html.append("<div class=\"flex-row-pc\" style=\"justify-content: flex-start; gap: 15px;\">");
         html.append("<input id=\"target-url\" type=\"text\" placeholder=\"https://example.com\" style=\"background: rgba(4, 8, 12, 0.62); backdrop-filter: blur(5px); border: 1px solid var(--neon-cyan); color: #fff; padding: 10px; border-radius: 8px; outline: none; font-family: monospace; width: 320px; height: 45px;\">");
-        html.append("<button onclick=\"openUrl()\" class=\"btn\" style=\"border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(0, 242, 255, 0.05); width: 210px !important; margin: 0;\">EXECUTE</button>");
+        html.append("<button onclick=\"openUrl()\" class=\"btn\" style=\"border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(0, 242, 255, 0.05); width: 130px !important; margin: 0;\">EXECUTE</button>");
         html.append("</div></div>");
         html.append("</div>"); // Close DEVICE_COMMANDS card
         
