@@ -25,11 +25,11 @@ public class DeviceInfo {
         StringBuilder html = new StringBuilder();
 
         // Device Information Section
-        html.append("<div class=\"info-section\">");
-        html.append("<div class=\"info-label\" style=\"color: #3498db; margin-bottom: 15px; text-align: left; font-size: 1.4rem;\">&#128241; DEVICE_IDENTITY</div>");
-        html.append("<div style=\"border-left: 3px solid #3498db; padding-left: 15px; margin-bottom: 30px;\">");
+        html.append("<div class=\"card\" style=\"border-left: 3px solid var(--neon-cyan);\">");
+        html.append("<h2 style=\"margin: 0 0 20px 0; color: var(--neon-cyan); text-align: left; font-size: 1.6rem;\">HARDWARE_ANALYTICS <span class=\"info-trigger\" onclick=\"showInfo(event, 'HARDWARE_ANALYTICS', 'Comprehensive hardware and network telemetry extracted from the device.')\">INFO</span></h2>");
+        html.append("<div style=\"border-bottom: 1px solid rgba(0, 242, 255, 0.3); margin: 20px 0 25px 0;\"></div>");
+        html.append("<div class=\"info-label\" style=\"color: var(--neon-cyan); margin-bottom: 15px; text-align: left; font-size: 1.4rem;\">&#128241; DEVICE_IDENTITY</div>");
         html.append("<div class=\"info-grid\">");
-
         html.append(createInfoItem("Device Name", getDeviceName(c)));
         html.append(createInfoItem("Model", Build.MODEL));
         html.append(createInfoItem("Brand", Build.BRAND));
@@ -38,15 +38,12 @@ public class DeviceInfo {
         html.append(createInfoItem("Hardware", Build.HARDWARE));
         html.append(createInfoItem("Display", Build.DISPLAY));
         html.append(createInfoItem("Device ID", Build.ID));
-
-        html.append("</div></div></div>");
+        html.append("</div></div>");
 
         // System Information Section
-        html.append("<div class=\"info-section\">");
+        html.append("<div class=\"card\" style=\"border-left: 3px solid #9b59b6;\">");
         html.append("<div class=\"info-label\" style=\"color: #9b59b6; margin-bottom: 15px; text-align: left; font-size: 1.4rem;\">&#9881; SYSTEM_FINGERPRINT</div>");
-        html.append("<div style=\"border-left: 3px solid #9b59b6; padding-left: 15px; margin-bottom: 30px;\">");
         html.append("<div class=\"info-grid\">");
-
         html.append(createInfoItem("Android Version", Build.VERSION.RELEASE));
         html.append(createInfoItem("SDK Level", String.valueOf(Build.VERSION.SDK_INT)));
         html.append(createInfoItem("API Level", getAndroidVersionName(Build.VERSION.SDK_INT)));
@@ -54,15 +51,12 @@ public class DeviceInfo {
         html.append(createInfoItem("Country", Locale.getDefault().getDisplayCountry()));
         html.append(createInfoItem("Bootloader", Build.BOOTLOADER));
         html.append(createInfoItem("Build Host", Build.HOST));
-
-        html.append("</div></div></div>");
+        html.append("</div></div>");
 
         // SIM / Network Section
-        html.append("<div class=\"info-section\">");
-        html.append("<div class=\"info-label\" style=\"color: #e67e22; margin-bottom: 15px; text-align: left; font-size: 1.4rem;\">&#128225; SIM_AND_CARRIER</div>");
-        html.append("<div style=\"border-left: 3px solid #e67e22; padding-left: 15px; margin-bottom: 30px;\">");
+        html.append("<div class=\"card\" style=\"border-left: 3px solid var(--neon-orange);\">");
+        html.append("<div class=\"info-label\" style=\"color: var(--neon-orange); margin-bottom: 15px; text-align: left; font-size: 1.4rem;\">&#128225; SIM_AND_CARRIER</div>");
         html.append("<div class=\"info-grid\">");
-
         try {
             TelephonyManager tm = (TelephonyManager) c.getSystemService(Context.TELEPHONY_SERVICE);
             if (tm != null) {
@@ -81,15 +75,12 @@ public class DeviceInfo {
         } catch (Exception e) {
             html.append(createInfoItem("Network Info", "Permission denied"));
         }
-
-        html.append("</div></div></div>");
+        html.append("</div></div>");
 
         // WiFi Section
-        html.append("<div class=\"info-section\">");
-        html.append("<div class=\"info-label\" style=\"color: #1abc9c; margin-bottom: 15px; text-align: left; font-size: 1.4rem;\">&#128246; WIFI_CONNECTIVITY</div>");
-        html.append("<div style=\"border-left: 3px solid #1abc9c; padding-left: 15px; margin-bottom: 30px;\">");
+        html.append("<div class=\"card\" style=\"border-left: 3px solid var(--neon-green);\">");
+        html.append("<div class=\"info-label\" style=\"color: var(--neon-green); margin-bottom: 15px; text-align: left; font-size: 1.4rem;\">&#128246; WIFI_CONNECTIVITY</div>");
         html.append("<div class=\"info-grid\">");
-
         try {
             WifiManager wm = (WifiManager) c.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
             ConnectivityManager cm = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
@@ -116,15 +107,12 @@ public class DeviceInfo {
         } catch (Exception e) {
             html.append(createInfoItem("WiFi Info", "Permission denied"));
         }
-
-        html.append("</div></div></div>");
+        html.append("</div></div>");
 
         // Battery Section
-        html.append("<div class=\"info-section\">");
-        html.append("<div class=\"info-label\" style=\"color: #2ecc71; margin-bottom: 15px; text-align: left; font-size: 1.4rem;\">&#128267; POWER_ANALYTICS</div>");
-        html.append("<div style=\"border-left: 3px solid #2ecc71; padding-left: 15px; margin-bottom: 30px;\">");
+        html.append("<div class=\"card\" style=\"border-left: 3px solid var(--neon-yellow);\">");
+        html.append("<div class=\"info-label\" style=\"color: var(--neon-yellow); margin-bottom: 15px; text-align: left; font-size: 1.4rem;\">&#128267; POWER_ANALYTICS</div>");
         html.append("<div class=\"info-grid\">");
-
         try {
             IntentFilter iFilter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
             Intent batteryStatus = c.registerReceiver(null, iFilter);
@@ -174,15 +162,12 @@ public class DeviceInfo {
         } catch (Exception e) {
             // Ignore
         }
-
-        html.append("</div></div></div>");
+        html.append("</div></div>");
 
         // Audio Settings Section
-        html.append("<div class=\"info-section\">");
+        html.append("<div class=\"card\" style=\"border-left: 3px solid #e74c3c;\">");
         html.append("<div class=\"info-label\" style=\"color: #e74c3c; margin-bottom: 15px; text-align: left; font-size: 1.4rem;\">&#128266; ACOUSTIC_LEVELS</div>");
-        html.append("<div style=\"border-left: 3px solid #e74c3c; padding-left: 15px; margin-bottom: 30px;\">");
         html.append("<div class=\"info-grid\">");
-
         try {
             AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
             if (am != null) {
@@ -217,8 +202,7 @@ public class DeviceInfo {
         } catch (Exception e) {
             html.append(createInfoItem("Audio Info", "Unable to read"));
         }
-
-        html.append("</div></div></div>");
+        html.append("</div></div>");
 
         return html.toString();
     }
