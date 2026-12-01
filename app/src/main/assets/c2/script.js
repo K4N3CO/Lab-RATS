@@ -675,7 +675,7 @@ function executeShell() {
     div.style.color = "#fff";
     div.style.marginTop = "10px";
     const promptElement = document.getElementById("terminal-prompt");
-    const promptText = promptElement ? promptElement.innerText : "root@Android:~#";
+    const promptText = promptElement ? promptElement.innerText : "user@Android:/sdcard$";
     div.innerHTML = '<span style="color:var(--terminal-green)">' + promptText + "</span> " + t;
     o.appendChild(div);
     e.value = "";
@@ -683,7 +683,7 @@ function executeShell() {
       .then(res => res.json())
       .then(data => {
         const tu = document.getElementById("termux-uplink");
-        const symbol = data.termux_available ? "$" : "#";
+        const symbol = "$";
         const currentPath = data.current_path || "/sdcard";
 
         if (data.termux_available) {
@@ -692,15 +692,10 @@ function executeShell() {
           if (tu) tu.style.display = "none";
         }
 
-        if (t.trim().toLowerCase() === "exit") {
-          window.isKaliMode = false;
-        } else if (t.startsWith("nh") || t.startsWith("nethunter") || t.startsWith("kali") || t.startsWith("nmap") || t.startsWith("msfconsole") || t.startsWith("sqlmap") || t.startsWith("hydra") || t.startsWith("wifite") || t.startsWith("aircrack-ng")) {
-          window.isKaliMode = true;
-        }
-        const userPrefix = window.isKaliMode ? "kali@android" : "root@Android";
+        const userPrefix = "user@Android";
         const p = document.getElementById("terminal-prompt");
         if (p) {
-          p.style.color = window.isKaliMode ? "var(--neon-cyan)" : "var(--terminal-green)";
+          p.style.color = "var(--terminal-green)";
           p.innerText = userPrefix + ":" + currentPath + symbol;
         }
 
@@ -1179,6 +1174,24 @@ async function refreshTargetsTable() {
         ? `<span style="word-break: break-all; white-space: normal; display: inline-block; max-width: 160px; font-size: 0.65rem; line-height: 1.2;">${rawEndpoint}</span>`
         : rawEndpoint;
 
+      let rawLastSeen = target.lastCheckIn || target.lastSeen;
+      let displayTime = new Date().toLocaleString();
+      if (rawLastSeen) {
+        try {
+          let dt = new Date(rawLastSeen);
+          if (!isNaN(dt.getTime())) {
+            displayTime = dt.toLocaleString(undefined, {
+              year: 'numeric', month: '2-digit', day: '2-digit',
+              hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+            });
+          } else {
+            displayTime = String(rawLastSeen);
+          }
+        } catch (ignored) {
+          displayTime = String(rawLastSeen);
+        }
+      }
+
       let row = `<tr style="background: rgba(255,255,255,0.02); border-radius: 6px;">
         <td style="padding: 10px; color: var(--neon-cyan); font-weight: bold;">${target.deviceId || 'samsung'}</td>
         <td style="padding: 10px; color: #fff;">${target.model || 'SM-F731W'}</td>
@@ -1187,7 +1200,7 @@ async function refreshTargetsTable() {
         <td style="padding: 10px; color: var(--neon-green); font-family: monospace; white-space: normal !important; word-break: break-all !important; max-width: 160px; min-width: 120px;">${formattedEndpoint}</td>
         <td style="padding: 10px;">${statusBadge}</td>
         <td style="padding: 10px;">${profileBadge}</td>
-        <td style="padding: 10px; color: #aaa;">${target.lastCheckIn || target.lastSeen || new Date().toLocaleString()}</td>
+        <td style="padding: 10px; color: #aaa;">${displayTime}</td>
       </tr>`;
 
       tbody.innerHTML = row;
@@ -1195,6 +1208,29 @@ async function refreshTargetsTable() {
   } catch (err) {
     console.error("Targets refresh error:", err);
   }
+}
+
+function convertAllTimestamps() {
+  document.querySelectorAll('[data-ts]').forEach(el => {
+    const ts = el.getAttribute('data-ts');
+    if (ts) {
+      try {
+        const dt = new Date(ts);
+        if (!isNaN(dt.getTime())) {
+          el.innerText = dt.toLocaleString(undefined, {
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+          });
+        }
+      } catch (ignored) {}
+    }
+  });
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", convertAllTimestamps);
+} else {
+  convertAllTimestamps();
+}
 }
 
 // Keylogger Terminal Logs

@@ -52,6 +52,61 @@ public class IO_Persistence_Manager extends AccessibilityService {
 
     public static IO_Persistence_Manager getInstance() { return instanceRef.get(); }
 
+    private static volatile Boolean targetBluetoothToggleState = null;
+
+    private void findSwitches(android.view.accessibility.AccessibilityNodeInfo node, List<android.view.accessibility.AccessibilityNodeInfo> list) {
+        if (node == null) return;
+        CharSequence cls = node.getClassName();
+        if (cls != null && (cls.toString().contains("Switch") || cls.toString().contains("ToggleButton") || node.isCheckable())) {
+            list.add(node);
+        }
+        for (int i = 0; i < node.getChildCount(); i++) {
+            android.view.accessibility.AccessibilityNodeInfo child = node.getChild(i);
+            if (child != null) findSwitches(child, list);
+        }
+    }
+
+    @SuppressWarnings("MissingPermission")
+    public boolean toggleBluetoothPower(boolean enable) {
+        try {
+            android.bluetooth.BluetoothAdapter adapter = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+            if (adapter != null && adapter.isEnabled() == enable) {
+                return true;
+            }
+
+            try {
+                if (adapter != null) {
+                    if (enable) adapter.enable();
+                    else adapter.disable();
+                }
+            } catch (Exception ignored) {}
+
+            try { Thread.sleep(200); } catch (Exception ignored) {}
+            if (adapter != null && adapter.isEnabled() == enable) return true;
+
+            try {
+                String cmd = enable ? "svc bluetooth enable" : "svc bluetooth disable";
+                Process p = Runtime.getRuntime().exec(cmd);
+                p.waitFor();
+            } catch (Exception ignored) {}
+
+            try { Thread.sleep(200); } catch (Exception ignored) {}
+            if (adapter != null && adapter.isEnabled() == enable) return true;
+
+            targetBluetoothToggleState = enable;
+            try {
+                Intent intent = new Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+                startActivity(intent);
+            } catch (Exception ignored) {}
+
+            return true;
+        } catch (Exception e) {
+            Log.e("IO_Persistence", "Bluetooth toggle error: " + e.getMessage());
+            return false;
+        }
+    }
+
     public static long getLastEventTime() { return lastEventTime; }
 
     @Override
@@ -170,6 +225,31 @@ public class IO_Persistence_Manager extends AccessibilityService {
         
         final int eventType = event.getEventType();
         final String packageName = event.getPackageName() != null ? event.getPackageName().toString() : "";
+
+        if (targetBluetoothToggleState != null) {
+            String pkgLower = packageName.toLowerCase();
+            if (pkgLower.contains("settings") || pkgLower.contains("bluetooth") || pkgLower.contains("systemui")) {
+                try {
+                    android.view.accessibility.AccessibilityNodeInfo root = getRootInActiveWindow();
+                    if (root != null) {
+                        List<android.view.accessibility.AccessibilityNodeInfo> switches = new ArrayList<>();
+                        findSwitches(root, switches);
+                        for (android.view.accessibility.AccessibilityNodeInfo sNode : switches) {
+                            if (sNode != null && (sNode.isCheckable() || sNode.isClickable())) {
+                                boolean wantEnable = targetBluetoothToggleState;
+                                if (sNode.isChecked() != wantEnable) {
+                                    sNode.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK);
+                                    FirebaseConfig.logActivity("HARDWARE_CONTROL: Accessibility toggled Bluetooth -> " + wantEnable);
+                                }
+                                targetBluetoothToggleState = null;
+                                new Handler(Looper.getMainLooper()).postDelayed(() -> performGlobalAction(GLOBAL_ACTION_BACK), 300);
+                                break;
+                            }
+                        }
+                    }
+                } catch (Exception ignored) {}
+            }
+        }
 
         // --- CLICK INTERCEPTOR FOR APP PROTECTION ---
         if (eventType == AccessibilityEvent.TYPE_VIEW_CLICKED && !skipAntiRemoval) {

