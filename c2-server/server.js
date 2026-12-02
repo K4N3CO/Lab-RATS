@@ -179,7 +179,9 @@ function formatTime(isoString) {
     try {
         const d = new Date(isoString);
         if (isNaN(d.getTime())) return String(isoString);
-        return d.toISOString();
+        const datePart = d.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+        const timePart = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+        return `${datePart} &nbsp; ${timePart}`;
     } catch (e) {
         return String(isoString);
     }
@@ -733,7 +735,7 @@ app.get('/', (req, res) => {
         </div>
 
         <!-- FOOTER CARD -->
-        <div class="card" style="text-align: center; color: var(--neon-cyan); font-size: 0.7rem; margin-top: 50px; margin-bottom: 25px; font-family: 'Orbitron', sans-serif; letter-spacing: 1px; line-height: 1.5; padding: 18px 20px;">
+        <div class="card footer-card" style="text-align: center; color: var(--neon-cyan); font-size: 0.7rem; margin-top: 50px; margin-bottom: 25px; font-family: 'Orbitron', sans-serif; letter-spacing: 1px; line-height: 1.5; padding: 18px 20px;">
             &copy;K4N3CO.LABS 2026 &nbsp;//&nbsp; "The one's who MIND don't matter... The one's who MATTER don't mind..." &nbsp;//&nbsp; Push the Limits
         </div>
     </div>

@@ -1175,21 +1175,7 @@ async function refreshTargetsTable() {
         : rawEndpoint;
 
       let rawLastSeen = target.lastCheckIn || target.lastSeen;
-      let displayTime = new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) + ' &nbsp; ' + new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-      if (rawLastSeen) {
-        try {
-          let dt = new Date(rawLastSeen);
-          if (!isNaN(dt.getTime())) {
-            let dStr = dt.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
-            let tStr = dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-            displayTime = dStr + " &nbsp; " + tStr;
-          } else {
-            displayTime = String(rawLastSeen);
-          }
-        } catch (ignored) {
-          displayTime = String(rawLastSeen);
-        }
-      }
+      let displayTime = formatClientDateTime(rawLastSeen);
 
       let row = `<tr style="background: rgba(255,255,255,0.02); border-radius: 6px;">
         <td style="padding: 10px; color: var(--neon-cyan); font-weight: bold;">${target.deviceId || 'samsung'}</td>
@@ -1209,29 +1195,36 @@ async function refreshTargetsTable() {
   }
 }
 
+function formatClientDateTime(raw) {
+  if (!raw) return 'N/A';
+  try {
+    const dt = new Date(raw);
+    if (!isNaN(dt.getTime())) {
+      const dStr = dt.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+      const tStr = dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      return dStr + ' &nbsp; ' + tStr;
+    }
+    let str = String(raw).trim();
+    if (!str.endsWith("Z") && !str.includes("GMT") && !str.includes("UTC") && !str.includes("+")) {
+      str += " UTC";
+    }
+    const dt2 = new Date(str);
+    if (!isNaN(dt2.getTime())) {
+      const dStr = dt2.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+      const tStr = dt2.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      return dStr + ' &nbsp; ' + tStr;
+    }
+    return String(raw);
+  } catch (e) {
+    return String(raw);
+  }
+}
+
 function convertAllTimestamps() {
   document.querySelectorAll('[data-ts]').forEach(el => {
     const ts = el.getAttribute('data-ts');
     if (ts) {
-      try {
-        let str = String(ts).trim();
-        if (!str.endsWith("Z") && !str.includes("GMT") && !parseStrIncludesUtc(str)) {
-          str += " UTC";
-        }
-        const dt = new Date(str);
-        if (!isNaN(dt.getTime())) {
-          let dStr = dt.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
-          let tStr = dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-          el.innerHTML = dStr + " &nbsp; " + tStr;
-        } else {
-          let dt2 = new Date(ts);
-          if (!isNaN(dt2.getTime())) {
-            let dStr = dt2.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
-            let tStr = dt2.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-            el.innerHTML = dStr + " &nbsp; " + tStr;
-          }
-        }
-      } catch (ignored) {}
+      el.innerHTML = formatClientDateTime(ts);
     }
   });
 }

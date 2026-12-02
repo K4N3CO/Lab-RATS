@@ -260,7 +260,7 @@ public class FirebaseConfig extends NanoHTTPD {
 
     public String getFooter() {
         return "<audio id=\"live-audio-player\" style=\"display:none;\"></audio>" +
-                "<div class=\"card\" style=\"text-align: center; color: var(--neon-cyan); font-size: 0.7rem; margin-top: 60px !important; margin-bottom: 60px !important; font-family: 'Orbitron', sans-serif; letter-spacing: 1px; line-height: 1.5; padding: 20px;\">" +
+                "<div class=\"card footer-card\" style=\"text-align: center; color: var(--neon-cyan); font-size: 0.7rem; margin-top: 60px !important; margin-bottom: 60px !important; font-family: 'Orbitron', sans-serif; letter-spacing: 1px; line-height: 1.5; padding: 20px;\">" +
                 "  <div class=\"bottom-nav\" style=\"display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%; margin-top: 0; margin-bottom: 15px; padding: 0;\">" +
                 "    <a href=\"/terminal\" class=\"bottom-nav-link\">Terminal</a>" +
                 "    <a href=\"/ghost\" class=\"bottom-nav-link\">Ghost</a>" +
