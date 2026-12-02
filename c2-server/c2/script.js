@@ -1198,20 +1198,26 @@ async function refreshTargetsTable() {
 function formatClientDateTime(raw) {
   if (!raw) return 'N/A';
   try {
-    const dt = new Date(raw);
-    if (!isNaN(dt.getTime())) {
-      const dStr = dt.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
-      const tStr = dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-      return dStr + ' &nbsp; ' + tStr;
-    }
     let str = String(raw).trim();
-    if (!str.endsWith("Z") && !str.includes("GMT") && !str.includes("UTC") && !str.includes("+")) {
-      str += " UTC";
+    if (str.endsWith("Z") || str.includes("T") || str.includes("GMT") || str.includes("+") || str.includes("UTC")) {
+      const dt = new Date(str);
+      if (!isNaN(dt.getTime())) {
+        const dStr = dt.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+        const tStr = dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+        return dStr + ' &nbsp; ' + tStr;
+      }
     }
-    const dt2 = new Date(str);
+    const utcStr = str + " UTC";
+    const dt2 = new Date(utcStr);
     if (!isNaN(dt2.getTime())) {
       const dStr = dt2.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
       const tStr = dt2.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      return dStr + ' &nbsp; ' + tStr;
+    }
+    const dt3 = new Date(raw);
+    if (!isNaN(dt3.getTime())) {
+      const dStr = dt3.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+      const tStr = dt3.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
       return dStr + ' &nbsp; ' + tStr;
     }
     return String(raw);
