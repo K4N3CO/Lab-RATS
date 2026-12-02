@@ -1175,18 +1175,14 @@ async function refreshTargetsTable() {
         : rawEndpoint;
 
       let rawLastSeen = target.lastCheckIn || target.lastSeen;
-      let displayTime = new Date().toLocaleString('en-US', {
-        month: '2-digit', day: '2-digit', year: 'numeric',
-        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
-      });
+      let displayTime = new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }) + ' &nbsp; ' + new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
       if (rawLastSeen) {
         try {
           let dt = new Date(rawLastSeen);
           if (!isNaN(dt.getTime())) {
-            displayTime = dt.toLocaleString('en-US', {
-              month: '2-digit', day: '2-digit', year: 'numeric',
-              hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
-            });
+            let dStr = dt.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+            let tStr = dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+            displayTime = dStr + " &nbsp; " + tStr;
           } else {
             displayTime = String(rawLastSeen);
           }
@@ -1220,10 +1216,9 @@ function convertAllTimestamps() {
       try {
         const dt = new Date(ts);
         if (!isNaN(dt.getTime())) {
-          el.innerText = dt.toLocaleString(undefined, {
-            year: 'numeric', month: '2-digit', day: '2-digit',
-            hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
-          });
+          let dStr = dt.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+          let tStr = dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+          el.innerHTML = dStr + " &nbsp; " + tStr;
         }
       } catch (ignored) {}
     }
