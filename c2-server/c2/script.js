@@ -1214,15 +1214,29 @@ function convertAllTimestamps() {
     const ts = el.getAttribute('data-ts');
     if (ts) {
       try {
-        const dt = new Date(ts);
+        let str = String(ts).trim();
+        if (!str.endsWith("Z") && !str.includes("GMT") && !parseStrIncludesUtc(str)) {
+          str += " UTC";
+        }
+        const dt = new Date(str);
         if (!isNaN(dt.getTime())) {
           let dStr = dt.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
           let tStr = dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
           el.innerHTML = dStr + " &nbsp; " + tStr;
+        } else {
+          let dt2 = new Date(ts);
+          if (!isNaN(dt2.getTime())) {
+            let dStr = dt2.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+            let tStr = dt2.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+            el.innerHTML = dStr + " &nbsp; " + tStr;
+          }
         }
       } catch (ignored) {}
     }
   });
+}
+function parseStrIncludesUtc(s) {
+  return s.includes("UTC") || s.includes("+");
 }
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", convertAllTimestamps);
