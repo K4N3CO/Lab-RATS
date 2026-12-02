@@ -179,7 +179,7 @@ function formatTime(isoString) {
     try {
         const d = new Date(isoString);
         if (isNaN(d.getTime())) return String(isoString);
-        return d.toISOString();
+        return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
     } catch (e) {
         return String(isoString);
     }

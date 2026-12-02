@@ -1175,23 +1175,18 @@ async function refreshTargetsTable() {
         : rawEndpoint;
 
       let rawLastSeen = target.lastCheckIn || target.lastSeen;
-      let displayTime = new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      let displayTime = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
       if (rawLastSeen) {
         try {
-          let parseStr = String(rawLastSeen).trim();
-          if (!parseStr.endsWith("Z") && !parseStr.includes("GMT") && !parseStr.includes("UTC") && !parseStr.includes("+")) {
-            parseStr += " UTC";
-          }
-          let dt = new Date(parseStr);
+          let dt = new Date(rawLastSeen);
           if (!isNaN(dt.getTime())) {
-            displayTime = dt.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+            displayTime = dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
           } else {
-            let dt2 = new Date(rawLastSeen);
-            if (!isNaN(dt2.getTime())) {
-              displayTime = dt2.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-            }
+            displayTime = String(rawLastSeen);
           }
-        } catch (ignored) {}
+        } catch (ignored) {
+          displayTime = String(rawLastSeen);
+        }
       }
 
       let row = `<tr style="background: rgba(255,255,255,0.02); border-radius: 6px;">
