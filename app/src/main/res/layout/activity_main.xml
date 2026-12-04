@@ -39,8 +39,8 @@
 
             <ImageView
                 android:id="@+id/ivHeaderBanner"
-                android:layout_width="389dp"
-                android:layout_height="282dp"
+                android:layout_width="397dp"
+                android:layout_height="304dp"
                 android:layout_gravity="center"
                 android:layout_marginBottom="10dp"
                 android:adjustViewBounds="true"
