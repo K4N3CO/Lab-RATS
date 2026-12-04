@@ -2,7 +2,7 @@
 <img src="https://img.shields.io/badge/The one's who MIND don't matter...-The one's who MATTER don't mind...-cyan?style=for-the-badge&logo=maserati&logoColor=black">
   
 <p align="center">
-<img width="1412" height="505" alt="Screenshot 2026-12-01 at 11 49 49 PM" src="https://github.com/user-attachments/assets/7d56a759-b5ae-43fe-90a2-d5a91fd94b8b" />
+<img width="1404" height="566" alt="Screenshot 2026-12-04 at 8 41 21 AM" src="https://github.com/user-attachments/assets/adca92c0-fb30-463d-a32a-0dca7c9652de" />
 
 <p align="center">
   <img src="https://img.shields.io/badge/JDK-17/21-gold?style=for-the-badge&logo=openjdk&logoColor=white">
