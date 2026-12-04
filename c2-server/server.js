@@ -688,7 +688,7 @@ app.get('/', (req, res) => {
             width: 70.4% !important;
             max-width: 772px !important;
             height: auto !important;
-            margin: 10px auto -12px auto !important;
+            margin: 10px auto -22px auto !important;
             display: block !important;
             transform: scale(1.10, 1.03) !important;
             object-fit: contain !important;
@@ -696,8 +696,9 @@ app.get('/', (req, res) => {
             top: 0 !important;
         }
         @media (max-width: 768px) {
-            .c2-header-img, .header img { transform: scale(1.35) !important; width: 100% !important; max-width: 850px !important; margin-top: 18px !important; margin-bottom: 12px !important; }
-            .header div { margin-top: 10px !important; font-size: 0.52rem !important; letter-spacing: 1px !important; }
+            .header { width: 100vw !important; margin-left: calc(-50vw + 50%) !important; margin-right: calc(-50vw + 50%) !important; padding: 0 !important; overflow: visible !important; }
+            .c2-header-img, .header img { transform: scale(1.15) !important; width: 100vw !important; max-width: 100vw !important; height: auto !important; margin-top: 10px !important; margin-bottom: -15px !important; display: block !important; }
+            .header div { margin-top: 0px !important; font-size: 0.55rem !important; letter-spacing: 1px !important; }
             .nav { margin-top: 5px !important; }
             .card { margin-top: 10px !important; }
         }
