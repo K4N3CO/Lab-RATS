@@ -686,9 +686,9 @@ app.get('/', (req, res) => {
     <style>
         .nav { margin-top: -11px !important; }
         @media (max-width: 768px) {
-            .header img { transform: none !important; width: 98% !important; max-width: 600px !important; margin-bottom: 8px !important; }
-            .header div { margin-top: 4px !important; font-size: 0.52rem !important; letter-spacing: 1px !important; }
-            .nav { margin-top: 10px !important; }
+            .header img { transform: scale(1.20) !important; width: 100% !important; max-width: 750px !important; margin-top: 12px !important; margin-bottom: 12px !important; }
+            .header div { margin-top: 10px !important; font-size: 0.52rem !important; letter-spacing: 1px !important; }
+            .nav { margin-top: 15px !important; }
             .card { margin-top: 10px !important; }
         }
         @media (min-width: 1024px) { body { zoom: 0.9; } }
