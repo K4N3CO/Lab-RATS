@@ -684,11 +684,21 @@ app.get('/', (req, res) => {
     <link href="https://fonts.googleapis.com/css2?family=Aldrich&family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/c2/style.css?v=${Date.now()}">
     <style>
-        .nav { margin-top: -11px !important; }
+        .c2-header-img {
+            width: 70.4% !important;
+            max-width: 772px !important;
+            height: auto !important;
+            margin: 10px auto -12px auto !important;
+            display: block !important;
+            transform: scale(1.10, 1.03) !important;
+            object-fit: contain !important;
+            position: relative !important;
+            top: 0 !important;
+        }
         @media (max-width: 768px) {
-            .header img { transform: scale(1.20) !important; width: 100% !important; max-width: 750px !important; margin-top: 12px !important; margin-bottom: 12px !important; }
+            .c2-header-img, .header img { transform: scale(1.35) !important; width: 100% !important; max-width: 850px !important; margin-top: 18px !important; margin-bottom: 12px !important; }
             .header div { margin-top: 10px !important; font-size: 0.52rem !important; letter-spacing: 1px !important; }
-            .nav { margin-top: 15px !important; }
+            .nav { margin-top: 5px !important; }
             .card { margin-top: 10px !important; }
         }
         @media (min-width: 1024px) { body { zoom: 0.9; } }
@@ -702,7 +712,7 @@ app.get('/', (req, res) => {
 <body>
     <div class="container" style="padding-top: 25px !important;">
         <div class="header" style="text-align:center; padding: 10px 0 0 0 !important; margin-bottom: 0;">
-            <img src="/c2/header_dashboard_v160.png?v=${Date.now()}" style="width: 70.4%; max-width: 772px; height: auto; margin: 10px auto -12px auto !important; display: block; transform: scale(1.10, 1.03); object-fit: contain; position: relative !important; top: 0 !important;" alt="LAB-RATS Header">
+            <img src="/c2/header_dashboard_v160.png?v=${Date.now()}" class="c2-header-img" alt="LAB-RATS Header">
             <div style="font-size: 0.6rem; color: var(--neon-cyan); letter-spacing: 3px; text-transform: uppercase; margin-top: 0px; margin-bottom: 8px; text-align: center;">SYSTEM STATUS: <span style="color:#39ff14;">ONLINE</span> &nbsp;//&nbsp; ACTIVE TARGETS: <span style="color:#00f2ff; font-weight:bold;">${onlineCount} / ${deviceList.length}</span> &nbsp;//&nbsp; TIMEZONE: <span id="c2-tz-display" style="color:#ffff00;">${getLocalTimezoneDisplay()}</span></div>
             <script>try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz) { const el = document.getElementById('c2-tz-display'); if (el) el.textContent = tz; } } catch(e) {}</script>
         </div>
