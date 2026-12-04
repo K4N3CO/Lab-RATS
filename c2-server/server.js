@@ -688,15 +688,15 @@ app.get('/', (req, res) => {
             width: 70.4% !important;
             max-width: 772px !important;
             height: auto !important;
-            margin-top: 65px !important;
-            margin-bottom: 10px !important;
+            margin-top: 20px !important;
+            margin-bottom: 70px !important;
             margin-left: auto !important;
             margin-right: auto !important;
             display: block !important;
             transform: scale(1.10, 1.03) !important;
             object-fit: contain !important;
             position: relative !important;
-            top: 0 !important;
+            top: 60px !important;
         }
         @media (max-width: 768px) {
             .header { width: 100vw !important; margin-left: calc(-50vw + 50%) !important; margin-right: calc(-50vw + 50%) !important; padding: 0 !important; overflow: visible !important; }
