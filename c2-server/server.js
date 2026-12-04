@@ -688,19 +688,16 @@ app.get('/', (req, res) => {
             width: 70.4% !important;
             max-width: 772px !important;
             height: auto !important;
-            margin-top: 20px !important;
-            margin-bottom: 70px !important;
-            margin-left: auto !important;
-            margin-right: auto !important;
+            margin: 0 auto -65px auto !important;
             display: block !important;
             transform: scale(1.10, 1.03) !important;
             object-fit: contain !important;
             position: relative !important;
-            top: 60px !important;
+            top: 0 !important;
         }
         @media (max-width: 768px) {
             .header { width: 100vw !important; margin-left: calc(-50vw + 50%) !important; margin-right: calc(-50vw + 50%) !important; padding: 0 !important; overflow: visible !important; }
-            .c2-header-img, .header img { transform: scale(1.15) !important; width: 100vw !important; max-width: 100vw !important; height: auto !important; margin-top: 40px !important; margin-bottom: -15px !important; display: block !important; }
+            .c2-header-img, .header img { transform: scale(1.15) !important; width: 100vw !important; max-width: 100vw !important; height: auto !important; margin-top: 10px !important; margin-bottom: -15px !important; display: block !important; }
             .header div { margin-top: 0px !important; font-size: 0.55rem !important; letter-spacing: 1px !important; }
             .nav { margin-top: 5px !important; }
             .card { margin-top: 10px !important; }
@@ -714,14 +711,14 @@ app.get('/', (req, res) => {
     </style>
 </head>
 <body>
-    <div class="container" style="padding-top: 35px !important;">
-        <div class="header" style="text-align:center; padding-top: 35px !important; margin-bottom: 0;">
+    <div class="container" style="padding-top: 10px !important;">
+        <div class="header" style="text-align:center; padding-top: 0px !important; margin-bottom: 0;">
             <img src="/c2/header_dashboard_v160.png?v=${Date.now()}" class="c2-header-img" alt="LAB-RATS Header">
             <div style="font-size: 0.6rem; color: var(--neon-cyan); letter-spacing: 3px; text-transform: uppercase; margin-top: 0px; margin-bottom: 8px; text-align: center;">SYSTEM STATUS: <span style="color:#39ff14;">ONLINE</span> &nbsp;//&nbsp; ACTIVE TARGETS: <span style="color:#00f2ff; font-weight:bold;">${onlineCount} / ${deviceList.length}</span> &nbsp;//&nbsp; TIMEZONE: <span id="c2-tz-display" style="color:#ffff00;">${getLocalTimezoneDisplay()}</span></div>
             <script>try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz) { const el = document.getElementById('c2-tz-display'); if (el) el.textContent = tz; } } catch(e) {}</script>
         </div>
 
-        <div class="card" style="margin-top: 15px; border-left: 3px solid var(--neon-cyan); padding-bottom: 20px !important; margin-bottom: 25px !important;">
+        <div class="card" style="margin-top: 0px !important; border-left: 3px solid var(--neon-cyan); padding-bottom: 20px !important; margin-bottom: 25px !important;">
             <h2 style="text-align: center; color: var(--neon-cyan); margin-bottom: 20px;">CONNECTED_TARGETS</h2>
             <div style="width: 100%; overflow-x: auto; margin-bottom: 15px;">
                 <table>
