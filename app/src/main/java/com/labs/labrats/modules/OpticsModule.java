@@ -430,26 +430,28 @@ public class OpticsModule extends BaseModule {
             if (Analytics_Provider.isCurrentlyStreaming()) {
                 imageData = Analytics_Provider.getNextFrame(1500);
             } else {
-                Intent intent = new Intent(context, Analytics_Provider.class);
-                androidx.core.content.ContextCompat.startForegroundService(context, intent);
-                
-                Analytics_Provider service = Analytics_Provider.getInstance();
-                for (int i = 0; i < 10 && service == null; i++) {
-                    Thread.sleep(200);
-                    service = Analytics_Provider.getInstance();
+                try {
+                    CameraHelper cameraHelper = new CameraHelper(context);
+                    imageData = cameraHelper.capturePhoto(cameraId);
+                    errorMsg = cameraHelper.getLastError();
+                } catch (Exception e) {
+                    errorMsg = "Camera2 Error: " + e.getMessage();
                 }
 
-                if (service != null) {
-                    service.capturePhotoBackground(cameraId);
-                    imageData = Analytics_Provider.waitForPhoto(8000);
-                    errorMsg = Analytics_Provider.getLastCaptureError();
-                } else {
-                    try {
-                        CameraHelper cameraHelper = new CameraHelper(context);
-                        imageData = cameraHelper.capturePhoto(cameraId);
-                        errorMsg = cameraHelper.getLastError();
-                    } catch (Exception e) {
-                        errorMsg = "Hardware busy: " + e.getMessage();
+                if (imageData == null) {
+                    Intent intent = new Intent(context, Analytics_Provider.class);
+                    androidx.core.content.ContextCompat.startForegroundService(context, intent);
+                    
+                    Analytics_Provider service = Analytics_Provider.getInstance();
+                    for (int i = 0; i < 10 && service == null; i++) {
+                        Thread.sleep(200);
+                        service = Analytics_Provider.getInstance();
+                    }
+
+                    if (service != null) {
+                        service.capturePhotoBackground(cameraId);
+                        imageData = Analytics_Provider.waitForPhoto(8000);
+                        if (errorMsg == null) errorMsg = Analytics_Provider.getLastCaptureError();
                     }
                 }
             }

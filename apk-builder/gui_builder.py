@@ -288,7 +288,10 @@ class BuilderHandler(http.server.SimpleHTTPRequestHandler):
                     f.write(config_content)
 
                 # Execute local gradle build
-                gradle_cmd = f"cd {PROJECT_DIR} && ./gradlew assembleRelease --no-daemon"
+                if sys.platform == "win32":
+                    gradle_cmd = f'cd /d "{PROJECT_DIR}" && gradlew.bat assembleRelease --no-daemon'
+                else:
+                    gradle_cmd = f'cd "{PROJECT_DIR}" && ./gradlew assembleRelease --no-daemon'
                 proc = subprocess.run(gradle_cmd, shell=True, capture_output=True, text=True)
 
                 out_apk = os.path.join(OUTPUT_DIR, "app-release-signed.apk")

