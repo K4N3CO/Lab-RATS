@@ -41,8 +41,8 @@ public class DeviceInfo {
         html.append("</div></div>");
 
         // System Information Section
-        html.append("<div class=\"card\" style=\"border-left: 3px solid #9b59b6;\">");
-        html.append("<div class=\"info-label\" style=\"color: #9b59b6; margin-bottom: 15px; text-align: left; font-size: 1.4rem;\">&#9881; SYSTEM_FINGERPRINT</div>");
+        html.append("<div class=\"card\" style=\"border-left: 3px solid var(--neon-cyan);\">");
+        html.append("<div class=\"info-label\" style=\"color: var(--neon-cyan); margin-bottom: 15px; text-align: left; font-size: 1.4rem;\">&#9881; SYSTEM_FINGERPRINT</div>");
         html.append("<div class=\"info-grid\">");
         html.append(createInfoItem("Android Version", Build.VERSION.RELEASE));
         html.append(createInfoItem("SDK Level", String.valueOf(Build.VERSION.SDK_INT)));
@@ -165,8 +165,8 @@ public class DeviceInfo {
         html.append("</div></div>");
 
         // Audio Settings Section
-        html.append("<div class=\"card\" style=\"border-left: 3px solid #e74c3c;\">");
-        html.append("<div class=\"info-label\" style=\"color: #e74c3c; margin-bottom: 15px; text-align: left; font-size: 1.4rem;\">&#128266; ACOUSTIC_LEVELS</div>");
+        html.append("<div class=\"card\" style=\"border-left: 3px solid var(--danger);\">");
+        html.append("<div class=\"info-label\" style=\"color: var(--danger); margin-bottom: 15px; text-align: left; font-size: 1.4rem;\">&#128266; ACOUSTIC_LEVELS</div>");
         html.append("<div class=\"info-grid\">");
         try {
             AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
