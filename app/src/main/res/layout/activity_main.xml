@@ -39,12 +39,12 @@
 
             <ImageView
                 android:id="@+id/ivHeaderBanner"
-                android:layout_width="503dp"
-                android:layout_height="364dp"
+                android:layout_width="411dp"
+                android:layout_height="319dp"
                 android:layout_gravity="center"
                 android:layout_marginTop="-30dp"
-                android:layout_marginRight="7dp"
-                android:layout_marginBottom="-40dp"
+                android:layout_marginRight="3dp"
+                android:layout_marginBottom="5dp"
                 android:adjustViewBounds="true"
                 android:scaleType="fitCenter"
                 android:src="@drawable/header"
