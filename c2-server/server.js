@@ -699,10 +699,11 @@ app.get('/', (req, res) => {
             top: 0 !important;
         }
         @media (max-width: 768px) {
-            .header { width: 100vw !important; margin-left: calc(-50vw + 50%) !important; margin-right: calc(-50vw + 50%) !important; padding: 0 !important; overflow: visible !important; }
-            .c2-header-img, .header img { transform: scale(1.15) !important; width: 100vw !important; max-width: 100vw !important; height: auto !important; margin-top: 10px !important; margin-bottom: -15px !important; display: block !important; }
+            .container { padding-top: 15px !important; }
+            .header { width: 100% !important; margin: 0 auto !important; padding: 0 !important; }
+            .c2-header-img, .header img { transform: none !important; width: 82% !important; max-width: 360px !important; height: auto !important; margin: -10px auto 5px auto !important; display: block !important; }
             .header div { margin-top: 0px !important; font-size: 0.55rem !important; letter-spacing: 1px !important; }
-            .nav { margin-top: 5px !important; }
+            .nav { margin-top: 10px !important; }
             .card { margin-top: 10px !important; }
         }
         @media (min-width: 1024px) { body { zoom: 0.9; } }
