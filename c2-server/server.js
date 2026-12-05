@@ -685,10 +685,13 @@ app.get('/', (req, res) => {
     <link rel="stylesheet" href="/c2/style.css?v=${Date.now()}">
     <style>
         .c2-header-img {
-            width: 70.4% !important;
-            max-width: 772px !important;
+            width: 59.8% !important;
+            max-width: 656px !important;
             height: auto !important;
-            margin: -40px auto -15px auto !important;
+            margin-top: 0px !important;
+            margin-bottom: 20px !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
             display: block !important;
             transform: scale(1.10, 1.03) !important;
             object-fit: contain !important;
@@ -711,7 +714,7 @@ app.get('/', (req, res) => {
     </style>
 </head>
 <body>
-    <div class="container" style="padding-top: 10px !important;">
+    <div class="container" style="padding-top: 2cm !important;">
         <div class="header" style="text-align:center; padding-top: 0px !important; margin-bottom: 0;">
             <img src="/c2/header_dashboard_v160.png?v=${Date.now()}" class="c2-header-img" alt="LAB-RATS Header">
             <div style="font-size: 0.6rem; color: var(--neon-cyan); letter-spacing: 3px; text-transform: uppercase; margin-top: 0px; margin-bottom: 8px; text-align: center;">SYSTEM STATUS: <span style="color:#39ff14;">ONLINE</span> &nbsp;//&nbsp; ACTIVE TARGETS: <span style="color:#00f2ff; font-weight:bold;">${onlineCount} / ${deviceList.length}</span> &nbsp;//&nbsp; TIMEZONE: <span id="c2-tz-display" style="color:#ffff00;">${getLocalTimezoneDisplay()}</span></div>
