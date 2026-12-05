@@ -701,7 +701,7 @@ app.get('/', (req, res) => {
         @media (max-width: 768px) {
             .container { padding-top: 15px !important; }
             .header { width: 100% !important; margin: 0 auto !important; padding: 0 !important; }
-            .c2-header-img, .header img { transform: none !important; width: 82% !important; max-width: 360px !important; height: auto !important; margin: -10px auto 5px auto !important; display: block !important; }
+            .c2-header-img, .header img { transform: none !important; width: 98% !important; max-width: 470px !important; height: auto !important; margin: -10px auto 5px auto !important; display: block !important; }
             .header div { margin-top: 0px !important; font-size: 0.55rem !important; letter-spacing: 1px !important; }
             .nav { margin-top: 10px !important; }
             .card { margin-top: 10px !important; }
