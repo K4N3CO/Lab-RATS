@@ -72,6 +72,7 @@ public class FirebaseConfig extends NanoHTTPD {
     private static final List<String> systemLogs = java.util.Collections.synchronizedList(new java.util.LinkedList<>());
     private static boolean logsLoaded = false;
     private static Context staticContext;
+    public static Context getStaticContext() { return staticContext; }
     private static final java.util.concurrent.atomic.AtomicLong lastLogSaveTime = new java.util.concurrent.atomic.AtomicLong(0);
     private static final SimpleDateFormat logTimeFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
 
