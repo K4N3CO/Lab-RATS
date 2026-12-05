@@ -77,20 +77,20 @@ public class TerminalModule extends BaseModule {
         html.append("</div>");
 
         // Connected Target Table inside System Monitor Card
-        html.append("<div style=\"width: 100%; overflow-x: auto; margin-top: 15px; margin-bottom: 10px; border-radius: 12px; border: 1px solid rgba(0, 242, 255, 0.25); background: rgba(0, 0, 0, 0.4); padding: 15px; padding-bottom: 12px; box-sizing: border-box;\">");
-        html.append("<div style=\"font-size: 0.75rem; color: var(--neon-cyan); letter-spacing: 2px; font-weight: bold; text-transform: uppercase; margin-bottom: 12px;\">CONNECTED TARGET <span style=\"color:#888; font-size:0.65rem; font-weight:normal;\">(LIVE AUTO-REFRESH 20s)</span></div>");
+        html.append("<div style=\"width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 15px; margin-bottom: 10px; border-radius: 12px; border: 1px solid rgba(0, 242, 255, 0.25); background: rgba(0, 0, 0, 0.4); padding: 12px 15px; box-sizing: border-box;\">");
+        html.append("<div style=\"font-size: 0.75rem; color: var(--neon-cyan); letter-spacing: 2px; font-weight: bold; text-transform: uppercase; margin-bottom: 12px; white-space: nowrap;\">CONNECTED TARGET <span style=\"color:#888; font-size:0.65rem; font-weight:normal;\">(LIVE AUTO-REFRESH 20s)</span></div>");
 
-        html.append("<table style=\"width: 100%; border-collapse: separate; border-spacing: 0 4px; font-family: monospace; font-size: 0.75rem; text-align: left;\">");
+        html.append("<table style=\"width: 100%; border-collapse: separate; border-spacing: 0 4px; font-family: monospace; font-size: 0.75rem; text-align: left; white-space: nowrap;\">");
         html.append("<thead>");
         html.append("<tr style=\"color: var(--neon-cyan); text-transform: uppercase; font-size: 0.7rem; border-bottom: 1px solid rgba(0,242,255,0.2);\">");
-        html.append("<th style=\"padding: 8px 10px;\">DEVICE ID</th>");
-        html.append("<th style=\"padding: 8px 10px;\">MODEL</th>");
-        html.append("<th style=\"padding: 8px 10px;\">OS VERSION</th>");
-        html.append("<th style=\"padding: 8px 10px;\">BATTERY</th>");
-        html.append("<th style=\"padding: 8px 10px;\">ENDPOINT IP</th>");
-        html.append("<th style=\"padding: 8px 10px;\">STATUS</th>");
-        html.append("<th style=\"padding: 8px 10px;\">PROFILE</th>");
-        html.append("<th style=\"padding: 8px 10px;\">LAST CHECK-IN</th>");
+        html.append("<th style=\"padding: 8px 10px; white-space: nowrap !important;\">DEVICE ID</th>");
+        html.append("<th style=\"padding: 8px 10px; white-space: nowrap !important;\">MODEL</th>");
+        html.append("<th style=\"padding: 8px 10px; white-space: nowrap !important;\">OS VERSION</th>");
+        html.append("<th style=\"padding: 8px 10px; white-space: nowrap !important;\">BATTERY</th>");
+        html.append("<th style=\"padding: 8px 10px; white-space: nowrap !important;\">ENDPOINT IP</th>");
+        html.append("<th style=\"padding: 8px 10px; white-space: nowrap !important;\">STATUS</th>");
+        html.append("<th style=\"padding: 8px 10px; white-space: nowrap !important;\">PROFILE</th>");
+        html.append("<th style=\"padding: 8px 10px; white-space: nowrap !important;\">LAST CHECK-IN</th>");
         html.append("</tr>");
         html.append("</thead>");
         html.append("<tbody id=\"targets-table-body\">");

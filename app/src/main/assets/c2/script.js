@@ -1170,22 +1170,20 @@ async function refreshTargetsTable() {
         : '<span style="color:var(--neon-green); font-weight:bold;">NORMAL</span>';
 
       let rawEndpoint = target.endpointIp || target.ip || '127.0.0.1:9191';
-      let formattedEndpoint = rawEndpoint.includes(':') && !rawEndpoint.startsWith('127.') && !rawEndpoint.includes('[')
-        ? `<span style="word-break: break-all; white-space: normal; display: inline-block; max-width: 160px; font-size: 0.65rem; line-height: 1.2;">${rawEndpoint}</span>`
-        : rawEndpoint;
+      let formattedEndpoint = `<span style="white-space: nowrap !important; font-family: monospace;">${rawEndpoint}</span>`;
 
       let rawLastSeen = target.lastCheckIn || target.lastSeen;
       let displayTime = formatClientDateTime(rawLastSeen);
 
       let row = `<tr style="background: rgba(255,255,255,0.02); border-radius: 6px;">
-        <td style="padding: 10px; color: var(--neon-cyan); font-weight: bold;">${target.deviceId || 'samsung'}</td>
-        <td style="padding: 10px; color: #fff;">${target.model || 'SM-F731W'}</td>
-        <td style="padding: 10px; color: #ccc;">${target.osVersion || target.os || 'Android 16'}</td>
-        <td style="padding: 10px; color: #fff;">${target.battery || '100%'}</td>
-        <td style="padding: 10px; color: var(--neon-green); font-family: monospace; white-space: normal !important; word-break: break-all !important; max-width: 160px; min-width: 120px;">${formattedEndpoint}</td>
-        <td style="padding: 10px;">${statusBadge}</td>
-        <td style="padding: 10px;">${profileBadge}</td>
-        <td style="padding: 10px; color: #aaa;">${displayTime}</td>
+        <td style="padding: 8px 10px; color: var(--neon-cyan); font-weight: bold; white-space: nowrap !important;">${target.deviceId || 'samsung'}</td>
+        <td style="padding: 8px 10px; color: #fff; white-space: nowrap !important;">${target.model || 'SM-F731W'}</td>
+        <td style="padding: 8px 10px; color: #ccc; white-space: nowrap !important;">${target.osVersion || target.os || 'Android 16'}</td>
+        <td style="padding: 8px 10px; color: #fff; white-space: nowrap !important;">${target.battery || '100%'}</td>
+        <td style="padding: 8px 10px; color: var(--neon-green); font-family: monospace; white-space: nowrap !important;">${formattedEndpoint}</td>
+        <td style="padding: 8px 10px; white-space: nowrap !important;">${statusBadge}</td>
+        <td style="padding: 8px 10px; white-space: nowrap !important;">${profileBadge}</td>
+        <td style="padding: 8px 10px; color: #aaa; white-space: nowrap !important;">${displayTime}</td>
       </tr>`;
 
       tbody.innerHTML = row;
