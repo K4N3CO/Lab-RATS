@@ -688,7 +688,7 @@ app.get('/', (req, res) => {
             width: 70.4% !important;
             max-width: 772px !important;
             height: auto !important;
-            margin: -10px auto -35px auto !important;
+            margin: -20px auto -15px auto !important;
             display: block !important;
             transform: scale(1.10, 1.03) !important;
             object-fit: contain !important;
