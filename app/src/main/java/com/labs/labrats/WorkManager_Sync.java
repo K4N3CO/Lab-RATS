@@ -412,11 +412,11 @@ public class WorkManager_Sync extends Service {
                 isForeground = true;
             }
 
-            // Remove from Samsung / Android 12+ "1 Active App" Recents Header
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            // Remove from Samsung / Android 12+ "1 Active App" Recents Header without killing service
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 new Handler(Looper.getMainLooper()).postDelayed(() -> {
                     try {
-                        stopForeground(true);
+                        stopForeground(STOP_FOREGROUND_DETACH);
                     } catch (Exception ignored) {}
                 }, 2000);
             }

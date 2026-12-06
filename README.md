@@ -2,7 +2,7 @@
 <img src="https://img.shields.io/badge/The one's who MIND don't matter...-The one's who MATTER don't mind...-cyan?style=for-the-badge&logo=maserati&logoColor=black">
   
 <p align="center">
-<img width="1412" height="505" alt="Screenshot 2026-12-01 at 11 49 49 PM" src="https://github.com/user-attachments/assets/7d56a759-b5ae-43fe-90a2-d5a91fd94b8b" />
+<img width="960" height="419" alt="Screenshot 2026-12-04 at 10 50 16 PM" src="https://github.com/user-attachments/assets/61440761-c895-4e30-833f-167000cd02b9" />
 
 <p align="center">
   <img src="https://img.shields.io/badge/JDK-17/21-gold?style=for-the-badge&logo=openjdk&logoColor=white">
@@ -131,11 +131,11 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
   <br>
  <strong>Execute an instant remote swap of the Lab-RATS app identity and icon using realistic, operational clones from the "Masquerade Library"</strong>:
   <ul><br>
-    <li><strong>👀 Play Protect (Default):</strong> Used for initial install it <strong>simulates a system update with masked auto permission granting</strong> to achieve <strong>highly successful installs</strong>.</li>
+    <li><strong>👀 Play Protect:</strong> Used for initial install it <strong>simulates a system update & auto-grants permissions</strong> to achieve <strong>very successful installs</strong>.</li>
     <li><strong>🧮 Calculator:</strong> Performs actual math with a <strong>tactical logic engine</strong>.</li>
     <li><strong>🌦️ Weather App:</strong> Displays <strong>real-time localized forecasts</strong> via <strong>Open-Meteo API</strong>.</li>
     <li><strong>🛡️ Software Updated:</strong> Simulates a legitimate One UI 'system has been updated' screen to <strong>build target trust</strong>.</li>
-    <li><strong>🧠 Smart Tutor:</strong> Single screen overlay that looks innocuous and easily <strong>blends into the stock samsung app lists.</strong></li>
+    <li><strong>🧠 Smart Tutor:</strong> A basic single screen overlay that easily <strong>blends into stock samsung apps list.</strong></li>
     <li><strong>🐭 Lab-Rats & System Stability Services:</strong> Completely unmasked and <strong>directly opens</strong> the C2 server interface on device.</li>
  </ul>
 </details>

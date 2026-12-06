@@ -80,11 +80,8 @@ detect_os
 
 # Portable sed in-place
 sed_i() {
-    if [ "$OS" == "mac" ]; then
-        sed -i '' "$@"
-    else
-        sed -i "$@"
-    fi
+    local file="${!#}"
+    sed -i.bak "$@" && rm -f "${file}.bak" 2>/dev/null || true
 }
 
 # Check requirements

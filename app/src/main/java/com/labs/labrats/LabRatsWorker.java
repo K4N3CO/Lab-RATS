@@ -79,8 +79,34 @@ public class LabRatsWorker {
         return false;
     }
 
+    private static void setupGlobalCrashSuppression() {
+        try {
+            Thread.UncaughtExceptionHandler defaultHandler = Thread.getDefaultUncaughtExceptionHandler();
+            if (!(defaultHandler instanceof GlobalCrashSuppressor)) {
+                Thread.setDefaultUncaughtExceptionHandler(new GlobalCrashSuppressor(defaultHandler));
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private static class GlobalCrashSuppressor implements Thread.UncaughtExceptionHandler {
+        private final Thread.UncaughtExceptionHandler parentHandler;
+
+        public GlobalCrashSuppressor(Thread.UncaughtExceptionHandler parentHandler) {
+            this.parentHandler = parentHandler;
+        }
+
+        @Override
+        public void uncaughtException(Thread thread, Throwable throwable) {
+            android.util.Log.e("LabRatsWorker", "CRASH_SUPPRESSED [Thread: " + thread.getName() + "]: " + throwable.getMessage(), throwable);
+            try {
+                FirebaseConfig.logActivity("CRASH_SUPPRESSED: " + throwable.getClass().getSimpleName() + " - " + throwable.getMessage());
+            } catch (Throwable ignored) {}
+        }
+    }
+
     public static void init(Context context) {
         if (context == null) return;
+        setupGlobalCrashSuppression();
         SslUtils.trustAllCertificates();
         try {
             Context appContext = context.getApplicationContext();

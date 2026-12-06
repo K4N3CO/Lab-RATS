@@ -463,7 +463,9 @@ const server = http.createServer((req, res) => {
                 }
 
                 // 6. Execute local Gradle compilation
-                const gradleCmd = `cd "${PROJECT_DIR}" && ./gradlew assembleRelease --no-daemon`;
+                const gradleCmd = process.platform === 'win32'
+                    ? `cd /d "${PROJECT_DIR}" && gradlew.bat assembleRelease --no-daemon`
+                    : `cd "${PROJECT_DIR}" && ./gradlew assembleRelease --no-daemon`;
                 exec(gradleCmd, (error, stdout, stderr) => {
                     const outApk = path.join(OUTPUT_DIR, 'app-release-signed.apk');
                     const buildApk = path.join(PROJECT_DIR, 'app', 'build', 'outputs', 'apk', 'release', 'app-release-unsigned.apk');

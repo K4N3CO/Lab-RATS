@@ -22,6 +22,7 @@ import subprocess
 import urllib.request
 import re
 import argparse
+import zipfile
 import xml.etree.ElementTree as ET
 
 ANDROID_NS = "http://schemas.android.com/apk/res/android"
@@ -139,8 +140,6 @@ def merge_smali_and_assets(payload_dir, target_dir):
                     df = os.path.join(target_root, f)
                     if not os.path.exists(df):
                         shutil.copy2(sf, df)
-                            if not os.path.exists(df):
-                                shutil.copy2(sf, df)
 
     # Copy Assets
     payload_assets = os.path.join(payload_dir, "assets")
@@ -384,7 +383,6 @@ def merge_manifests(payload_dir, target_dir):
     log_success(f"Manifest Surgery Complete: Injected {added_perms} permissions and {added_comps} components.")
 
 
-def find_launcher_activity(target_dir):
 def find_application_class(target_dir):
     manifest_path = os.path.join(target_dir, "AndroidManifest.xml")
     if not os.path.exists(manifest_path):
@@ -572,15 +570,6 @@ def hook_launcher_activity(target_dir, launcher_class):
 
     # 2. Hook Launcher Activity
     hook_smali_class(target_dir, launcher_class, is_app_class=False)
-{hook_code}
-    return-void
-.endmethod
-"""
-        content += new_on_create
-        log_success("Created and hooked new onCreate() method in launcher class.")
-
-    with open(smali_file, 'w', encoding='utf-8') as f:
-        f.write(content)
 
 
 def ensure_valid_keystore(keystore_path, storepass, keyalias):

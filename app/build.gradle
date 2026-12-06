@@ -37,7 +37,7 @@ android {
         minSdk 21
         targetSdk 34
         versionCode 623
-        versionName "4.1.1"
+        versionName "4.5.0"
         multiDexEnabled true
         
         def webhookUrl = (localProperties['WEBHOOK_URL'] ?: "").trim().replace("\"", "").replace("'", "")
