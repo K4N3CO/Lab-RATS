@@ -64,7 +64,6 @@ const HTML_PAGE = `<!DOCTYPE html>
         <div class="window-header" style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(0, 242, 255, 0.3); padding-bottom: 12px; margin-bottom: 15px; gap: 20px;">
             <!-- Left: Header Logo Image & APK-BUILDER Label -->
             <div style="display: flex; align-items: center; gap: 15px; flex-shrink: 0;">
-                <img src="/c2/header_dashboard.png" style="width: auto; max-height: 52px; display: block; object-fit: contain;" alt="LAB-RATS Header">
                 <div class="title-font" style="font-size: 1.35rem; font-weight: 900; letter-spacing: 4px; color: var(--neon-cyan); text-transform: uppercase; white-space: nowrap; text-shadow: 0 0 15px rgba(0, 242, 255, 0.6);">APK-BUILDER</div>
             </div>
 
