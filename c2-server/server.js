@@ -252,16 +252,12 @@ function serveLoginPage(req, res, errorMsg = '') {
 </head>
 <body>
     <div class="login-card">
-        <img src="/c2/header_dashboard_v160.png?v=${Date.now()}" style="width: 100%; max-width: 360px; height: auto; margin: 0 auto 20px auto; display: block; object-fit: contain;" alt="LAB-RATS">
         <div class="title-font">C2 OPERATOR AUTH</div>
         ${errorMsg ? `<div class="error-msg">${errorMsg}</div>` : ''}
         <form action="/login" method="POST">
             <input type="password" name="password" placeholder="ENTER C2 PASSCODE" required autofocus>
             <button type="submit">AUTHENTICATE</button>
         </form>
-    </div>
-    <div class="card" style="text-align: center; color: var(--neon-cyan); font-size: 0.7rem; margin-top: 30px; font-family: 'Orbitron', sans-serif; letter-spacing: 1px; line-height: 1.5; padding: 18px 20px; max-width: 450px; width: 100%;">
-        &copy;K4N3CO.LABS 2026 &nbsp;//&nbsp; "The one's who MIND don't matter... The one's who MATTER don't mind..." &nbsp;//&nbsp; Push the Limits
     </div>
 </body>
 </html>`;
@@ -675,7 +671,6 @@ app.get('/', (req, res) => {
 <body>
     <div class="container" style="padding-top: 25px !important;">
         <div class="header" style="text-align:center; padding: 10px 0 0 0 !important; margin-bottom: 0;">
-            <img src="/c2/header_dashboard_v160.png?v=${Date.now()}" style="width: 58.7%; max-width: 643px; height: auto; margin: 15px auto 10px auto !important; display: block; transform: scale(1.10, 1.03); object-fit: contain; position: relative !important; top: 0 !important;" alt="LAB-RATS Header">
             <div style="font-size: 0.6rem; color: var(--neon-cyan); letter-spacing: 3px; text-transform: uppercase; margin-top: 10px; margin-bottom: 20px; text-align: center;">SYSTEM STATUS: <span style="color:#39ff14;">ONLINE</span> &nbsp;//&nbsp; ACTIVE TARGETS: <span style="color:#00f2ff; font-weight:bold;">${onlineCount} / ${deviceList.length}</span> &nbsp;//&nbsp; TIMEZONE: <span id="c2-tz-display" style="color:#ffff00;">${getLocalTimezoneDisplay()}</span></div>
             <script>try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz) { const el = document.getElementById('c2-tz-display'); if (el) el.textContent = tz; } } catch(e) {}</script>
         </div>
@@ -734,10 +729,6 @@ app.get('/', (req, res) => {
             </div>
         </div>
 
-        <!-- FOOTER CARD -->
-        <div class="card footer-card" style="text-align: center; color: var(--neon-cyan); font-size: 0.7rem; margin-top: 50px; margin-bottom: 25px; font-family: 'Orbitron', sans-serif; letter-spacing: 1px; line-height: 1.5; padding: 18px 20px;">
-            &copy;K4N3CO.LABS 2026 &nbsp;//&nbsp; "The one's who MIND don't matter... The one's who MATTER don't mind..." &nbsp;//&nbsp; Push the Limits
-        </div>
     </div>
     <script>
     function showToast(e, t = "info") {
