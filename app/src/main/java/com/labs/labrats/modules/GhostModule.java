@@ -495,9 +495,9 @@ public class GhostModule extends BaseModule {
         html.append("</div>"); // Close GHOST_TOAST card
 
         // Ghost Keylogs Section
-        html.append("<div id=\"keylogger-box\" class=\"card card-keylogger\" style=\"display: block !important;\">");
+        html.append("<div id=\"keylogger-box\" class=\"card card-keylogger\" style=\"display: block !important; border-left: 3px solid var(--neon-cyan);\">");
         html.append("<div class=\"flex-header\">");
-        html.append("<h2 style=\"color:var(--neon-cyan); margin:0; font-size: 1.35rem; display: flex; align-items: center; gap: 8px;\">&#9000; GHOST_KEYLOGS <span class=\"info-trigger\" onclick=\"showInfo(event, 'GHOST_KEYLOGS', 'Real-time interception of keystrokes and system text.')\">INFO</span></h2>");
+        html.append("<h2 style=\"color:var(--neon-cyan); margin:0; font-size: 1.35rem; display: flex; align-items: center; gap: 8px;\">GHOST_KEYLOGS <span class=\"info-trigger\" onclick=\"showInfo(event, 'GHOST_KEYLOGS', 'Real-time interception of keystrokes and system text.')\">INFO</span></h2>");
         html.append("<button onclick=\"clearGhostLogs()\" class=\"btn btn-small\" style=\"border-color:var(--danger); color:var(--danger); margin:0; border-radius: 12px;\">PURGE_LOGS</button>");
         html.append("</div>");
         

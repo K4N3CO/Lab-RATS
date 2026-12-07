@@ -41,8 +41,8 @@ public class DeviceInfo {
         html.append("</div></div>");
 
         // System Information Section
-        html.append("<div class=\"card\" style=\"border-left: 3px solid var(--neon-cyan);\">");
-        html.append("<div class=\"info-label\" style=\"color: var(--neon-cyan); margin-bottom: 15px; text-align: left; font-size: 1.4rem;\">&#9881; SYSTEM_FINGERPRINT</div>");
+        html.append("<div class=\"card\" style=\"border-left: 3px solid #9333ea;\">");
+        html.append("<div class=\"info-label\" style=\"color: #a855f7; margin-bottom: 15px; text-align: left; font-size: 1.4rem;\">&#9881; SYSTEM_FINGERPRINT</div>");
         html.append("<div class=\"info-grid\">");
         html.append(createInfoItem("Android Version", Build.VERSION.RELEASE));
         html.append(createInfoItem("SDK Level", String.valueOf(Build.VERSION.SDK_INT)));

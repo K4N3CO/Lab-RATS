@@ -169,9 +169,10 @@ function showInfo(e, t, o) {
     if (parentLabel && parentLabel.style.color) {
       titleColor = parentLabel.style.color;
     } else {
-      const parentCard = triggerBtn.closest("h2, .card, .info-item, .info-section");
+      const parentCard = triggerBtn.closest("h2, h3, .card, .info-item, .info-section");
       if (parentCard) {
-        const h2El = parentCard.tagName.toLowerCase() === "h2" ? parentCard : parentCard.querySelector("h2, .info-label");
+        const tag = parentCard.tagName.toLowerCase();
+        const h2El = (tag === "h2" || tag === "h3") ? parentCard : parentCard.querySelector("h3, h2, .info-label");
         if (h2El && h2El.style.color) {
           titleColor = h2El.style.color;
         } else if (h2El) {

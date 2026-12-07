@@ -211,8 +211,8 @@ public class FirebaseConfig extends NanoHTTPD {
         // Only hide navigation on the actual login wall
         String navHtml = "";
         if (!uri.equals("/login")) {
-            navHtml = "  <div class=\"card\" style=\"margin-top: -0.5cm !important; margin-bottom: 25px !important; padding: 15px 20px !important;\">" +
-                "    <div class=\"nav\" style=\"display: flex; gap: 8px !important; flex-wrap: wrap; justify-content: center; align-items: center; margin: 0 !important; width: 100%;\">" +
+            navHtml = "  <div class=\"card\" style=\"margin-top: 14px !important; margin-bottom: 25px !important; padding: 12px 18px !important; height: auto !important; min-height: 0 !important; width: 100% !important; max-width: 1080px; margin-left: auto; margin-right: auto;\">" +
+                "    <div class=\"nav\" style=\"margin: 0 !important; padding: 0 !important;\">" +
                 "      <a href=\"/terminal\" id=\"nav-home\" class=\"" + homeActive + "\">Terminal</a>" +
                 "      <a href=\"/ghost\" id=\"nav-ghost\" class=\"" + ghostActive + "\">Ghost</a>" +
                 "      <a href=\"/camera\" id=\"nav-camera\" class=\"" + cameraActive + "\">Optics</a>" +
@@ -220,7 +220,7 @@ public class FirebaseConfig extends NanoHTTPD {
                 "      <a href=\"/exploits\" id=\"nav-exploits\" class=\"" + exploitsActive + "\">Exploits</a>" +
                 "      <a href=\"/files\" id=\"nav-files\" class=\"" + filesActive + "\">Data</a>" +
                 "      <a href=\"/intel\" id=\"nav-intel\" class=\"" + intelActive + "\">Intel</a>" +
-                "      <div class=\"nav-break\" style=\"flex-basis: 100%; height: 0;\"></div>" +
+                "      <div class=\"nav-break desktop-only-break\" style=\"flex-basis: 100%; height: 0;\"></div>" +
                 "      <a href=\"/sms\" id=\"nav-sms\" class=\"" + smsActive + "\">SMS</a>" +
                 "      <a href=\"/mms\" id=\"nav-mms\" class=\"" + mmsActive + "\">MMS</a>" +
                 "      <a href=\"/audio\" id=\"nav-audio\" class=\"" + audioActive + "\">Acoustics</a>" +
@@ -233,9 +233,14 @@ public class FirebaseConfig extends NanoHTTPD {
 
         String c2Url = com.labs.labrats.BuildConfig.WEBHOOK_URL;
         if (c2Url == null || c2Url.trim().isEmpty()) c2Url = "/c2-dashboard";
-        String renderBackBar = isRenderWebhook() ? 
-            "<div class=\"c2-top-bar\" style=\"display: flex; justify-content: flex-start; align-items: center; width: 100%; padding: 0; margin-top: 0 !important; margin-bottom: 0px !important; position: relative !important; z-index: 100 !important;\"><a href=\"" + c2Url + "\" class=\"render-c2-back-btn\">&#9166; CONNECTED TARGETS</a></div>" : "";
+        boolean isRender = isRenderWebhook();
+        String renderBackBar = isRender ? 
+            "<div class=\"c2-top-bar\" style=\"display: flex; justify-content: flex-start; align-items: center; width: 100%; padding: 0; margin-top: 0 !important; margin-bottom: 0.3cm !important; position: relative !important; z-index: 100 !important;\"><a href=\"" + c2Url + "\" class=\"render-c2-back-btn\">&#9166; CONNECTED TARGETS</a></div>" : "";
         String containerPaddingTop = "1cm";
+
+        String headerImgStyle = isRender ?
+            "width: 72.6%; max-width: 895px; height: auto; margin: 0.5cm auto 0 auto !important; display: block; background: transparent !important; border: none !important; box-shadow: none !important; filter: none !important; border-radius: 0; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; image-rendering: high-quality; transform: none !important; object-fit: contain; position: relative !important; top: 0.5cm !important;" :
+            "width: 66%; max-width: 814px; height: auto; margin: -10px auto 0 auto !important; display: block; background: transparent !important; border: none !important; box-shadow: none !important; filter: none !important; border-radius: 0; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; image-rendering: high-quality; transform: none !important; object-fit: contain; position: relative !important; top: -10px !important;";
 
         return "<!DOCTYPE html>" +
             "<html lang=\"en\">" +
@@ -245,12 +250,11 @@ public class FirebaseConfig extends NanoHTTPD {
             "<title>LAB-RATS | CORE</title>" +
             "<link href=\"https://fonts.googleapis.com/css2?family=Aldrich&family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;700;900&display=swap\" rel=\"stylesheet\">" +
             "<link rel=\"stylesheet\" href=\"/c2/style.css?v=" + System.currentTimeMillis() + "\">" +
-            "<style>.card { text-align: left !important; } .c2-top-bar { margin-top: 0 !important; margin-bottom: 0px !important; padding: 0 !important; position: relative !important; z-index: 100 !important; } .header img { top: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; } .nav { display: flex; gap: 10px !important; flex-wrap: wrap; justify-content: center; width: 100%; margin-top: 0.5cm !important; margin-bottom: 38px !important; } .nav a { font-family: 'Orbitron', sans-serif !important; padding: 14px 32px !important; font-size: 0.92rem !important; letter-spacing: 1.5px !important; border-width: 2.5px !important; border-radius: 10px !important; } .nav a.active, .bottom-nav a.active { background: #00f2ff !important; border-color: #00f2ff !important; color: #000 !important; box-shadow: 0 0 35px #00f2ff, inset 0 0 15px rgba(0,0,0,0.4) !important; font-weight: 900 !important; transform: scale(1.04); } .bottom-nav { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; width: 100%; margin-top: 12px; margin-bottom: 10px; padding: 6px 0; } .bottom-nav a { padding: 5px 12px !important; border: 1.5px solid rgba(0, 242, 255, 0.4) !important; border-radius: 8px !important; color: #00f2ff !important; text-decoration: none !important; font-family: 'Orbitron', sans-serif !important; font-weight: 700 !important; font-size: 0.62rem !important; background: rgba(0, 242, 255, 0.05) !important; transition: all 0.25s ease-in-out !important; letter-spacing: 0.4px !important; white-space: nowrap !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; min-height: 28px !important; } .bottom-nav a:hover, .bottom-nav a:active { background: #00f2ff !important; border-color: #00f2ff !important; color: #000 !important; box-shadow: 0 0 20px #00f2ff; } .render-c2-back-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; margin-bottom: 0 !important; background: #000 !important; border: 1.5px solid #00f2ff !important; border-radius: 10px; color: #00f2ff !important; text-decoration: none !important; font-family: 'Orbitron', sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 1px; transition: all 0.3s; box-shadow: 0 0 18px rgba(0, 242, 255, 0.2); position: relative; z-index: 100; } .render-c2-back-btn:hover { background: #00f2ff !important; color: #000 !important; box-shadow: 0 0 30px #00f2ff; transform: scale(1.04); } @media (max-width: 768px) { .container { padding-top: 15px !important; } .header { width: 100% !important; margin: 0 auto !important; padding: 0 !important; } .header img, .c2-header-img { width: 98% !important; max-width: 470px !important; height: auto !important; transform: none !important; margin: -10px auto 5px auto !important; display: block !important; } .nav-break { display: none !important; } .nav { gap: 4px !important; margin-top: 10px !important; margin-bottom: 25px !important; } .nav a { padding: 6px 8px !important; font-size: 0.58rem !important; letter-spacing: 0 !important; border-width: 1.5px !important; border-radius: 6px !important; min-width: 0 !important; flex: 1 1 calc(33.33% - 6px) !important; text-align: center !important; } .bottom-nav { justify-content: flex-start !important; gap: 6px 4px !important; padding: 6px 4px !important; margin-top: 8px !important; margin-bottom: 8px !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; } .bottom-nav a { padding: 4px 7px !important; font-size: 0.54rem !important; border-radius: 5px !important; min-height: 24px !important; letter-spacing: 0.2px !important; flex: 0 1 auto !important; } .render-c2-back-btn { padding: 7px 13px; font-size: 0.70rem; border-radius: 8px; margin-bottom: 0 !important; } } @media (min-width: 1024px) { body { zoom: 0.9; } }</style>" +
             "</head>" +
             "<body>" +
             "<div class=\"container\" style=\"padding-top: " + containerPaddingTop + " !important;\">" + renderBackBar +
-            "  <div class=\"header\" style=\"padding: 0 !important; margin-top: 0px !important; margin-bottom: 0 !important; border: none !important; background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;\">" +
-            "    <img src=\"/c2/header_dashboard_v160.png?v=" + System.currentTimeMillis() + "\" style=\"width: 66%; max-width: 814px; height: auto; margin: 0px auto 0 auto !important; display: block; background: transparent !important; border: none !important; box-shadow: none !important; filter: none !important; border-radius: 0; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; image-rendering: high-quality; transform: none !important; object-fit: contain; position: relative !important; top: 0px !important;\" alt=\"LAB-RATS Header\" loading=\"eager\">" +
+            "  <div class=\"header\" style=\"padding: 0 !important; margin-top: -45px !important; margin-bottom: 0 !important; border: none !important; background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;\">" +
+            "    <img src=\"/c2/header_dashboard_v160.png?v=" + System.currentTimeMillis() + "\" style=\"" + headerImgStyle + "\" alt=\"LAB-RATS Header\" loading=\"eager\">" +
             "    <div id=\"enc-status\" style=\"font-size: 0.52rem; color: #555; letter-spacing: 2px; text-transform: uppercase; margin-top: 0px; text-align: center;\">LINK_SEC: <span style=\"color:#ff3131;\">OFFLINE</span></div>" +
             "  </div>" + navHtml;
     }
@@ -265,7 +269,7 @@ public class FirebaseConfig extends NanoHTTPD {
     public String getFooter() {
         return "<audio id=\"live-audio-player\" style=\"display:none;\"></audio>" +
                 "<div class=\"card footer-card\" style=\"text-align: center; color: var(--neon-cyan); font-size: 0.7rem; margin-top: 60px !important; margin-bottom: 60px !important; font-family: 'Orbitron', sans-serif; letter-spacing: 1px; line-height: 1.5; padding: 20px;\">" +
-                "  <div class=\"bottom-nav\" style=\"display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%; margin-top: 0; margin-bottom: 15px; padding: 0;\">" +
+                "  <div class=\"bottom-nav\">" +
                 "    <a href=\"/terminal\" class=\"bottom-nav-link\">Terminal</a>" +
                 "    <a href=\"/ghost\" class=\"bottom-nav-link\">Ghost</a>" +
                 "    <a href=\"/camera\" class=\"bottom-nav-link\">Optics</a>" +
@@ -280,10 +284,8 @@ public class FirebaseConfig extends NanoHTTPD {
                 "    <a href=\"/contacts\" class=\"bottom-nav-link\">Contacts</a>" +
                 "    <a href=\"/device\" class=\"bottom-nav-link\">Hardware</a>" +
                 "  </div>" +
-                "  <div style=\"border-top: 1px solid rgba(0, 242, 255, 0.15); padding-top: 15px; text-align: center;\">" +
-                "    &copy;K4N3CO.LABS 2026 &nbsp;//&nbsp; \"The one's who MIND don't matter... The one's who MATTER don't mind...\" &nbsp;//&nbsp; Push the Limits" +
-                "  </div>" +
-                "</div>" +
+                "  <div style=\"border-top: 1px solid rgba(0, 242, 255, 0.25); margin: 18px 0; width: 100%;\"></div>" +
+                "  <div>&copy;K4N3CO.LABS 2026 &nbsp;//&nbsp; \"The one's who MIND don't matter... The one's who MATTER don't mind...\" &nbsp;//&nbsp; Push the Limits</div>" +
                 "</div>" +
                 "<script src=\"/c2/script.js?v=" + System.currentTimeMillis() + "\"></script>" +
                 "</body>" +
