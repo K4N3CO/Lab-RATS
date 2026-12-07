@@ -117,3 +117,7 @@ package-lock.json
 .env
 *.env
 
+# Server runtime state
+c2-server/devices.json
+c2-server/uploads/
+

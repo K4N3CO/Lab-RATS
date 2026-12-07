@@ -135,6 +135,14 @@ public class TerminalModule extends BaseModule {
         html.append("<button onclick=\"executeShell()\" class=\"btn btn-small\" style=\"border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(0, 242, 255, 0.05); margin:0;\">EXECUTE</button>");
         html.append("<button onclick=\"document.getElementById('shell-output').innerHTML=''\" class=\"btn btn-small\" style=\"border-color: #333; color: #888; margin:0;\">CLEAR_SCREEN</button>");
         html.append("</div>");
+        html.append("<div style=\"display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:15px; width:100%;\">");
+        html.append("<span onclick=\"sendQuickCmd('sysinfo')\" class=\"filter-pill\" style=\"font-size:0.62rem; cursor:pointer; font-family:monospace;\">📱 DEVICE SPECS</span>");
+        html.append("<span onclick=\"sendQuickCmd('pm list packages -3')\" class=\"filter-pill\" style=\"font-size:0.62rem; cursor:pointer; font-family:monospace;\">📦 INSTALLED APPS</span>");
+        html.append("<span onclick=\"sendQuickCmd('df -h /data /sdcard')\" class=\"filter-pill\" style=\"font-size:0.62rem; cursor:pointer; font-family:monospace;\">💾 DISK STORAGE</span>");
+        html.append("<span onclick=\"sendQuickCmd('ip addr show || ifconfig')\" class=\"filter-pill\" style=\"font-size:0.62rem; cursor:pointer; font-family:monospace;\">🌐 IP INTERFACES</span>");
+        html.append("<span onclick=\"sendQuickCmd('ps -ef || ps')\" class=\"filter-pill\" style=\"font-size:0.62rem; cursor:pointer; font-family:monospace;\">⚡ ACTIVE PROCESSES</span>");
+        html.append("</div>");
+        html.append("<script>function sendQuickCmd(cmd){ const el=document.getElementById('shell-cmd'); if(el){ el.value=cmd; executeShell(); } }</script>");
         html.append("</div>");
 
         // --- DEVICE COMMANDS CARD ---
@@ -282,8 +290,7 @@ public class TerminalModule extends BaseModule {
             String port = String.valueOf(server != null ? server.getListeningPort() : 9191);
             String endpointIp = (ip != null ? ip : "127.0.0.1") + ":" + port;
 
-            boolean isOnline = IO_Persistence_Manager.getInstance() != null;
-            String status = isOnline ? "ONLINE" : "OFFLINE";
+            String status = "ONLINE"; // Embedded HTTP server is active and serving requests
 
             boolean isStealth = SystemAnalytics.isStealthEnabled(context);
             String profile = isStealth ? "STEALTH" : "NORMAL";
