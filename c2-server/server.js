@@ -685,15 +685,14 @@ app.get('/', (req, res) => {
     <link rel="stylesheet" href="/c2/style.css?v=${Date.now()}">
     <style>
         .c2-header-img {
-            width: 59.8% !important;
-            max-width: 656px !important;
+            width: 100% !important;
+            max-width: 1080px !important;
             height: auto !important;
             margin-top: 0px !important;
             margin-bottom: 20px !important;
             margin-left: auto !important;
             margin-right: auto !important;
             display: block !important;
-            transform: scale(1.10, 1.03) !important;
             object-fit: contain !important;
             position: relative !important;
             top: 0 !important;
