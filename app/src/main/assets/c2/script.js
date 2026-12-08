@@ -740,6 +740,8 @@ function enforceGhostViewportScaling() {
       streamImg.style.userSelect = "none";
 
       if (streamImg.classList.contains("blackout-active")) {
+        streamImg.style.filter = "brightness(1.10)";
+      } else {
         streamImg.style.filter = "none";
       }
 
@@ -956,7 +958,7 @@ function toggleBlackout() {
   if (streamImg) {
     if (isActivating) {
       streamImg.classList.add("blackout-active");
-      streamImg.style.filter = "brightness(18.0) contrast(1.25)";
+      streamImg.style.filter = "brightness(1.10)";
     } else {
       streamImg.classList.remove("blackout-active");
       streamImg.style.filter = "none";

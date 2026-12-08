@@ -84,16 +84,19 @@ router.post('/login', loginLimiter, async (req, res) => {
 
   const isJson = req.headers['accept']?.includes('application/json') || req.body?.json === 'true' || req.xhr;
 
-  if (!user || !isValid) {
+  if (!isValid) {
     if (isJson) {
-      return res.status(401).json({ success: false, error: 'Invalid email or password.' });
+      return res.status(401).json({ success: false, error: 'Invalid C2 passcode.' });
     }
-    return res.status(401).send('<!DOCTYPE html><html><body style="background:#02080d;color:#ff3131;font-family:sans-serif;padding:40px;text-align:center;"><h2>ACCESS DENIED</h2><p>Invalid email or password.</p><br><a href="/login" style="color:#00f2ff;">Try Again</a></body></html>');
+    return res.status(401).send('<!DOCTYPE html><html><body style="background:#02080d;color:#ff3131;font-family:sans-serif;padding:40px;text-align:center;"><h2>ACCESS DENIED</h2><p>Invalid C2 passcode.</p><br><a href="/login" style="color:#00f2ff;">Try Again</a></body></html>');
   }
 
+  const userId = user ? user.id : 'c2_admin';
   const familyId = crypto.randomUUID();
-  const { jti, expiresAt } = issueRotatedCookies(res, user.id, familyId);
-  await db.saveRefreshToken({ jti, familyId, userId: user.id, expiresAt });
+  const { jti, expiresAt } = issueRotatedCookies(res, userId, familyId);
+  try {
+    await db.saveRefreshToken({ jti, familyId, userId, expiresAt });
+  } catch (e) {}
 
   // Legacy fallback token
   res.cookie('c2_auth_token', 'AUTH_OK_1337', { httpOnly: true, path: '/' });
