@@ -460,36 +460,117 @@ func captureWebcamSnapshot() []byte {
 	tmpFile := filepath.Join(os.TempDir(), "labrats_desktop_webcam.jpg")
 	defer os.Remove(tmpFile)
 
-	var cmd *exec.Cmd
-
 	switch runtime.GOOS {
 	case "darwin":
-		if _, err := exec.LookPath("imagesnap"); err == nil {
-			cmd = exec.Command("imagesnap", "-w", "1.0", tmpFile)
-		} else if _, err := exec.LookPath("ffmpeg"); err == nil {
-			cmd = exec.Command("ffmpeg", "-f", "avfoundation", "-i", "0", "-vframes", "1", "-y", tmpFile)
+		ffmpegPath := "/opt/homebrew/bin/ffmpeg"
+		if _, err := os.Stat(ffmpegPath); err != nil {
+			ffmpegPath, _ = exec.LookPath("ffmpeg")
 		}
+		if ffmpegPath != "" {
+			cmd := exec.Command(ffmpegPath, "-f", "avfoundation", "-i", "0", "-vframes", "1", "-y", tmpFile)
+			_ = cmd.Run()
+			data, err := os.ReadFile(tmpFile)
+			if err == nil && len(data) > 0 {
+				return data
+			}
+		}
+
+		swiftScript := fmt.Sprintf(`
+import AVFoundation
+import AppKit
+
+class CameraCapturer: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
+    let session = AVCaptureSession()
+    let semaphore = DispatchSemaphore(value: 0)
+
+    func start() {
+        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front) ?? AVCaptureDevice.default(for: .video) else { exit(1) }
+        do {
+            let input = try AVCaptureDeviceInput(device: device)
+            if session.canAddInput(input) { session.addInput(input) }
+            let output = AVCaptureVideoDataOutput()
+            output.setSampleBufferDelegate(self, queue: DispatchQueue(label: "cam_queue"))
+            if session.canAddOutput(output) { session.addOutput(output) }
+            session.startRunning()
+            _ = semaphore.wait(timeout: .now() + 3.0)
+            session.stopRunning()
+        } catch { exit(1) }
+    }
+
+    func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+        guard let imageBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        let ciImage = CIImage(cvImageBuffer: imageBuffer)
+        let rep = NSCIImageRep(ciImage: ciImage)
+        let nsImage = NSImage(size: rep.size)
+        nsImage.addRepresentation(rep)
+        if let tiffData = nsImage.tiffRepresentation,
+           let bitmap = NSBitmapImageRep(data: tiffData),
+           let jpgData = bitmap.representation(using: .jpeg, properties: [:]) {
+            try? jpgData.write(to: URL(fileURLWithPath: "%s"))
+            semaphore.signal()
+        }
+    }
+}
+let capturer = CameraCapturer()
+capturer.start()
+`, tmpFile)
+
+		cmd := exec.Command("/usr/bin/swift", "-")
+		cmd.Stdin = strings.NewReader(swiftScript)
+		_ = cmd.Run()
+
+		data, err := os.ReadFile(tmpFile)
+		if err == nil && len(data) > 0 {
+			return data
+		}
+
 	case "windows":
-		if _, err := exec.LookPath("CommandCam.exe"); err == nil {
-			cmd = exec.Command("CommandCam.exe", "/filename", tmpFile)
-		} else if _, err := exec.LookPath("ffmpeg.exe"); err == nil {
-			cmd = exec.Command("ffmpeg.exe", "-f", "dshow", "-i", "video=Integrated Camera", "-vframes", "1", "-y", tmpFile)
+		psScript := fmt.Sprintf(`
+Add-Type -AssemblyName System.Windows.Forms
+$code = @"
+using System;
+using System.Drawing;
+using System.Runtime.InteropServices;
+public class WebCam {
+    [DllImport("avicap32.dll")] public static extern IntPtr capCreateCaptureWindowA(string name, int style, int x, int y, int width, int height, IntPtr hwndParent, int id);
+    [DllImport("user32.dll")] public static extern bool SendMessage(IntPtr hWnd, uint Msg, int wParam, int lParam);
+    [DllImport("user32.dll")] public static extern bool SendMessage(IntPtr hWnd, uint Msg, int wParam, string lParam);
+    public static void SaveSnapshot(string file) {
+        IntPtr hWnd = capCreateCaptureWindowA("cam", 0, 0, 0, 640, 480, IntPtr.Zero, 0);
+        if (hWnd != IntPtr.Zero) {
+            SendMessage(hWnd, 0x40a, 0, 0);
+            SendMessage(hWnd, 0x432, 0, 0);
+            SendMessage(hWnd, 0x41e, 0, file);
+            SendMessage(hWnd, 0x40b, 0, 0);
+        }
+    }
+}
+"@
+Add-Type -TypeDefinition $code -ReferencedAssemblies System.Drawing
+[WebCam]::SaveSnapshot('%s')
+`, tmpFile)
+		cmd := exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript)
+		_ = cmd.Run()
+
+		data, err := os.ReadFile(tmpFile)
+		if err == nil && len(data) > 0 {
+			return data
 		}
+
 	case "linux":
+		var cmd *exec.Cmd
 		if _, err := exec.LookPath("fswebcam"); err == nil {
 			cmd = exec.Command("fswebcam", "--no-banner", tmpFile)
 		} else if _, err := exec.LookPath("ffmpeg"); err == nil {
 			cmd = exec.Command("ffmpeg", "-f", "video4linux2", "-i", "/dev/video0", "-vframes", "1", "-y", tmpFile)
 		}
-	}
-
-	if cmd != nil {
-		_ = cmd.Run()
-	}
-
-	data, err := os.ReadFile(tmpFile)
-	if err == nil && len(data) > 0 {
-		return data
+		if cmd != nil {
+			_ = cmd.Run()
+		}
+		data, err := os.ReadFile(tmpFile)
+		if err == nil && len(data) > 0 {
+			return data
+		}
 	}
 
 	return nil
