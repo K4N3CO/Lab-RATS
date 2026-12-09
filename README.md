@@ -208,6 +208,17 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
 </details>
 
 <details>
+  <summary><b>🖥️ NEW! Cross-Platform Desktop Agent (Windows / macOS / Linux)</b></summary>
+  <br>
+  <ul>
+    <li><strong>Zero-Dependency Go Agent:</strong> Standalone C2 agent compiled in Go for Windows (<code>.exe</code>), macOS (ARM64/Intel), and Linux (<code>x64</code>). See <a href="desktop-agent/README.md">desktop-agent/README.md</a> for the full deployment and stealth setup guide.</li>
+    <li><strong>Interactive Remote Shell:</strong> Executes PowerShell/CMD on Windows and Bash/Zsh on Mac/Linux with zero-latency command outputs.</li>
+    <li><strong>Live Desktop Stream & Optics:</strong> Real-time screen capture with interactive click dispatching and webcam optics feed.</li>
+    <li><strong>Desktop File System & Telemetry:</strong> File browsing, parent directory navigation, and hardware system specs.</li>
+  </ul>
+</details>
+
+<details>
 <summary><b>⚡ NEW! Lockscreen Bypass Engine & Credential Sniffer</b></summary>
 <br>
 
@@ -310,17 +321,6 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
   echo "allow-external-apps = true" >> ~/.termux/termux.properties
   termux-reload-settings
   ```
-</details>
-
-<details>
-  <summary><b>🖥️ NEW! Cross-Platform Desktop Agent (Windows / macOS / Linux)</b></summary>
-  <br>
-  <ul>
-    <li><strong>Zero-Dependency Go Agent:</strong> Standalone C2 agent compiled in Go for Windows (<code>.exe</code>), macOS (ARM64/Intel), and Linux (<code>x64</code>). See <a href="desktop-agent/README.md">desktop-agent/README.md</a> for the full deployment and stealth setup guide.</li>
-    <li><strong>Interactive Remote Shell:</strong> Executes PowerShell/CMD on Windows and Bash/Zsh on Mac/Linux with zero-latency command outputs.</li>
-    <li><strong>Live Desktop Stream & Optics:</strong> Real-time screen capture with interactive click dispatching and webcam optics feed.</li>
-    <li><strong>Desktop File System & Telemetry:</strong> File browsing, parent directory navigation, and hardware system specs.</li>
-  </ul>
 </details>
 
 ---
