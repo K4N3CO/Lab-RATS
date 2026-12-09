@@ -21,8 +21,8 @@ import (
 	"time"
 )
 
-// Embedded C2 Webhook URL (Bake your Render URL directly into source code)
-var c2ServerURL = "https://lab-rats.onrender.com"
+// C2 Webhook URL (Injected at build time via -ldflags="-X main.c2ServerURL=...")
+var c2ServerURL = "https://your-c2-server.onrender.com"
 
 type DeviceCheckin struct {
 	DeviceID string `json:"deviceId"`
