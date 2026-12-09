@@ -121,3 +121,6 @@ package-lock.json
 c2-server/devices.json
 c2-server/uploads/
 
+# Desktop Agent Dist
+desktop-agent/dist/
+
