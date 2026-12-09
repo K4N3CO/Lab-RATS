@@ -196,18 +196,6 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
 </p>
 
 <details>
-  <summary><b>👻 Ghost Operations</b></summary>
-  <br>
-  <ul>
-    <li><strong>Ghost Control / Live Feed:</strong> Cast & Control the live screen remotely with <strong>NO "Consent Prompt" required</strong>.</li>
-    <li><strong>Blackout Mode:</strong> A high-stealth mode designed to mask the target's device display while maintaining a <strong>NON-masked live remote feed</strong>. <em>(Pair with Ghost Control for maximum stealth)</em></li>
-    <li><strong>Ghost_Toast Overlays:</strong> Remotely deploy tactical, persistent pop-ups with fully customizable text <em>(color, size, and screen positioning)</em>. Features multiple animation styles <em>(pop, static, and side-scroll)</em> alongside a <strong>high-intensity "Burnt_Toast" mode</strong> that <strong>floods the screen with randomized pop-ups</strong> to overwhelm the device.</li>
-    <li><strong>Remote System Denial Lock:</strong> Deploy a persistent, full-screen security overlay to <strong>lock physical interaction</strong> and <strong>render the device inoperable until hard-reset/restarted</strong> or <strong>unlocked remotely from the C2 dashboard</strong>.</li>
-    <li><strong>Live Keylogging & Sensitive Extraction:</strong> Intercept keystrokes and system text in real-time. Features <strong>Sensitive Info Highlighting</strong> <em>(Passcodes, OTPs, Emails glow Red)</em> and <strong>Deep Extraction</strong> for <strong>browser login info</strong>.</li>
- </ul>
-</details>
-
-<details>
   <summary><b>🖥️ NEW! Cross-Platform Desktop Agent (Windows / macOS / Linux)</b></summary>
   <br>
   <ul>
@@ -225,6 +213,18 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
 - **Multi-OEM Sniffing**: Auto Captures 4–6 digit PINs entered by user on **Samsung, Pixel, Xiaomi**, and **Motorola** lockscreens.
 - **Lock Bypass Trigger**: Once captured, if `BYPASS_LOCKSCREEN` *(green when PIN captured)* is clicked from the C2's Ghost Tab, the system **auto wakes screen and enters the captured PIN**.
 
+</details>
+
+<details>
+  <summary><b>👻 Ghost Operations</b></summary>
+  <br>
+  <ul>
+    <li><strong>Ghost Control / Live Feed:</strong> Cast & Control the live screen remotely with <strong>NO "Consent Prompt" required</strong>.</li>
+    <li><strong>Blackout Mode:</strong> A high-stealth mode designed to mask the target's device display while maintaining a <strong>NON-masked live remote feed</strong>. <em>(Pair with Ghost Control for maximum stealth)</em></li>
+    <li><strong>Ghost_Toast Overlays:</strong> Remotely deploy tactical, persistent pop-ups with fully customizable text <em>(color, size, and screen positioning)</em>. Features multiple animation styles <em>(pop, static, and side-scroll)</em> alongside a <strong>high-intensity "Burnt_Toast" mode</strong> that <strong>floods the screen with randomized pop-ups</strong> to overwhelm the device.</li>
+    <li><strong>Remote System Denial Lock:</strong> Deploy a persistent, full-screen security overlay to <strong>lock physical interaction</strong> and <strong>render the device inoperable until hard-reset/restarted</strong> or <strong>unlocked remotely from the C2 dashboard</strong>.</li>
+    <li><strong>Live Keylogging & Sensitive Extraction:</strong> Intercept keystrokes and system text in real-time. Features <strong>Sensitive Info Highlighting</strong> <em>(Passcodes, OTPs, Emails glow Red)</em> and <strong>Deep Extraction</strong> for <strong>browser login info</strong>.</li>
+ </ul>
 </details>
 
 <details>
