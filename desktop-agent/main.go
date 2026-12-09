@@ -838,9 +838,11 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
 let ghostInterval = null;
 
 function refreshGhostFrame() {
+  if (!ghostInterval) return;
   fetch('/ghost/frame')
   .then(r => r.text())
   .then(data => {
+    if (!ghostInterval) return;
     if (data && data.startsWith('data:image')) {
       document.getElementById('desktop-feed').src = data;
       const statusEl = document.getElementById('ghost-status');
@@ -855,8 +857,8 @@ function refreshGhostFrame() {
 
 function startGhostStream() {
   if (ghostInterval) clearInterval(ghostInterval);
-  refreshGhostFrame();
   ghostInterval = setInterval(refreshGhostFrame, 1500);
+  refreshGhostFrame();
   const statusEl = document.getElementById('ghost-status');
   if (statusEl) {
     statusEl.innerText = 'STATUS: STREAM_STARTING...';
@@ -882,13 +884,18 @@ function snapGhostScreenshot() {
     statusEl.innerText = 'STATUS: CAPTURING_DESKTOP_SCREENSHOT...';
     statusEl.style.color = 'var(--neon-green)';
   }
-  refreshGhostFrame();
-  setTimeout(() => {
+  fetch('/ghost/frame')
+  .then(r => r.text())
+  .then(data => {
+    if (data && data.startsWith('data:image')) {
+      document.getElementById('desktop-feed').src = data;
+    }
     if (statusEl) {
       statusEl.innerText = 'STATUS: SCREENSHOT_CAPTURED_TO_VAULT';
       statusEl.style.color = 'var(--neon-green)';
     }
-  }, 1000);
+  })
+  .catch(() => {});
 }
 
 const feedImg = document.getElementById('desktop-feed');
@@ -905,11 +912,11 @@ if (feedImg) {
     }
 
     fetch('/ghost/click?percentX=' + clickX + '&percentY=' + clickY, { method: 'POST' })
-    .then(() => setTimeout(refreshGhostFrame, 300));
+    .then(() => {
+      if (ghostInterval) setTimeout(refreshGhostFrame, 300);
+    });
   });
 }
-
-startGhostStream();
 </script>
 </body>
 </html>`, navHeader)
