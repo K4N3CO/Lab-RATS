@@ -53,9 +53,11 @@ type TunnelResponse struct {
 }
 
 var (
-	deviceID   string
-	currentDir string
-	httpClient = &http.Client{Timeout: 35 * time.Second}
+	deviceID              string
+	currentDir            string
+	httpClient            = &http.Client{Timeout: 35 * time.Second}
+	latestWebcamFrame     []byte
+	lastWebcamCaptureTime time.Time
 )
 
 func init() {
@@ -457,8 +459,14 @@ $bitmap.Dispose()
 }
 
 func captureWebcamSnapshot() []byte {
+	if time.Since(lastWebcamCaptureTime) < 1200*time.Millisecond && len(latestWebcamFrame) > 0 {
+		return latestWebcamFrame
+	}
+
 	tmpFile := filepath.Join(os.TempDir(), "labrats_desktop_webcam.jpg")
 	defer os.Remove(tmpFile)
+
+	var capturedData []byte
 
 	switch runtime.GOOS {
 	case "darwin":
@@ -471,11 +479,12 @@ func captureWebcamSnapshot() []byte {
 			_ = cmd.Run()
 			data, err := os.ReadFile(tmpFile)
 			if err == nil && len(data) > 0 {
-				return data
+				capturedData = data
 			}
 		}
 
-		swiftScript := fmt.Sprintf(`
+		if len(capturedData) == 0 {
+			swiftScript := fmt.Sprintf(`
 import AVFoundation
 import AppKit
 
@@ -492,7 +501,7 @@ class CameraCapturer: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
             output.setSampleBufferDelegate(self, queue: DispatchQueue(label: "cam_queue"))
             if session.canAddOutput(output) { session.addOutput(output) }
             session.startRunning()
-            _ = semaphore.wait(timeout: .now() + 3.0)
+            _ = semaphore.wait(timeout: .now() + 1.2)
             session.stopRunning()
         } catch { exit(1) }
     }
@@ -515,13 +524,14 @@ let capturer = CameraCapturer()
 capturer.start()
 `, tmpFile)
 
-		cmd := exec.Command("/usr/bin/swift", "-")
-		cmd.Stdin = strings.NewReader(swiftScript)
-		_ = cmd.Run()
+			cmd := exec.Command("/usr/bin/swift", "-")
+			cmd.Stdin = strings.NewReader(swiftScript)
+			_ = cmd.Run()
 
-		data, err := os.ReadFile(tmpFile)
-		if err == nil && len(data) > 0 {
-			return data
+			data, err := os.ReadFile(tmpFile)
+			if err == nil && len(data) > 0 {
+				capturedData = data
+			}
 		}
 
 	case "windows":
@@ -554,7 +564,7 @@ Add-Type -TypeDefinition $code -ReferencedAssemblies System.Drawing
 
 		data, err := os.ReadFile(tmpFile)
 		if err == nil && len(data) > 0 {
-			return data
+			capturedData = data
 		}
 
 	case "linux":
@@ -569,11 +579,17 @@ Add-Type -TypeDefinition $code -ReferencedAssemblies System.Drawing
 		}
 		data, err := os.ReadFile(tmpFile)
 		if err == nil && len(data) > 0 {
-			return data
+			capturedData = data
 		}
 	}
 
-	return nil
+	if len(capturedData) > 0 {
+		latestWebcamFrame = capturedData
+		lastWebcamCaptureTime = time.Now()
+		return capturedData
+	}
+
+	return latestWebcamFrame
 }
 
 func renderNavHeader(activeTab string) string {
@@ -815,6 +831,11 @@ function startOpticsStream() {
   if (opticsInterval) clearInterval(opticsInterval);
   refreshOptics();
   opticsInterval = setInterval(refreshOptics, 1500);
+  const statusEl = document.getElementById('optics-status');
+  if (statusEl) {
+    statusEl.innerText = 'STATUS: STREAM_STARTING...';
+    statusEl.style.color = 'var(--neon-cyan)';
+  }
 }
 
 function stopOpticsStream() {
@@ -859,8 +880,6 @@ function recordOpticsVideo() {
     }
   }, 10000);
 }
-
-startOpticsStream();
 </script>
 </body>
 </html>`, navHeader)
