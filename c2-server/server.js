@@ -685,8 +685,8 @@ app.get('/', (req, res) => {
     <link rel="stylesheet" href="/c2/style.css?v=${Date.now()}">
     <style>
         .c2-header-img {
-            width: 100% !important;
-            max-width: 1080px !important;
+            width: 75% !important;
+            max-width: 810px !important;
             height: auto !important;
             margin-top: 0px !important;
             margin-bottom: 20px !important;

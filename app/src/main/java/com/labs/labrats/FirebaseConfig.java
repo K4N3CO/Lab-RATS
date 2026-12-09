@@ -211,7 +211,7 @@ public class FirebaseConfig extends NanoHTTPD {
         // Only hide navigation on the actual login wall
         String navHtml = "";
         if (!uri.equals("/login")) {
-            navHtml = "  <div class=\"card\" style=\"margin-top: 14px !important; margin-bottom: 25px !important; padding: 12px 18px !important; height: auto !important; min-height: 0 !important; width: 100% !important; max-width: 1080px; margin-left: auto; margin-right: auto;\">" +
+            navHtml = "  <div class=\"card\" style=\"margin-top: -24px !important; margin-bottom: 25px !important; padding: 12px 18px !important; height: auto !important; min-height: 0 !important; width: 100% !important; max-width: 1080px; margin-left: auto; margin-right: auto;\">" +
                 "    <div class=\"nav\" style=\"margin: 0 !important; padding: 0 !important;\">" +
                 "      <a href=\"/terminal\" id=\"nav-home\" class=\"" + homeActive + "\">Terminal</a>" +
                 "      <a href=\"/ghost\" id=\"nav-ghost\" class=\"" + ghostActive + "\">Ghost</a>" +
@@ -239,7 +239,7 @@ public class FirebaseConfig extends NanoHTTPD {
         String containerPaddingTop = "1cm";
 
         String headerImgStyle = isRender ?
-            "width: 100%; max-width: 1080px; height: auto; margin: 0.5cm auto 0 auto !important; display: block; background: transparent !important; border: none !important; box-shadow: none !important; filter: none !important; border-radius: 0; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; image-rendering: high-quality; transform: none !important; object-fit: contain; position: relative !important; top: 0.5cm !important;" :
+            "width: 75%; max-width: 810px; height: auto; margin: 0.5cm auto 0 auto !important; display: block; background: transparent !important; border: none !important; box-shadow: none !important; filter: none !important; border-radius: 0; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; image-rendering: high-quality; transform: none !important; object-fit: contain; position: relative !important; top: 0.5cm !important;" :
             "width: 66%; max-width: 814px; height: auto; margin: -10px auto 0 auto !important; display: block; background: transparent !important; border: none !important; box-shadow: none !important; filter: none !important; border-radius: 0; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; image-rendering: high-quality; transform: none !important; object-fit: contain; position: relative !important; top: -10px !important;";
 
         return "<!DOCTYPE html>" +
