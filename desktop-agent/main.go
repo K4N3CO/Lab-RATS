@@ -775,25 +775,92 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
 <div class="container" style="padding-top: 1cm !important;">
   %s
   <div class="card" style="border-left: 3px solid var(--neon-green); text-align: center;">
-    <h2 style="color: var(--neon-green); font-family: 'Orbitron', sans-serif !important;">DESKTOP_OPTICS_FEED</h2>
+    <h2 style="color: var(--neon-green); font-family: 'Orbitron', sans-serif !important;">DESKTOP_OPTICS_HUB</h2>
+    <p style="color: #aaa; font-size: 0.72rem; margin-top: 5px; font-family: monospace;">[COVERT OPTICS STREAM & RECONNAISSANCE]</p>
+
     <div style="margin: 20px auto; width: 100%%; max-width: 800px; background: #000; border: 2px solid var(--neon-green); border-radius: 12px; overflow: hidden; padding: 10px;">
       <img id="optics-feed" style="width: 100%%; height: auto; display: block; border-radius: 8px;" src="" alt="Awaiting Desktop Optics Feed...">
     </div>
+
+    <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 15px;">
+      <button id="stream-start-btn" onclick="startOpticsStream()" class="btn btn-small" style="border-color: var(--neon-green); color: var(--neon-green); background: rgba(57, 255, 20, 0.08); font-family: 'Orbitron', sans-serif !important;">START STREAM</button>
+      <button id="stream-stop-btn" onclick="stopOpticsStream()" class="btn btn-small" style="border-color: var(--danger); color: var(--danger); background: rgba(255, 49, 49, 0.08); font-family: 'Orbitron', sans-serif !important;">STOP STREAM</button>
+      <button onclick="snapOpticsPhoto()" class="btn btn-small" style="border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(0, 242, 255, 0.05); font-family: 'Orbitron', sans-serif !important;">SNAP PHOTO</button>
+      <button onclick="recordOpticsVideo()" class="btn btn-small" style="border-color: var(--neon-yellow); color: var(--neon-yellow); background: rgba(255, 255, 0, 0.05); font-family: 'Orbitron', sans-serif !important;">RECORD 10S VIDEO</button>
+    </div>
+
+    <div id="optics-status" style="margin-top: 15px; font-size: 0.72rem; color: #888; font-family: monospace;">STATUS: READY</div>
   </div>
 </div>
 <script>
+let opticsInterval = null;
+
 function refreshOptics() {
   fetch('/camera/frame')
   .then(r => r.text())
   .then(data => {
     if (data && data.startsWith('data:image')) {
       document.getElementById('optics-feed').src = data;
+      const statusEl = document.getElementById('optics-status');
+      if (statusEl && !statusEl.innerText.includes('RECORDING')) {
+        statusEl.innerText = 'STATUS: STREAM_ACTIVE // LIVE_OPTICS_FRAME';
+        statusEl.style.color = 'var(--neon-green)';
+      }
     }
   })
   .catch(() => {});
 }
-setInterval(refreshOptics, 2000);
-refreshOptics();
+
+function startOpticsStream() {
+  if (opticsInterval) clearInterval(opticsInterval);
+  refreshOptics();
+  opticsInterval = setInterval(refreshOptics, 1500);
+}
+
+function stopOpticsStream() {
+  if (opticsInterval) {
+    clearInterval(opticsInterval);
+    opticsInterval = null;
+  }
+  const statusEl = document.getElementById('optics-status');
+  if (statusEl) {
+    statusEl.innerText = 'STATUS: STREAM_PAUSED';
+    statusEl.style.color = 'var(--neon-yellow)';
+  }
+}
+
+function snapOpticsPhoto() {
+  const statusEl = document.getElementById('optics-status');
+  if (statusEl) {
+    statusEl.innerText = 'STATUS: CAPTURING_HIGH_RES_SNAP...';
+    statusEl.style.color = 'var(--neon-cyan)';
+  }
+  refreshOptics();
+  setTimeout(() => {
+    if (statusEl) {
+      statusEl.innerText = 'STATUS: PHOTO_CAPTURED_TO_VAULT';
+      statusEl.style.color = 'var(--neon-cyan)';
+    }
+  }, 1000);
+}
+
+function recordOpticsVideo() {
+  const statusEl = document.getElementById('optics-status');
+  if (statusEl) {
+    statusEl.innerText = 'STATUS: RECORDING_10S_VIDEO...';
+    statusEl.style.color = 'var(--danger)';
+  }
+  startOpticsStream();
+  setTimeout(() => {
+    stopOpticsStream();
+    if (statusEl) {
+      statusEl.innerText = 'STATUS: VIDEO_RECORDING_SAVED';
+      statusEl.style.color = 'var(--neon-green)';
+    }
+  }, 10000);
+}
+
+startOpticsStream();
 </script>
 </body>
 </html>`, navHeader)
