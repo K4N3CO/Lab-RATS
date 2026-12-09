@@ -689,7 +689,7 @@ app.get('/', (req, res) => {
             max-width: 810px !important;
             height: auto !important;
             margin-top: 0px !important;
-            margin-bottom: 20px !important;
+            margin-bottom: 0px !important;
             margin-left: auto !important;
             margin-right: auto !important;
             display: block !important;
@@ -721,7 +721,7 @@ app.get('/', (req, res) => {
             <script>try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz) { const el = document.getElementById('c2-tz-display'); if (el) el.textContent = tz; } } catch(e) {}</script>
         </div>
 
-        <div class="card" style="margin-top: 0px !important; border-left: 3px solid var(--neon-cyan); padding-bottom: 20px !important; margin-bottom: 25px !important;">
+        <div class="card" style="margin-top: -15px !important; border-left: 3px solid var(--neon-cyan); padding-bottom: 20px !important; margin-bottom: 25px !important;">
             <h2 style="text-align: center; color: var(--neon-cyan); margin-bottom: 20px;">CONNECTED_TARGETS</h2>
             <div style="width: 100%; overflow-x: auto; margin-bottom: 15px;">
                 <table>
