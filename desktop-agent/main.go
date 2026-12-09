@@ -62,7 +62,6 @@ var (
 )
 
 func init() {
-	// Enable InsecureSkipVerify for maximum HTTPS resilience on minimal Linux distros lacking CA certificates
 	tr := &http.Transport{
 		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
 	}
@@ -675,7 +674,7 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
       <div id="shell-output" style="padding: 20px; font-size: 0.75rem; color: var(--terminal-green); line-height: 1.6; font-family: 'JetBrains Mono', monospace; height: 320px; overflow-y: auto;">
         <div>[STABILITY_OS] Desktop agent uplink active.</div>
         <div>[UPLINK] Active path: %s</div>
-        <div style="opacity: 0.5; margin-top: 5px;">Type command and press ENTER or EXECUTE</div>
+        <div style="opacity: 0.5; margin-top: 5px;">Type command and press ENTER or EXECUTE. Use Up/Down arrows for command history.</div>
       </div>
       <div style="border-top: 1px solid rgba(0, 242, 255, 0.1); padding: 10px; display: flex; align-items: center; background: rgba(0,0,0,0.5);">
         <span id="terminal-prompt" style="color: var(--terminal-green); font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; margin-right: 10px; white-space: nowrap;">target@%s:%s$</span>
@@ -694,6 +693,9 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
   </div>
 </div>
 <script>
+let commandHistory = [];
+let historyIndex = -1;
+
 function executeShell() {
   const input = document.getElementById('shell-cmd');
   const output = document.getElementById('shell-output');
@@ -701,7 +703,17 @@ function executeShell() {
   const cmd = input.value.trim();
   input.value = '';
 
-  output.innerHTML += '<div><span style="color:var(--neon-yellow);">$ ' + escapeHtml(cmd) + '</span></div>';
+  if (cmd.toLowerCase() === 'clear') {
+    output.innerHTML = '';
+    return;
+  }
+
+  if (commandHistory.length === 0 || commandHistory[commandHistory.length - 1] !== cmd) {
+    commandHistory.push(cmd);
+  }
+  historyIndex = commandHistory.length;
+
+  output.innerHTML += '<div><span style="color:var(--neon-yellow); font-family: \'JetBrains Mono\', monospace;">$ ' + escapeHtml(cmd) + '</span></div>';
 
   fetch('/terminal/exec', {
     method: 'POST',
@@ -710,7 +722,7 @@ function executeShell() {
   })
   .then(r => r.json())
   .then(data => {
-    output.innerHTML += '<pre style="color:var(--terminal-green); font-family:monospace; margin:5px 0;">' + escapeHtml(data.output) + '</pre>';
+    output.innerHTML += '<pre style="color:var(--terminal-green); font-family: \'JetBrains Mono\', monospace; margin:5px 0; white-space: pre-wrap; word-break: break-all;">' + escapeHtml(data.output) + '</pre>';
     output.scrollTop = output.scrollHeight;
     if(data.pwd) {
       const prompt = document.getElementById('terminal-prompt');
@@ -731,9 +743,33 @@ function escapeHtml(text) {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-document.getElementById('shell-cmd').addEventListener('keypress', function(e) {
-  if (e.key === 'Enter') executeShell();
-});
+const cmdInput = document.getElementById('shell-cmd');
+if (cmdInput) {
+  cmdInput.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (commandHistory.length > 0) {
+        if (historyIndex > 0) {
+          historyIndex--;
+        }
+        cmdInput.value = commandHistory[historyIndex] || '';
+      }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (commandHistory.length > 0) {
+        if (historyIndex < commandHistory.length - 1) {
+          historyIndex++;
+          cmdInput.value = commandHistory[historyIndex] || '';
+        } else {
+          historyIndex = commandHistory.length;
+          cmdInput.value = '';
+        }
+      }
+    } else if (e.key === 'Enter') {
+      executeShell();
+    }
+  });
+}
 </script>
 </body>
 </html>`, navHeader, runtime.GOOS, runtime.GOARCH, dir, runtime.GOOS, dir, runtime.GOOS)
