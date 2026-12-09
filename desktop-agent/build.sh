@@ -9,8 +9,13 @@ echo "=================================================="
 echo "    LAB-RATS DESKTOP AGENT COMPILER"
 echo "=================================================="
 
-# Default C2 Server URL
-C2_URL="${1:-https://lab-rats.onrender.com}"
+# Require C2 Server Webhook URL parameter
+C2_URL="$1"
+if [ -z "$C2_URL" ]; then
+    echo "[ERROR] C2 Webhook URL is required!"
+    echo "Usage: ./build.sh https://your-c2-server.onrender.com"
+    exit 1
+fi
 
 echo "[+] Targeted C2 Webhook: ${C2_URL}"
 

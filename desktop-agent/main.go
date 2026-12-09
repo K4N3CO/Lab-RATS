@@ -21,7 +21,7 @@ import (
 )
 
 // Default C2 Webhook URL (can be overridden via C2_URL env var)
-var c2ServerURL = "https://lab-rats.onrender.com"
+var c2ServerURL = "https://your-c2-server.onrender.com"
 
 type DeviceCheckin struct {
 	DeviceID string `json:"deviceId"`
