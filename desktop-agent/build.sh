@@ -9,8 +9,16 @@ echo "=================================================="
 echo "    LAB-RATS DESKTOP AGENT COMPILER"
 echo "=================================================="
 
-# Default C2 Server Webhook URL if none provided
-C2_URL="${1:-https://lab-rats.onrender.com}"
+# Require C2 Server Webhook URL parameter
+C2_URL="$1"
+if [ -z "$C2_URL" ]; then
+    echo "=================================================="
+    echo "  [ERROR] C2 Webhook URL is required!"
+    echo "  Usage: ./build.sh https://your-c2-server.onrender.com"
+    echo "=================================================="
+    exit 1
+fi
+
 C2_URL=$(echo "$C2_URL" | sed 's/\/*$//')
 
 echo "[+] Baking Targeted C2 Webhook into Binaries: ${C2_URL}"
@@ -32,6 +40,6 @@ echo "[4/4] Compiling Linux x64 binary..."
 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w -X main.c2ServerURL=${C2_URL}" -o dist/labrats-agent-linux-x64 main.go
 
 echo "=================================================="
-echo "[SUCCESS] Built-In Cross-Platform Desktop Agent Binaries Ready:"
+echo "[SUCCESS] Cross-Platform Desktop Agent Binaries Ready:"
 ls -lh dist/
 echo "=================================================="
