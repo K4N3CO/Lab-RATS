@@ -46,6 +46,9 @@ You do **NOT** need to `git clone` or install Go on the target computer!
    cd desktop-agent
    ./build.sh https://your-c2-server.onrender.com
    ```
+   ```bash
+   cd dist
+   ```
 2. Transfer or drop **only the pre-compiled binary** onto the target computer:
    * **Windows**: `labrats-agent-windows-x64.exe`
    * **macOS**: `labrats-agent-mac-arm64` (Apple Silicon) or `labrats-agent-mac-x64` (Intel)
