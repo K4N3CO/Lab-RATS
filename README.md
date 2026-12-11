@@ -36,12 +36,12 @@ Developed from the ground up by **K4N3CO**, **Lab-RATS** is an **open-source, li
 
 ---
 
-## 🖥️ NEW! Cross-Platform Desktop Remote Admin Tool (Windows / macOS / Linux)
-**Zero-Dependency Remote Admin Go Agent**:
-- **Standalone C2 agent compiled in Go** for **Windows** (.exe), **macOS** (ARM64/Intel), & **Linux** (x64).
+### 🖥️ NEW! Cross-Platform Desktop-Agent Remote Admin Tool (Windows / macOS / Linux)
+**Zero-Dependency Remote Desktop-Agent**:
+- **Standalone C2 agent compiled in Go** for **Windows** (.exe), **macOS** (ARM64/Intel), & **Linux** (x64) targets.
 - See [Desktop-Agent/README.md](desktop-agent/README.md) for the **full deployment and stealth setup guide**.
 <details>
-  <summary><b>View Remote Desktop-Agent Details</b></summary>
+  <summary><b>View Desktop-Agent Details</b></summary>
   <br>
   <ul>
   <li><strong>Interactive Remote Shell:</strong> Executes PowerShell/CMD on Windows and Bash/Zsh on Mac/Linux with zero-latency command outputs.</li>
@@ -61,9 +61,8 @@ alt="Typing Banner"
  />
 </p>
 
-## 🌐 How Direct IPv6 Mode Works in Lab-RATS
+### 🌐 How Direct IPv6 Mode Works in Lab-RATS
 
-### What is Direct IPv6 Mode?
 In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web server**. An embedded HTTP server (`NanoHTTPD`) runs inside the **background Android service** and listens directly on port `9191`.
 
 <details>
@@ -392,7 +391,7 @@ To **Build, Compile**, and **Deploy Lab-RATS** or **Host the C2 server**, ensure
   <img width="730" height="320" alt="Screenshot 2026-11-16 at 5 24 11 PM" src="https://github.com/user-attachments/assets/a95fdd22-1226-45ab-ae61-b099a7d0311b" />
 </details>
 
-### ☝🏻 Option 1: Direct IPv6 (Google Sheet) 
+### ☝🏻 Option 1: Direct IPv6 Mode (Google Sheet) 
 Best for **Basic IP tracking** & **logging**. **NO server maintenance required**.
 
 1. Create a **New** <a href="https://docs.google.com/spreadsheets/u/0/" target="_blank">Google Sheet</a>.
