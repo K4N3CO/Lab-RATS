@@ -1391,14 +1391,14 @@ func renderNavHeader(activeTab string, key string) string {
 	  window.history.replaceState({}, '', cleanUrl.href);
 	}
 	</script>
-	<div class="c2-top-bar" style="display: flex; justify-content: flex-start; align-items: center; width: 100%%; padding: 0; margin-bottom: 0.1cm !important; position: relative !important; z-index: 100 !important;">
+	<div class="c2-top-bar" style="display: flex; justify-content: flex-start; align-items: center; width: 100%%; padding: 0; margin-bottom: 0.3cm !important; position: relative !important; z-index: 100 !important;">
 		<a href="%s" class="render-c2-back-btn" style="font-family: 'Orbitron', sans-serif !important;">&#9166; CONNECTED TARGETS</a>
 	</div>
-	<div class="header" style="text-align:center; padding: 0 !important; margin-top: 0px !important; margin-bottom: 4px !important; border: none !important; background: transparent !important;">
-		<img src="/c2/header_dashboard_v160.png" class="c2-header-img" style="width: 75%%; max-width: 810px; height: auto; margin: 0 auto 2px auto !important; display: block; object-fit: contain;" alt="LAB-RATS Header">
+	<div class="header" style="text-align:center; padding: 0 !important; margin-top: 0px !important; margin-bottom: 8px !important; border: none !important; background: transparent !important;">
+		<img src="/c2/header_dashboard_v160.png" class="c2-header-img" style="width: 75%%; max-width: 810px; height: auto; margin: 0 auto 4px auto !important; display: block; object-fit: contain;" alt="LAB-RATS Header">
 		<div style="font-size: 0.58rem; color: var(--neon-cyan); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; margin-bottom: 4px; text-align: center; font-family: 'Orbitron', sans-serif !important;">LINK_SEC: <span style="color:#39ff14;">ACTIVE</span> &nbsp;//&nbsp; TARGET: <span style="color:#00f2ff; font-weight:bold;">%s</span></div>
 	</div>
-	<div class="card" style="margin-top: 4px !important; margin-bottom: 12px !important; padding: 10px 16px !important; height: auto !important; width: 100%%; max-width: 1080px; margin-left: auto; margin-right: auto;">
+	<div class="card" style="margin-top: -1cm !important; margin-bottom: 25px !important; padding: 12px 18px !important; height: auto !important; width: 100%%; max-width: 1080px; margin-left: auto; margin-right: auto;">
 		<div class="nav" style="margin: 0 !important; padding: 0 !important;">
 			<a href="terminal%s" class="%s" style="font-family: 'Orbitron', sans-serif !important;">Terminal</a>
 			<a href="ghost%s" class="%s" style="font-family: 'Orbitron', sans-serif !important;">Ghost Screen</a>
@@ -1460,7 +1460,7 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
 </style>
 </head>
 <body>
-<div class="container" style="padding-top: 0.2cm !important;">
+<div class="container" style="padding-top: 1cm !important;">
   %s
   <div class="card" style="border-left: 3px solid var(--neon-cyan);">
     <h2 style="color: var(--neon-cyan); text-align: left !important; margin-bottom: 15px; font-size: 1.52rem; font-family: 'Orbitron', sans-serif !important;">SYSTEM_MONITOR <span style="color:var(--neon-green); font-size:0.7rem; vertical-align:middle;">INTEL_ACTIVE</span></h2>
@@ -1681,7 +1681,7 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
 </style>
 </head>
 <body>
-<div class="container" style="padding-top: 0.2cm !important;">
+<div class="container" style="padding-top: 1cm !important;">
   %s
   <div class="card" style="border-left: 3px solid var(--neon-cyan); text-align: center;">
     <h2 style="color: var(--neon-cyan); text-align: left !important; font-family: 'Orbitron', sans-serif !important; font-size: 1.52rem;">LIVE_DESKTOP_SCREEN_FEED</h2>
@@ -1934,7 +1934,7 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
 </style>
 </head>
 <body>
-<div class="container" style="padding-top: 0.2cm !important;">
+<div class="container" style="padding-top: 1cm !important;">
   %s
   <div class="card" style="border-left: 3px solid var(--neon-green); text-align: center;">
     <h2 style="color: var(--neon-green); text-align: left !important; font-family: 'Orbitron', sans-serif !important; font-size: 1.52rem;">DESKTOP_OPTICS_HUB</h2>
@@ -2266,7 +2266,7 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
 </style>
 </head>
 <body>
-<div class="container" style="padding-top: 0.2cm !important;">
+<div class="container" style="padding-top: 1cm !important;">
   %s
   <div class="card" style="border-left: 3px solid var(--neon-cyan);">
     <h2 style="color: var(--neon-cyan); text-align: left !important; font-family: 'Orbitron', sans-serif !important; font-size: 1.52rem;">DESKTOP_FILE_SYSTEM</h2>
@@ -2394,7 +2394,7 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
 </style>
 </head>
 <body>
-<div class="container" style="padding-top: 0.2cm !important;">
+<div class="container" style="padding-top: 1cm !important;">
   %s
   <div class="card" style="border-left: 3px solid #9333ea;">
     <h2 style="color: #a855f7; text-align: left !important; font-family: 'Orbitron', sans-serif !important; font-size: 1.52rem; margin-bottom: 20px;">DESKTOP_HARDWARE_TELEMETRY</h2>
