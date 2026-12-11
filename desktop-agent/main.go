@@ -46,6 +46,7 @@ type TunnelRequest struct {
 	Method  string            `json:"method"`
 	Path    string            `json:"path"`
 	Body    string            `json:"body"`
+	Cookie  string            `json:"cookie"`
 	Headers map[string]string `json:"headers"`
 }
 
@@ -524,7 +525,13 @@ func handleTunnelRequest(req TunnelRequest) {
 		key = bodyValues.Get("key")
 	}
 
-	cookieHeader := req.Headers["Cookie"]
+	cookieHeader := req.Cookie
+	if cookieHeader == "" && req.Headers != nil {
+		cookieHeader = req.Headers["Cookie"]
+		if cookieHeader == "" {
+			cookieHeader = req.Headers["cookie"]
+		}
+	}
 	isSessionAuth := strings.Contains(cookieHeader, "c2_session=authenticated") || (key != "" && key == c2Passcode)
 
 	if path == "/self-destruct" {

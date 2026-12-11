@@ -483,6 +483,15 @@ function handleTunnelResponse(req, res) {
         pending.res.status(data.status || 200);
         if (data.contentType) pending.res.setHeader('Content-Type', data.contentType);
         if (data.setCookie) pending.res.setHeader('Set-Cookie', data.setCookie);
+        if (data.headers) {
+            for (const [hk, hv] of Object.entries(data.headers)) {
+                if (hk.toLowerCase() === 'set-cookie') {
+                    pending.res.setHeader('Set-Cookie', hv);
+                } else if (hk.toLowerCase() !== 'content-type') {
+                    pending.res.setHeader(hk, hv);
+                }
+            }
+        }
         pending.res.send(buf);
     }
     res.json({ success: true });
@@ -962,6 +971,10 @@ app.all('*', (req, res) => {
         method: req.method,
         path: relayPath,
         cookie: req.headers.cookie || '',
+        headers: {
+            'Cookie': req.headers.cookie || '',
+            'Content-Type': contentType || 'application/x-www-form-urlencoded'
+        },
         body: requestBody,
         contentType: contentType || 'application/x-www-form-urlencoded'
     };
