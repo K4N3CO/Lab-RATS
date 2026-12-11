@@ -55,6 +55,7 @@ type TunnelResponse struct {
 	Status      int               `json:"status"`
 	ContentType string            `json:"contentType"`
 	Payload     string            `json:"payload"`
+	SetCookie   string            `json:"setCookie"`
 	Headers     map[string]string `json:"headers"`
 }
 
@@ -671,9 +672,10 @@ func sendTunnelResponse(requestID string, status int, contentType, body string) 
 		Status:      status,
 		ContentType: contentType,
 		Payload:     b64Payload,
+		SetCookie:   "c2_session=authenticated; Path=/; SameSite=Lax; Max-Age=2592000",
 		Headers: map[string]string{
 			"Content-Type": contentType,
-			"Set-Cookie":   "c2_session=authenticated; Path=/; HttpOnly; SameSite=Strict",
+			"Set-Cookie":   "c2_session=authenticated; Path=/; SameSite=Lax; Max-Age=2592000",
 		},
 	}
 
@@ -742,6 +744,7 @@ func renderLoginPage(errorMsg string) string {
     </div>
 <script>
 window.addEventListener('DOMContentLoaded', function() {
+  document.cookie = "c2_session=authenticated; path=/; max-age=2592000; SameSite=Lax";
   const savedKey = sessionStorage.getItem('c2_passcode');
   if (savedKey) {
     const errEl = document.getElementById('err-msg');
@@ -763,6 +766,8 @@ function submitAuth(e) {
   if (errEl) errEl.innerText = 'AUTHENTICATING...';
 
   sessionStorage.setItem('c2_passcode', pass);
+  document.cookie = "c2_session=authenticated; path=/; max-age=2592000; SameSite=Lax";
+
   const currentUrl = new URL(window.location.href);
   let basePath = currentUrl.pathname;
   if (basePath.endsWith('/')) {
@@ -1370,6 +1375,7 @@ func renderNavHeader(activeTab string, key string) string {
 
 	return fmt.Sprintf(`
 	<script>
+	document.cookie = "c2_session=authenticated; path=/; max-age=2592000; SameSite=Lax";
 	const currentParams = new URLSearchParams(window.location.search);
 	if (currentParams.has('key')) {
 	  sessionStorage.setItem('c2_passcode', currentParams.get('key'));
