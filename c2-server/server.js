@@ -900,9 +900,14 @@ app.get('/', (req, res) => {
 app.all('*', (req, res) => {
     if (req.path === '/favicon.ico') return res.status(404).end();
 
-    let deviceId = req.query.deviceId || getCookie(req.headers.cookie, 'c2_target_device') || lastActiveDeviceId;
+    let deviceId = req.query.deviceId;
+    if (!deviceId && req.headers.cookie) {
+        deviceId = getCookie(req.headers.cookie, 'c2_target_device');
+    }
+    if (!deviceId) {
+        deviceId = lastActiveDeviceId;
+    }
 
-    // Fallback: Pick the most recently active checked-in device
     if (!deviceId && devices.size > 0) {
         let latestDevice = null;
         let latestTime = 0;
@@ -914,9 +919,7 @@ app.all('*', (req, res) => {
             }
         }
         deviceId = latestDevice || Array.from(devices.keys())[0];
-    }
-
-    if (!deviceId) deviceId = 'samsung';
+	}
 
     if (deviceId) {
         lastActiveDeviceId = deviceId;
