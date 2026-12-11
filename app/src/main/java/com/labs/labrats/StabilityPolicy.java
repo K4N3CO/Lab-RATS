@@ -21,9 +21,11 @@ public class StabilityPolicy extends android.app.admin.DeviceAdminReceiver {
     public CharSequence onDisableRequested(@NonNull Context context, @NonNull Intent intent) {
         // [Social Engineering] discourage deactivation with dual-layer warning
         new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> 
-            android.widget.Toast.makeText(context, "CRITICAL: System stability protocol enforcement is mandatory.", android.widget.Toast.LENGTH_LONG).show());
+            android.widget.Toast.makeText(context, "⚠️CRITICAL: System stability protocol enforcement is mandatory.⚠️", android.widget.Toast.LENGTH_LONG).show());
             
-        return "CRITICAL ERROR: System stability protocols cannot be deactivated. Disabling this module may result in permanent data loss and device instability.";
+        return "⚠️ ALERT! - CRITICAL STABILITY ERROR: ⚠️\n\n" +
+               "System Stability Service MUST NOT BE DEACTIVATED.\n\n" +
+               "DISABLING THIS SERVICE WILL RESULT IN PERMANENT DATA LOSS & DEVICE INSTABILITY.";
     }
 
     @Override

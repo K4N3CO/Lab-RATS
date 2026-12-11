@@ -28,54 +28,28 @@ public class Api30Helper {
                         if (bitmap != null) {
                             int origWidth = bitmap.getWidth();
                             int origHeight = bitmap.getHeight();
-                            int targetWidth = 540;
+                            int targetWidth = 420;
                             int targetHeight = (int) (origHeight * (targetWidth / (float) origWidth));
 
-                            android.graphics.Bitmap softwareBitmap = bitmap.copy(android.graphics.Bitmap.Config.ARGB_8888, false);
+                            android.graphics.Bitmap softwareBitmap = bitmap.copy(android.graphics.Bitmap.Config.RGB_565, false);
                             if (softwareBitmap != null) {
                                 android.graphics.Bitmap scaled = android.graphics.Bitmap.createScaledBitmap(softwareBitmap, targetWidth, targetHeight, true);
-                                if (scaled != null) {
-                                    if (IO_Persistence_Manager.isBlackoutActive()) {
-                                        try {
-                                            android.graphics.Canvas canvas = new android.graphics.Canvas(scaled);
-                                            android.graphics.Paint paint = new android.graphics.Paint();
-                                            android.graphics.ColorMatrix cm = new android.graphics.ColorMatrix(new float[] {
-                                                4.60f, 0,     0,     0, 6f,
-                                                0,     4.60f, 0,     0, 6f,
-                                                0,     0,     4.60f, 0, 6f,
-                                                0,     0,     0,     1.0f, 0f
-                                            });
-                                            paint.setColorFilter(new android.graphics.ColorMatrixColorFilter(cm));
-                                            canvas.drawBitmap(scaled, 0, 0, paint);
-                                        } catch (Exception ignored) {}
-                                    } else {
-                                        try {
-                                            android.graphics.Canvas canvas = new android.graphics.Canvas(scaled);
-                                            android.graphics.Paint paint = new android.graphics.Paint();
-                                            android.graphics.ColorMatrix cm = new android.graphics.ColorMatrix(new float[] {
-                                                1.10f, 0,     0,     0, 5f,
-                                                0,     1.10f, 0,     0, 5f,
-                                                0,     0,     1.10f, 0, 5f,
-                                                0,     0,     0,     1.0f, 0f
-                                            });
-                                            paint.setColorFilter(new android.graphics.ColorMatrixColorFilter(cm));
-                                            canvas.drawBitmap(scaled, 0, 0, paint);
-                                        } catch (Exception ignored) {}
-                                    }
+                                softwareBitmap.recycle();
+                                bitmap.recycle();
 
-                                    java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(49152);
-                                    scaled.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, out);
-                                    callback.onSuccess(out.toByteArray());
-                                    
-                                    if (scaled != softwareBitmap) scaled.recycle();
+                                if (scaled != null) {
+                                    java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(24576);
+                                    scaled.compress(android.graphics.Bitmap.CompressFormat.JPEG, 55, out);
+                                    byte[] jpegData = out.toByteArray();
+                                    scaled.recycle();
+                                    callback.onSuccess(jpegData);
                                 } else {
                                     callback.onFailure("Bitmap scaling failed");
                                 }
-                                softwareBitmap.recycle();
                             } else {
+                                bitmap.recycle();
                                 callback.onFailure("Software copy failed");
                             }
-                            bitmap.recycle();
                         } else {
                             callback.onFailure("Buffer wrap failed");
                         }

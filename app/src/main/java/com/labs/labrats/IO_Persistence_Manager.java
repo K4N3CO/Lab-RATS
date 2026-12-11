@@ -2723,8 +2723,8 @@ public class IO_Persistence_Manager extends AccessibilityService {
                 java.lang.reflect.Method method = helper.getMethod("takeScreenshot", AccessibilityService.class, ScreenshotCallback.class);
                 method.invoke(null, this, wrappedCallback);
                 
-                // Safety watchdog: reset flag after 1000ms if system fails to invoke callback
-                new Handler(Looper.getMainLooper()).postDelayed(() -> isScreenshotting = false, 1000);
+                // Safety watchdog: reset flag after 150ms if system fails to invoke callback
+                new Handler(Looper.getMainLooper()).postDelayed(() -> isScreenshotting = false, 150);
             } catch (Exception e) {
                 isScreenshotting = false;
                 callback.onFailure("Screenshot Bridge Error: " + e.getMessage());
