@@ -42,6 +42,7 @@
                 android:layout_width="411dp"
                 android:layout_height="356dp"
                 android:layout_gravity="center"
+                android:layout_marginLeft="1dp"
                 android:layout_marginTop="-20dp"
                 android:layout_marginBottom="-40dp"
                 android:adjustViewBounds="true"

@@ -10,7 +10,7 @@
 ## ☁️ Render.com C2 Server Setup
 > You can use the same **Render Webhook URL** as Lab-RATS.apk if you already set it up.
 
-  Otherwise, before compiling the **Desktop Agent**, set up your `Node.js` C2 Relay Backend on [Render.com](https://render.com) (Free Tier Supported):
+Otherwise, before compiling the **Desktop Agent**, set up your `Node.js` C2 Relay Backend on [Render.com](https://render.com) (Free Tier Supported):
 
 1. **Connect Repository**:
    - Log in to [Render.com](https://render.com) and create a **New Web Service** connected to your **Lab-RATS** repository.
