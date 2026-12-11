@@ -45,16 +45,19 @@ Developed from the ground up by **K4N3CO**, **Lab-RATS** is an **open-source, li
 ---
 
 ## 🖥️ NEW! Cross-Platform Desktop Remote Admin Tool (Windows / macOS / Linux)
-
+**Zero-Dependency Remote Admin Go Agent**:
+- **Standalone C2 agent compiled in Go** for **Windows** (.exe), **macOS** (ARM64/Intel), & **Linux** (x64). See desktop-agent/README.md for the **full deployment and stealth setup guide**.
 <details>
   <summary><b>View Desktop-Agent Details</b></summary>
   <br>
   <ul>
-    <li><strong>Zero-Dependency Go Agent:</strong> Standalone C2 agent compiled in Go for Windows (<code>.exe</code>), macOS (ARM64/Intel), and Linux (<code>x64</code>). See <a href="desktop-agent/README.md">desktop-agent/README.md</a> for the full deployment and stealth setup guide.</li>
-    <li><strong>Interactive Remote Shell:</strong> Executes PowerShell/CMD on Windows and Bash/Zsh on Mac/Linux with zero-latency command outputs.</li>
+  <li><strong>Interactive Remote Shell:</strong> Executes PowerShell/CMD on Windows and Bash/Zsh on Mac/Linux with zero-latency command outputs.</li>
     <li><strong>Live Desktop Stream & Optics:</strong> Real-time screen capture with interactive click dispatching and webcam optics feed.</li>
     <li><strong>Desktop File System & Telemetry:</strong> File browsing, parent directory navigation, and hardware system specs.</li>
   </ul>
+  
+  #### Desktop-Agent Dashboard
+  <img width="350" height="379" alt="Desktop-AgentRAT_Macbook" src="https://github.com/user-attachments/assets/d6fc066a-e1f1-4079-aaa7-89d74eda9596" />
 </details>
 
 ---
