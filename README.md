@@ -39,7 +39,7 @@ Developed from the ground up by **K4N3CO**, **Lab-RATS** is an **open-source, li
 ## 🖥️ NEW! Cross-Platform Desktop Remote Admin Tool (Windows / macOS / Linux)
 **Zero-Dependency Remote Admin Go Agent**:
 - **Standalone C2 agent compiled in Go** for **Windows** (.exe), **macOS** (ARM64/Intel), & **Linux** (x64).
-- See [Desktop-Agent README](desktop-agent/README.md) for the **full deployment and stealth setup guide**.
+- See [Desktop-Agent/README.md](desktop-agent/README.md) for the **full deployment and stealth setup guide**.
 <details>
   <summary><b>View Remote Desktop-Agent Details</b></summary>
   <br>
