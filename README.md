@@ -15,22 +15,14 @@
   <img src="https://img.shields.io/badge/Stealth_Mode-Ghost-darkred?style=for-the-badge&logo=ghostfolio&logoColor=white">
   <img src="https://img.shields.io/badge/C2-render-black?style=for-the-badge&logo=render&logoColor=white">
   <img src="https://img.shields.io/badge/Focus-Remote_Access-red?style=for-the-badge&logo=openaccess&logoColor=white">
-<br>  
+  <br>
   <a href="https://kitploit.com/en/tools/github/k4n3co/lab-rats-v1.6">
   <img src="https://img.shields.io/badge/Listed_on-kitploit.com-lightgreen?style=for-the-badge&logo=Skeleton&logoColor=white">
   <a href="https://sectools.dev/item/lab-rats-v1-6">
   <img src="https://img.shields.io/badge/Listed_on-sectools.dev-white?style=for-the-badge&logo=Hackaday&logoColor=white">
-  <br>
-  
-  <p align="center">
-    
-  [![RepoRanker](https://reporanker.com/badge/K4N3CO/Lab-RATS)](https://reporanker.com/repos/K4N3CO/Lab-RATS)
-  </p>
-  
 
 <p align="left">
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=40&pause=9900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=LAB-RATS" alt="Typing Banner"
- />
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=40&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=LAB-RATS" alt="Typing Banner"/>
 </p>
 
 > ### Lightweight Android-Based Remote Administration Tool for Security = (L.A.B. - R.A.T.S)<br>
@@ -39,7 +31,7 @@ Developed from the ground up by **K4N3CO**, **Lab-RATS** is an **open-source, li
 <details>
   <summary><b>📸 View Comparative Breakdown</summary></b>
   <br>
-<img width="350" height="384" alt="Screenshot 2026-11-28 at 5 17 31 AM" src="https://github.com/user-attachments/assets/31a0c53e-53c1-4dd1-b5a3-b3efaf9b9971" />
+<img width="450" height="379" alt="Screenshot 2026-11-28 at 5 17 31 AM" src="https://github.com/user-attachments/assets/31a0c53e-53c1-4dd1-b5a3-b3efaf9b9971" />
 </details>
 
 ---
@@ -48,7 +40,7 @@ Developed from the ground up by **K4N3CO**, **Lab-RATS** is an **open-source, li
 **Zero-Dependency Remote Admin Go Agent**:
 - **Standalone C2 agent compiled in Go** for **Windows** (.exe), **macOS** (ARM64/Intel), & **Linux** (x64). See desktop-agent/README.md for the **full deployment and stealth setup guide**.
 <details>
-  <summary><b>View Desktop-Agent Details</b></summary>
+  <summary><b>View Remote Desktop-Agent Details</b></summary>
   <br>
   <ul>
   <li><strong>Interactive Remote Shell:</strong> Executes PowerShell/CMD on Windows and Bash/Zsh on Mac/Linux with zero-latency command outputs.</li>
@@ -56,14 +48,14 @@ Developed from the ground up by **K4N3CO**, **Lab-RATS** is an **open-source, li
     <li><strong>Desktop File System & Telemetry:</strong> File browsing, parent directory navigation, and hardware system specs.</li>
   </ul>
   
-  #### Desktop-Agent Dashboard
-  <img width="350" height="379" alt="Desktop-AgentRAT_Macbook" src="https://github.com/user-attachments/assets/d6fc066a-e1f1-4079-aaa7-89d74eda9596" />
+  #### Desktop-Agent Dashboard Tabs
+  <img width="460" height="379" alt="Desktop-AgentRAT_Macbook" src="https://github.com/user-attachments/assets/d6fc066a-e1f1-4079-aaa7-89d74eda9596" />
 </details>
 
 ---
 
 <p align="left">
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=9900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Direct+IPv6+Access" 
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Direct+IPv6+Access" 
 alt="Typing Banner"
  />
 </p>
@@ -105,7 +97,7 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
 ---
 
 <p align="left">
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=9900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Core+Features+and+Security" alt="Typing Banner"/>
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Core+Features+and+Security" alt="Typing Banner"/>
 </p>
 
   > [!IMPORTANT]
@@ -141,7 +133,7 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
 ---
 
 <p align="left">
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=9900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Covert+Operations+and+Stealth+Management" alt="Typing Banner"/>
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Covert+Operations+and+Stealth+Management" alt="Typing Banner"/>
 </p>
 
 <details>
@@ -210,7 +202,7 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
 ---
 
 <p align="left">
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=9900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Remote+Capabilities" alt="Typing Banner"/>
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Remote+Capabilities" alt="Typing Banner"/>
 </p>
 
 <details>
@@ -344,7 +336,7 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
 ---
 
 <p align="left">
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=9900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=System+Requirements+and+Prerequisites" alt="Typing Banner"/>
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=System+Requirements+and+Prerequisites" alt="Typing Banner"/>
 </p>
 
 To **Build, Compile**, and **Deploy Lab-RATS** or **Host the C2 server**, ensure **your Environment meets the following requirements**:
@@ -393,7 +385,7 @@ To **Build, Compile**, and **Deploy Lab-RATS** or **Host the C2 server**, ensure
 ---
 
 <p align="left">
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=9900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Command+and+Control+(C2)+Options" alt="Typing Banner"/>
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Command+and+Control+(C2)+Options" alt="Typing Banner"/>
 </p>
 
 > **⚠️ Prerequisite**:
@@ -516,7 +508,7 @@ Best for newer devices **running Android 16/17, Professional Fleet Management** 
 ---
 
 <p align="left">
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=9900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Get+Started" alt="Typing Banner"
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Get+Started" alt="Typing Banner"
  />
 </p>
 
@@ -606,7 +598,7 @@ Best for newer devices **running Android 16/17, Professional Fleet Management** 
 ---
 
 <p align="left">
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=9900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Documentation+Index" alt="Typing Banner"/>
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Documentation+Index" alt="Typing Banner"/>
 </p>
 
 | File                                                               | Subject & Contents                                                  |
@@ -630,30 +622,41 @@ Best for newer devices **running Android 16/17, Professional Fleet Management** 
 ---
 
 <p align="left">
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=9900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Support+the+Development" alt="Typing Banner"/>
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Support+the+Development" alt="Typing Banner"/>
 </p>
 
 **If** you find **Lab-RATS Useful for your Testing & Security Research**, **Please Star ⭐ the project**—it **drives further development!**
 
 <p align="left">
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=22&pause=9900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Contributions" alt="Typing Banner"/>
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=22&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Contributions" alt="Typing Banner"/>
 </p>
 
 **Bug Reports, Add New Feature** and **Pull Requests** are **Always Welcome!** *(See [CONTRIBUTING.md](https://github.com/K4N3CO/Lab-RATS/blob/main/CONTRIBUTING.md) for **more info**)*.
 
----
-
 <p align="left">
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=22&pause=9900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Donations" alt="Typing Banner"
- />
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=22&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Donations" alt="Typing Banner"/>
 </p>
 
 [<img src="https://img.shields.io/badge/Buy_Me_A_Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black">](https://buymeacoffee.com/k4n3co)
 
+<p align="left">
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=22&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Acknowledgments+and+Publications" alt="Typing Banner"/>
+</p>
+  
+  <a href="https://kitploit.com/en/tools/github/k4n3co/lab-rats-v1.6">
+  <img src="https://img.shields.io/badge/Listed_on-kitploit.com-lightgreen?style=for-the-badge&logo=Skeleton&logoColor=white">
+  <br>
+  <a href="https://sectools.dev/item/lab-rats-v1-6">
+  <img src="https://img.shields.io/badge/Listed_on-sectools.dev-white?style=for-the-badge&logo=Hackaday&logoColor=white">
+
+  [![RepoRanker](https://reporanker.com/badge/K4N3CO/Lab-RATS)](https://reporanker.com/repos/K4N3CO/Lab-RATS)
+
+  <a href="https://trendshift.io/repositories/265080?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-265080" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/265080/daily?language=Java" alt="K4N3CO%2FLab-RATS | Trendshift" width="250" height="55"/></a></p>
+
 ---
 
 <p align="left">
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=9900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Video+Clips" alt="Typing Banner"
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Video+Clips" alt="Typing Banner"
  />
 </p>
 
@@ -694,7 +697,7 @@ https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
 ---
 
 <p align="left">
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=9900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Screenshots" alt="Typing Banner"
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Screenshots" alt="Typing Banner"
  />
 </p>
 
@@ -848,7 +851,7 @@ https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
 ---
 
 <p align="left">
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=9900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=License" alt="Typing Banner"
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=License" alt="Typing Banner"
  />
 </p>
 
