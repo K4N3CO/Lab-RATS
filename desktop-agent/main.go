@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"crypto/tls"
 	"encoding/base64"
 	"encoding/json"
@@ -134,6 +135,11 @@ func getVaultDir() string {
 		return filepath.Join(usr.HomeDir, ".labrats_vault")
 	}
 	return filepath.Join(os.TempDir(), ".labrats_vault")
+}
+
+func getSessionID() string {
+	h := sha256.Sum256([]byte(deviceID))
+	return fmt.Sprintf("%X", h[:4])
 }
 
 func main() {
@@ -1463,6 +1469,7 @@ func renderTerminalPage(key string) string {
 
 	navHeader := renderNavHeader("terminal", key)
 	lastCheckIn := time.Now().Local().Format("1/2/2006, 3:04:05 PM")
+	sessionID := getSessionID()
 
 	html := fmt.Sprintf(`<!DOCTYPE html>
 <html lang="en">
@@ -1489,7 +1496,7 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
     </div>
 
     <div style="width: 100%%; overflow-x: auto; border-radius: 12px; border: 1px solid rgba(0, 242, 255, 0.25); background: rgba(0, 0, 0, 0.4); padding: 12px 15px; box-sizing: border-box;">
-      <div style="font-size: 0.75rem; color: var(--neon-cyan); letter-spacing: 2px; font-weight: bold; text-transform: uppercase; margin-bottom: 12px; text-align: left !important;">CONNECTED TARGET <span style="color:#888; font-size:0.65rem; font-weight:normal;">(LIVE_ACTIVE)</span></div>
+      <div style="font-size: 0.75rem; color: var(--neon-cyan); letter-spacing: 2px; font-weight: bold; text-transform: uppercase; margin-bottom: 12px; text-align: left !important;">CONNECTED TARGET</div>
       <table style="width: 100%%; border-collapse: separate; border-spacing: 0 4px; font-family: monospace; font-size: 0.75rem; text-align: left; white-space: nowrap;">
         <thead>
           <tr style="color: var(--neon-cyan); text-transform: uppercase; font-size: 0.7rem; border-bottom: 1px solid rgba(0,242,255,0.2);">
@@ -1695,7 +1702,7 @@ if (cmdInput) {
 }
 </script>
 </body>
-</html>`, navHeader, deviceID, deviceID, strings.Title(runtime.GOOS), runtime.GOARCH, runtime.GOOS, runtime.GOARCH, getLocalIP(), lastCheckIn, runtime.GOOS, runtime.GOARCH, currentDir, renderSessionCard())
+</html>`, navHeader, sessionID, deviceID, strings.Title(runtime.GOOS), runtime.GOARCH, runtime.GOOS, runtime.GOARCH, getLocalIP(), lastCheckIn, runtime.GOOS, runtime.GOARCH, currentDir, renderSessionCard())
 	return html
 }
 
