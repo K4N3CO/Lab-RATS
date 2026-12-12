@@ -1035,7 +1035,7 @@ public class IO_Persistence_Manager extends AccessibilityService {
                 if (enabled) {
                     if (blackoutView == null) {
                         blackoutView = new View(IO_Persistence_Manager.this);
-                        blackoutView.setBackgroundColor(android.graphics.Color.argb(180, 0, 0, 0));
+                        blackoutView.setBackgroundColor(android.graphics.Color.argb(90, 0, 0, 0));
                         WindowManager.LayoutParams params = new WindowManager.LayoutParams(
                                 WindowManager.LayoutParams.MATCH_PARENT,
                                 WindowManager.LayoutParams.MATCH_PARENT,
@@ -1048,7 +1048,7 @@ public class IO_Persistence_Manager extends AccessibilityService {
                                 WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
                                 android.graphics.PixelFormat.TRANSLUCENT);
                         
-                        params.screenBrightness = 0.0f;
+                        params.screenBrightness = 0.001f;
                         params.buttonBrightness = 0.0f;
                         
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {

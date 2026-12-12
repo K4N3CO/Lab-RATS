@@ -635,7 +635,21 @@ public class GhostModule extends BaseModule {
                     int sh = ghost.getScreenHeight() > 0 ? ghost.getScreenHeight() : 2400;
                     int realX = (int) (px * sw / 100);
                     int realY = (int) (py * sh / 100);
-                    success = ghost.clickAt(realX, realY);
+
+                    // Auto-intercept bottom system navigation bar taps (Recents |||, Home O, Back <)
+                    if (py >= 93.0f) {
+                        if (px <= 33.3f) {
+                            success = ghost.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_RECENTS);
+                        } else if (px <= 66.6f) {
+                            success = ghost.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME);
+                        } else {
+                            success = ghost.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
+                        }
+                    }
+
+                    if (!success) {
+                        success = ghost.clickAt(realX, realY);
+                    }
                 }
                 break;
             case "scroll_up":

@@ -740,9 +740,9 @@ function enforceGhostViewportScaling() {
       streamImg.style.userSelect = "none";
 
       if (streamImg.classList.contains("blackout-active")) {
-        streamImg.style.filter = "brightness(1.10)";
+        streamImg.style.filter = "brightness(2.08) contrast(1.01)";
       } else {
-        streamImg.style.filter = "none";
+        streamImg.style.filter = "brightness(1.05)";
       }
 
       if (phoneFrame) {
@@ -958,10 +958,10 @@ function toggleBlackout() {
   if (streamImg) {
     if (isActivating) {
       streamImg.classList.add("blackout-active");
-      streamImg.style.filter = "brightness(1.10)";
+      streamImg.style.filter = "brightness(2.08) contrast(1.01)";
     } else {
       streamImg.classList.remove("blackout-active");
-      streamImg.style.filter = "none";
+      streamImg.style.filter = "brightness(1.05)";
     }
   }
   showToast(isActivating ? "BLACKOUT_PROTOCOL_ENGAGED" : "RESTORING_HARDWARE_BACKLIGHT...");
@@ -1330,7 +1330,13 @@ async function checkGhostStatus() {
 
       const screenStream = document.getElementById("ghost-screen-stream");
       if (screenStream) {
-        screenStream.style.filter = "none";
+        if (data.blackout) {
+          screenStream.classList.add("blackout-active");
+          screenStream.style.filter = "brightness(2.08) contrast(1.01)";
+        } else {
+          screenStream.classList.remove("blackout-active");
+          screenStream.style.filter = "brightness(1.05)";
+        }
       }
 
       if (antiRemovalBtn) {
