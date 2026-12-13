@@ -46,6 +46,10 @@ cd desktop-agent
 ./build.sh
 ```
 > The **interactive compiler wizard** will guide you step-by-step through configuring your **Agent App Name**, **C2 Webhook URL**, **C2 Operator Passcode**, and **Target Operating System** (Windows / macOS / Linux / All).
+<details>
+  <summary><b>📸 View Desktop-Agent Builder Tool</summary></b>
+  <img src="https://github.com/user-attachments/assets/d4f6123a-00a1-4cb1-a40d-8014d8a5391f" alt="Full Web Page Screenshot" width="40%">
+</details>
 
 #### Quick / Fast Non-Interactive Build
 You can also pass command line arguments directly for non-interactive builds:
@@ -223,5 +227,7 @@ alt="Typing Banner"
 1. It **connects** back to your **C2 server** (`https://your-c2-server.onrender.com`).
 2. It appears on your `CONNECTED_TARGETS` list with device ID `WINDOWS-...`, `DARWIN-...`, or `LINUX-...`.
 3. Click **CONNECT** from any **web browser** or phone to **remotely control** its **Terminal**, **Ghost Screen**, **Optics**, and **File System**.
-
-<img width="790" height="839" alt="Desktop-AgentRAT_Macbook" src="https://github.com/user-attachments/assets/ddeced9a-2d47-49f3-a338-defd2db5ddeb" />
+<details>
+  <summary><b>📸 View Desktop-Agent Dashboard Tabs</summary></b>
+  <img src="https://github.com/user-attachments/assets/f413b6eb-619e-4211-81c6-95142a8468c8" alt="Full Web Page Screenshot" width="80%">
+</details>
