@@ -58,6 +58,9 @@ apk-builder/build_config.json
 apk-builder/output/
 apk-builder/temp_binder/
 apk-builder/tools/
+desktop-agent/.build_config.txt
+desktop-agent/dist/
+desktop-agent/main
 
 # External native build folder generated in Android Studio 2.2 and later
 .externalNativeBuild
