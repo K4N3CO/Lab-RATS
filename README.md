@@ -491,9 +491,9 @@ Best for newer devices **running Android 16/17, Professional Fleet Management** 
 <details>
   <summary><b>📸 View Render C2 Screenshot</summary></b>
   <br>
-  <img width="710" height="370" alt="Screenshot 2026-11-14 at 3 00 47 PM" src="https://github.com/user-attachments/assets/02cd24bc-ed70-421a-98ab-b8769b9dce52" />
+  <img width="710" height="370" alt="Screenshot 2026-11-14 at 3 00 47 PM" src="https://github.com/user-attachments/assets/684bb281-55e3-43f8-80e3-6f364480f831" />
 </details>
-
+    
 ---
 
 <p align="left">
