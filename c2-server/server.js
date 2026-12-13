@@ -309,7 +309,7 @@ function serveLoginPage(req, res, errorMsg = '') {
 </head>
 <body>
     <div class="login-card">
-        <img src="/c2/header_dashboard_v160.png?v=${Date.now()}" style="width: 100%; max-width: 360px; height: auto; margin: 0 auto 20px auto; display: block; object-fit: contain;" alt="LAB-RATS">
+        <img src="/c2/render_c2_header.png?v=${Date.now()}" style="width: 100%; max-width: 360px; height: auto; margin: 0 auto 20px auto; display: block; object-fit: contain;" alt="LAB-RATS">
         <div class="title-font">C2 OPERATOR AUTH</div>
         ${errorMsg ? `<div class="error-msg">${errorMsg}</div>` : ''}
         <form action="/login" method="POST">
@@ -788,7 +788,7 @@ app.get('/', (req, res) => {
 <body>
     <div class="container" style="padding-top: 2cm !important;">
         <div class="header" style="text-align:center; padding-top: 0px !important; margin-bottom: 12px !important;">
-            <img src="/c2/header_dashboard_v160.png?v=${Date.now()}" class="c2-header-img" alt="LAB-RATS Header">
+            <img src="/c2/render_c2_header.png?v=${Date.now()}" class="c2-header-img" alt="LAB-RATS Header">
             <div style="font-size: 0.6rem; color: var(--neon-cyan); letter-spacing: 3px; text-transform: uppercase; margin-top: 4px; margin-bottom: 12px; text-align: center; font-family: 'Orbitron', sans-serif;">SYSTEM STATUS: <span style="color:#39ff14;">ONLINE</span> &nbsp;//&nbsp; ACTIVE TARGETS: <span style="color:#00f2ff; font-weight:bold;">${onlineCount} / ${deviceList.length}</span> &nbsp;//&nbsp; TIMEZONE: <span id="c2-tz-display" style="color:#ffff00;">${getLocalTimezoneDisplay()}</span></div>
             <script>try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz) { const el = document.getElementById('c2-tz-display'); if (el) el.textContent = tz; } } catch(e) {}</script>
         </div>
