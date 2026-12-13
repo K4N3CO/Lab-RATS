@@ -1,19 +1,28 @@
-# LAB-RATS
-> Cross-Platform Desktop Agent (Windows / macOS / Linux)
+<img width="1402" height="513" alt="Screenshot 2026-12-13 at 2 10 12 PM" src="https://github.com/user-attachments/assets/80d193d3-a2ef-461c-a5f6-b27627e14e16" />
 
-<img width="1100" height="315" alt="Lab-RATS Header" src="https://github.com/user-attachments/assets/d3e2ee17-92d9-4636-8372-ccb0215e0094" />
+<p align="left">
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=40&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=LAB-RATS" alt="Typing Banner"/>
+</p>
+
+> Cross-Platform Desktop Agent (Windows / macOS / Linux)
 
 ### A **lightweight, zero-dependency, native C2 agent** written in **Go (Golang)** for **Windows, macOS**, & **Linux** targets.
 
 ---
 
-## ☁️ Render.com C2 Server Setup
-> You can use the same **Render Webhook URL** as Lab-RATS.apk if you already set it up.
+<p align="left">
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Render+C2+Server+Setup" 
+alt="Typing Banner"
+ />
+</p>
 
-Otherwise, before compiling the **Desktop Agent**, set up your `Node.js` C2 Relay Backend on [Render.com](https://render.com) (Free Tier Supported):
+> **⚠️ Prerequisite**:
+> 
+> You can use the **same Render Webhook URL** as **Lab-RATS.apk** if its already set up.<br>
+> Otherwise, **before compiling** the **Desktop Agent**, follow the directions below.
 
 1. **Connect Repository**:
-   - Log in to [Render.com](https://render.com) and create a **New Web Service** connected to your **Lab-RATS** repository.
+   - Log in to [Render.com](https://render.com) and create a **Free New Web Service** connected to your **Lab-RATS** repository.
 2. **Configure Web Service**:
    - **Root Directory**: `c2-server`
    - **Environment**: `Node`
@@ -24,7 +33,11 @@ Otherwise, before compiling the **Desktop Agent**, set up your `Node.js` C2 Rela
 
 ---
 
-## 🛠️ Build & Compilation Guide
+<p align="left">
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Build+and+Compilation+Guide" 
+alt="Typing Banner"
+ />
+</p>
 
 ### Interactive Build Wizard (`build.sh`)
 Simply navigate to the `desktop-agent` directory and execute `./build.sh`:
@@ -32,7 +45,7 @@ Simply navigate to the `desktop-agent` directory and execute `./build.sh`:
 cd desktop-agent
 ./build.sh
 ```
-> The interactive compiler wizard will guide you step-by-step through configuring your **Agent App Name**, **C2 Webhook URL**, **C2 Operator Passcode**, and **Target Operating System** (Windows / macOS / Linux / All).
+> The **interactive compiler wizard** will guide you step-by-step through configuring your **Agent App Name**, **C2 Webhook URL**, **C2 Operator Passcode**, and **Target Operating System** (Windows / macOS / Linux / All).
 
 #### Quick / Fast Non-Interactive Build
 You can also pass command line arguments directly for non-interactive builds:
@@ -42,16 +55,29 @@ You can also pass command line arguments directly for non-interactive builds:
 
 ---
 
-## 💻 OS-Specific Header Branding & Glowing Cyan Interface
+<p align="left">
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=OS-Specific+Header+Branding" 
+alt="Typing Banner"
+ />
+</p>
 
-The Desktop Agent automatically detects the target OS (`runtime.GOOS`) and dynamically serves embedded OS-branded header images on the web dashboard:
+The **Desktop Agent** automatically detects the target OS (`runtime.GOOS`) and dynamically serves embedded OS-branded header images on the web dashboard:
 - 🍎 **macOS / Apple Target**: Renders custom Apple Cyber-Rat header (`header_mac.png`).
+<img width="500" height="171" alt="Apple_header" src="https://github.com/user-attachments/assets/2ff92567-cdaf-4e55-9e80-437d001ae609" />
+
 - 🪟 **Windows Target**: Renders custom Windows Cyber-Rat header (`header_windows.png`).
+<img width="500" height="171" alt="Windows_header" src="https://github.com/user-attachments/assets/82529500-4e96-4e0a-a552-16ee619c9608" />
+
 - 🐧 **Linux Target**: Renders custom Linux Cyber-Rat header (`header_linux.png`).
+<img width="500" height="171" alt="Linux_header" src="https://github.com/user-attachments/assets/e6ce1539-c320-4fdd-8729-fc5e4d4951fb" />
 
 ---
 
-## 📡 Expanded Hardware & Security Telemetry
+<p align="left">
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Expanded+Hardware+and+Security+Telemetry" 
+alt="Typing Banner"
+ />
+</p>
 
 The **Hardware** tab (`renderDevicePage`) features a glowing **cyan interface** with rich system intelligence:
 
@@ -64,7 +90,11 @@ The **Hardware** tab (`renderDevicePage`) features a glowing **cyan interface** 
 
 ---
 
-## ⚡ Root / Administrator Elevation (`⚡ ELEVATE ROOT (SUDO)`)
+<p align="left">
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Root+/+Administrator+Elevation" 
+alt="Typing Banner"
+ />
+</p>
 
 Both the **Hardware** and **Terminal** tabs feature a unified **`⚡ ELEVATE ROOT (SUDO)`** button:
 1. Clicking **`⚡ ELEVATE ROOT (SUDO)`** opens a password prompt modal.
@@ -77,9 +107,13 @@ Both the **Hardware** and **Terminal** tabs feature a unified **`⚡ ELEVATE ROO
 
 ---
 
-## 🚀 Deployment (No Git or Go Required on Target)
+<p align="left">
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Deployment+(No+Git+or+Go+Required+on+Target)" 
+alt="Typing Banner"
+ />
+</p>
 
-You do **NOT** need to `git clone` or install Go on the target computer!
+You do **NOT** need to `git clone` or **install Go** on the **target computer**!
 
 1. Compile the binaries **once** on your build workstation:
    ```bash
@@ -98,10 +132,14 @@ You do **NOT** need to `git clone` or install Go on the target computer!
 
 ---
 
-## 🕵️ How Stealth & Background Execution Works
+<p align="left">
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=How+Stealth+and+Background+Execution+Works" 
+alt="Typing Banner"
+ />
+</p>
 
 ### On Windows (Zero Window Pop-Up)
-Windows executables compiled by `build.sh` include Go's `-H windowsgui` flag.
+**Windows** executables compiled by `build.sh` include Go's `-H windowsgui` flag.
 * When launched on **Windows**, **no Command Prompt or terminal window appears at all**.
 * It runs **silently in the background** as an invisible process in Task Manager.
 
@@ -161,7 +199,11 @@ systemctl --user start labrats-agent.service
 
 ---
 
-## ⚡ Runtime Environment Override
+<p align="left">
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Runtime+Environment+Override" 
+alt="Typing Banner"
+ />
+</p>
 
 You can **override the target C2 server URL** dynamically when launching the agent without re-compiling:
 
@@ -171,11 +213,15 @@ C2_URL="https://your-custom-c2.onrender.com" ./SystemSecurityService
 
 ---
 
-## 🌐 Connecting From Your C2 Dashboard
+<p align="left">
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Connecting+From+Your+C2+Dashboard" 
+alt="Typing Banner"
+ />
+</p>
 
 #### As soon as the binary launches on the target computer:
 1. It **connects** back to your **C2 server** (`https://your-c2-server.onrender.com`).
 2. It appears on your `CONNECTED_TARGETS` list with device ID `WINDOWS-...`, `DARWIN-...`, or `LINUX-...`.
 3. Click **CONNECT** from any **web browser** or phone to **remotely control** its **Terminal**, **Ghost Screen**, **Optics**, and **File System**.
 
-<img width="690" height="639" alt="Desktop-AgentRAT_Macbook" src="https://github.com/user-attachments/assets/ddeced9a-2d47-49f3-a338-defd2db5ddeb" />
+<img width="790" height="839" alt="Desktop-AgentRAT_Macbook" src="https://github.com/user-attachments/assets/ddeced9a-2d47-49f3-a338-defd2db5ddeb" />
