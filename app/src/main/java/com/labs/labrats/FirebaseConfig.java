@@ -242,6 +242,8 @@ public class FirebaseConfig extends NanoHTTPD {
             "width: 75%; max-width: 810px; height: auto; margin: 0.1cm auto 0 auto !important; display: block; background: transparent !important; border: none !important; box-shadow: none !important; filter: none !important; border-radius: 0; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; image-rendering: high-quality; transform: none !important; object-fit: contain; position: relative !important; top: 0.1cm !important;" :
             "width: 66%; max-width: 814px; height: auto; margin: -10px auto 0 auto !important; display: block; background: transparent !important; border: none !important; box-shadow: none !important; filter: none !important; border-radius: 0; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; image-rendering: high-quality; transform: none !important; object-fit: contain; position: relative !important; top: -10px !important;";
 
+        String headerImgSrc = isRender ? "/c2/render_c2_header.png?v=" : "/c2/header_dashboard_v160.png?v=";
+
         return "<!DOCTYPE html>" +
             "<html lang=\"en\">" +
             "<head>" +
@@ -264,7 +266,7 @@ public class FirebaseConfig extends NanoHTTPD {
             "<body>" +
             "<div class=\"container\" style=\"padding-top: " + containerPaddingTop + " !important;\">" + renderBackBar +
             "  <div class=\"header c2-header-container\">" +
-            "    <img src=\"/c2/header_dashboard_v160.png?v=" + System.currentTimeMillis() + "\" style=\"" + headerImgStyle + "\" alt=\"LAB-RATS Header\" loading=\"eager\">" +
+            "    <img src=\"" + headerImgSrc + System.currentTimeMillis() + "\" style=\"" + headerImgStyle + "\" alt=\"LAB-RATS Header\" loading=\"eager\">" +
             "    <div id=\"enc-status\" style=\"font-size: 0.52rem; color: #555; letter-spacing: 2px; text-transform: uppercase; margin-top: 0px; text-align: center;\">LINK_SEC: <span style=\"color:#ff3131;\">OFFLINE</span></div>" +
             "  </div>" + navHtml;
     }

@@ -74,12 +74,64 @@ app.get('/logout', (req, res) => {
 </html>`);
 });
 
+app.get(['/c2/render_c2_header*', '/c2/header_render*'], (req, res) => {
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    const renderPath = path.join(__dirname, 'c2', 'render_c2_header.png');
+    if (fs.existsSync(renderPath)) {
+        res.sendFile(renderPath);
+    } else {
+        res.sendFile(path.join(__dirname, 'c2', 'header_dashboard.png'));
+    }
+});
+
 app.get('/c2/header_dashboard*', (req, res) => {
     res.setHeader('Content-Type', 'image/png');
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
     res.sendFile(path.join(__dirname, 'c2', 'header_dashboard.png'));
+});
+
+app.get(['/c2/header_mac*', '/c2/apple_header*'], (req, res) => {
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    const macPath = path.join(__dirname, 'c2', 'header_mac.png');
+    if (fs.existsSync(macPath)) {
+        res.sendFile(macPath);
+    } else {
+        res.sendFile(path.join(__dirname, 'c2', 'header_dashboard.png'));
+    }
+});
+
+app.get(['/c2/header_windows*', '/c2/windows_header*'], (req, res) => {
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    const winPath = path.join(__dirname, 'c2', 'header_windows.png');
+    if (fs.existsSync(winPath)) {
+        res.sendFile(winPath);
+    } else {
+        res.sendFile(path.join(__dirname, 'c2', 'header_dashboard.png'));
+    }
+});
+
+app.get(['/c2/header_linux*', '/c2/linux_header*'], (req, res) => {
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    const linPath = path.join(__dirname, 'c2', 'header_linux.png');
+    if (fs.existsSync(linPath)) {
+        res.sendFile(linPath);
+    } else {
+        res.sendFile(path.join(__dirname, 'c2', 'header_dashboard.png'));
+    }
 });
 
 app.use('/c2', express.static(path.join(__dirname, 'c2'), {
