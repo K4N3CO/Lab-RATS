@@ -242,7 +242,7 @@ public class FirebaseConfig extends NanoHTTPD {
             "width: 75%; max-width: 810px; height: auto; margin: 0.1cm auto 0 auto !important; display: block; background: transparent !important; border: none !important; box-shadow: none !important; filter: none !important; border-radius: 0; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; image-rendering: high-quality; transform: none !important; object-fit: contain; position: relative !important; top: 0.1cm !important;" :
             "width: 66%; max-width: 814px; height: auto; margin: -10px auto 0 auto !important; display: block; background: transparent !important; border: none !important; box-shadow: none !important; filter: none !important; border-radius: 0; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; image-rendering: high-quality; transform: none !important; object-fit: contain; position: relative !important; top: -10px !important;";
 
-        String headerImgSrc = isRender ? "/c2/render_c2_header.png?v=" : "/c2/header_dashboard_v160.png?v=";
+        String headerImgSrc = "/c2/header_dashboard_v160.png?v=";
 
         return "<!DOCTYPE html>" +
             "<html lang=\"en\">" +
