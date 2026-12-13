@@ -37,11 +37,6 @@ if [ -f "$CONFIG_FILE" ]; then
     if [ -n "$SAVED_NAME" ]; then DEFAULT_NAME="$SAVED_NAME"; fi
 fi
 
-C2_URL="$1"
-C2_PASS="$2"
-AGENT_NAME="$3"
-TARGET_PLATFORM="all"
-
 print_banner() {
     clear 2>/dev/null || true
     echo -e "${CYAN}"
@@ -80,77 +75,45 @@ EOF
     echo -e "${NC}"
 }
 
-# Fast command line build if arguments supplied
-if [ -n "$C2_URL" ]; then
-    C2_URL=$(echo "$C2_URL" | sed 's/\/*$//')
-    if [ -z "$C2_PASS" ]; then C2_PASS="$DEFAULT_PASS"; fi
-    if [ -z "$AGENT_NAME" ]; then AGENT_NAME="$DEFAULT_NAME"; fi
-else
-    # Interactive Wizard Mode
-    C2_URL="$DEFAULT_URL"
-    C2_PASS="$DEFAULT_PASS"
-    AGENT_NAME="$DEFAULT_NAME"
+print_banner
 
-    while true; do
-        print_banner
-        echo -e "${CYAN} ┌────────────── CURRENT AGENT BUILD CONFIGURATION ──────────────┐${NC}"
-        echo -e " │ ${YELLOW}[1] C2 Webhook URL    :${NC} ${WHITE}${C2_URL}${NC}"
-        echo -e " │ ${YELLOW}[2] Operator Passcode :${NC} ${WHITE}${C2_PASS}${NC}"
-        echo -e " │ ${YELLOW}[3] Agent App Name    :${NC} ${GREEN}${AGENT_NAME}${NC}"
-        echo -e " │ ${YELLOW}[4] Target OS         :${NC} ${PURPLE}${TARGET_PLATFORM^^}${NC}"
-        echo -e "${CYAN} └───────────────────────────────────────────────────────────────┘${NC}"
-        echo ""
-        echo -e " ${GREEN}[5] ⚡ START COMPILATION BUILD${NC}"
-        echo -e " ${RED}[0] Exit${NC}"
-        echo ""
-        read -p "Select option [1-5]: " CHOICE
+# Step-by-Step Guided Configuration Prompts (Matching APK Builder Workflow)
+echo -e "${CYAN}[*] Desktop Agent Configuration${NC}"
+echo ""
 
-        case "$CHOICE" in
-            1)
-                read -p "[?] Enter C2 Webhook URL [default: $C2_URL]: " IN_URL
-                if [ -n "$IN_URL" ]; then C2_URL=$(echo "$IN_URL" | sed 's/\/*$//'); fi
-                ;;
-            2)
-                read -p "[?] Enter C2 Operator Passcode [default: $C2_PASS]: " IN_PASS
-                if [ -n "$IN_PASS" ]; then C2_PASS="$IN_PASS"; fi
-                ;;
-            3)
-                read -p "[?] Enter Custom Agent App Name [default: $AGENT_NAME]: " IN_NAME
-                if [ -n "$IN_NAME" ]; then AGENT_NAME="$IN_NAME"; fi
-                ;;
-            4)
-                echo ""
-                echo -e "${CYAN}[*] Select Target Operating System:${NC}"
-                echo -e " ${WHITE}1) All Platforms (Windows / macOS ARM64 / macOS Intel / Linux)${NC}"
-                echo -e " ${WHITE}2) Windows x64 (.exe)${NC}"
-                echo -e " ${WHITE}3) macOS ARM64 (Apple Silicon M1/M2/M3/M4)${NC}"
-                echo -e " ${WHITE}4) macOS Intel (x86_64)${NC}"
-                echo -e " ${WHITE}5) Linux x64${NC}"
-                read -p "Option [1-5]: " OS_CHOICE
-                case "$OS_CHOICE" in
-                    1) TARGET_PLATFORM="all" ;;
-                    2) TARGET_PLATFORM="windows" ;;
-                    3) TARGET_PLATFORM="mac-arm64" ;;
-                    4) TARGET_PLATFORM="mac-intel" ;;
-                    5) TARGET_PLATFORM="linux" ;;
-                esac
-                ;;
-            5)
-                break
-                ;;
-            0)
-                echo -e "${RED}[!] Exiting build wizard.${NC}"
-                exit 0
-                ;;
-            *)
-                echo -e "${RED}[!] Invalid option.${NC}"
-                sleep 1
-                ;;
-        esac
-    done
-fi
+# 1. Custom App / Executable Name
+read -p "    Enter Custom Agent / App Name [$DEFAULT_NAME]: " IN_NAME
+AGENT_NAME=${IN_NAME:-$DEFAULT_NAME}
 
-# Save configuration for next time
+# 2. C2 Server Webhook URL
+read -p "    Enter C2 Webhook URL [$DEFAULT_URL]: " IN_URL
+C2_URL=${IN_URL:-$DEFAULT_URL}
+C2_URL=$(echo "$C2_URL" | sed 's/\/*$//')
+
+# 3. C2 Operator Passcode
+read -p "    Enter C2 Operator Passcode [$DEFAULT_PASS]: " IN_PASS
+C2_PASS=${IN_PASS:-$DEFAULT_PASS}
+
+# 4. Target Operating System Selection
+echo ""
+echo -e "${CYAN}[*] Select Target Operating System:${NC}"
+echo -e "    1. All Platforms (Windows / macOS ARM64 / macOS Intel / Linux)"
+echo -e "    2. Windows x64 (.exe)"
+echo -e "    3. macOS ARM64 (Apple Silicon M1/M2/M3/M4)"
+echo -e "    4. macOS Intel (x86_64)"
+echo -e "    5. Linux x64"
+read -p "    Choice (Default 1): " OS_CHOICE
+OS_CHOICE=${OS_CHOICE:-1}
+
+case "$OS_CHOICE" in
+    2) TARGET_PLATFORM="windows" ;;
+    3) TARGET_PLATFORM="mac-arm64" ;;
+    4) TARGET_PLATFORM="mac-intel" ;;
+    5) TARGET_PLATFORM="linux" ;;
+    *) TARGET_PLATFORM="all" ;;
+esac
+
+# Save configuration for future builds
 cat << EOF > "$CONFIG_FILE"
 C2_URL=$C2_URL
 C2_PASS=$C2_PASS
@@ -163,7 +126,8 @@ SAFE_NAME=$(echo "$AGENT_NAME" | tr ' ' '_')
 rm -rf "$SCRIPT_DIR/dist"
 mkdir -p "$SCRIPT_DIR/dist"
 
-print_banner
+echo ""
+echo -e "${CYAN}─────────────────────────────────────────────────────────────────${NC}"
 echo -e "${GREEN}[+] Baking C2 Webhook into Binary   : ${C2_URL}${NC}"
 echo -e "${GREEN}[+] Baking C2 Passcode into Binary  : ${C2_PASS}${NC}"
 echo -e "${GREEN}[+] Baking Custom App Name          : ${AGENT_NAME}${NC}"
