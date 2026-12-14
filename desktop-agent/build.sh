@@ -61,7 +61,7 @@ print_banner() {
  │    ██╗      █████╗ ██████╗         ██████╗  █████╗ ████████╗██████╗   │
  │    ██║     ██╔══██╗██╔══██╗        ██╔══██╗██╔══██╗╚══██╔══╝██╔═══╝   │
  │    ██║     ███████║██████╔╝ █████╗ ██████╔╝███████║   ██║   ██████╗   │
- │    ██║     ██╔══██║██╔══██╗ ╚════╝ ██╔══██╗██╔══██║   ██║   ╚════█║   │
+ │    ██║     ██╔══██║██╔══██╗ ╚════╝ ██╔══██║██╔══██║   ██║   ╚════█║   │
  │    ███████╗██║  ██║██████╔╝        ██║  ██║██║  ██║   ██║   ██████║   │
  │    ╚══════╝╚═╝  ╚═╝╚═════╝         ╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝   ╚═════╝   │
  │                                                                       │
@@ -77,41 +77,49 @@ EOF
 
 print_banner
 
-# Step-by-Step Guided Configuration Prompts (Matching APK Builder Workflow)
-echo -e "${CYAN}[*] Desktop Agent Configuration${NC}"
-echo ""
+# Determine parameters (CLI arguments take priority; otherwise prompt interactively)
+if [ -n "$1" ]; then
+    C2_URL="$1"
+    C2_PASS="${2:-$DEFAULT_PASS}"
+    AGENT_NAME="${3:-$DEFAULT_NAME}"
+    TARGET_PLATFORM="all"
+else
+    echo -e "${CYAN}[*] Desktop Agent Configuration${NC}"
+    echo ""
 
-# 1. Custom App / Executable Name
-read -p "    Enter Custom Agent / App Name [$DEFAULT_NAME]: " IN_NAME
-AGENT_NAME=${IN_NAME:-$DEFAULT_NAME}
+    # 1. Custom App / Executable Name
+    read -p "    Enter Custom Agent / App Name [$DEFAULT_NAME]: " IN_NAME
+    AGENT_NAME=${IN_NAME:-$DEFAULT_NAME}
 
-# 2. C2 Server Webhook URL
-read -p "    Enter C2 Webhook URL [$DEFAULT_URL]: " IN_URL
-C2_URL=${IN_URL:-$DEFAULT_URL}
+    # 2. C2 Server Webhook URL
+    read -p "    Enter C2 Webhook URL [$DEFAULT_URL]: " IN_URL
+    C2_URL=${IN_URL:-$DEFAULT_URL}
+
+    # 3. C2 Operator Passcode
+    read -p "    Enter C2 Operator Passcode [$DEFAULT_PASS]: " IN_PASS
+    C2_PASS=${IN_PASS:-$DEFAULT_PASS}
+
+    # 4. Target Operating System Selection
+    echo ""
+    echo -e "${CYAN}[*] Select Target Operating System:${NC}"
+    echo -e "    1. All Platforms (Windows / macOS ARM64 / macOS Intel / Linux)"
+    echo -e "    2. Windows x64 (.exe)"
+    echo -e "    3. macOS ARM64 (Apple Silicon M1/M2/M3/M4)"
+    echo -e "    4. macOS Intel (x86_64)"
+    echo -e "    5. Linux x64"
+    read -p "    Choice (Default 1): " OS_CHOICE
+    OS_CHOICE=${OS_CHOICE:-1}
+
+    case "$OS_CHOICE" in
+        2) TARGET_PLATFORM="windows" ;;
+        3) TARGET_PLATFORM="mac-arm64" ;;
+        4) TARGET_PLATFORM="mac-intel" ;;
+        5) TARGET_PLATFORM="linux" ;;
+        *) TARGET_PLATFORM="all" ;;
+    esac
+fi
+
 C2_URL=$(echo "$C2_URL" | sed 's/\/*$//')
-
-# 3. C2 Operator Passcode
-read -p "    Enter C2 Operator Passcode [$DEFAULT_PASS]: " IN_PASS
-C2_PASS=${IN_PASS:-$DEFAULT_PASS}
-
-# 4. Target Operating System Selection
-echo ""
-echo -e "${CYAN}[*] Select Target Operating System:${NC}"
-echo -e "    1. All Platforms (Windows / macOS ARM64 / macOS Intel / Linux)"
-echo -e "    2. Windows x64 (.exe)"
-echo -e "    3. macOS ARM64 (Apple Silicon M1/M2/M3/M4)"
-echo -e "    4. macOS Intel (x86_64)"
-echo -e "    5. Linux x64"
-read -p "    Choice (Default 1): " OS_CHOICE
-OS_CHOICE=${OS_CHOICE:-1}
-
-case "$OS_CHOICE" in
-    2) TARGET_PLATFORM="windows" ;;
-    3) TARGET_PLATFORM="mac-arm64" ;;
-    4) TARGET_PLATFORM="mac-intel" ;;
-    5) TARGET_PLATFORM="linux" ;;
-    *) TARGET_PLATFORM="all" ;;
-esac
 
 # Save configuration for future builds
 cat << EOF > "$CONFIG_FILE"

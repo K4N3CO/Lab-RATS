@@ -1103,7 +1103,11 @@ func handleTunnelRequest(req TunnelRequest) {
 		case path == "/ghost/frame" || strings.HasSuffix(path, "/ghost/frame"):
 			imgBytes := captureDesktopScreenshot()
 			if len(imgBytes) > 0 {
-				responseBody = "data:image/png;base64," + base64.StdEncoding.EncodeToString(imgBytes)
+				prefix := "data:image/png;base64,"
+				if len(imgBytes) >= 3 && imgBytes[0] == 0xFF && imgBytes[1] == 0xD8 && imgBytes[2] == 0xFF {
+					prefix = "data:image/jpeg;base64,"
+				}
+				responseBody = prefix + base64.StdEncoding.EncodeToString(imgBytes)
 			} else {
 				responseBody = ""
 			}
@@ -1659,7 +1663,7 @@ func captureDesktopScreenshot() []byte {
 
 	switch runtime.GOOS {
 	case "darwin":
-		cmd = exec.Command("/usr/sbin/screencapture", "-x", "-t", "jpg", "-q", "50", tmpFile)
+		cmd = exec.Command("/usr/sbin/screencapture", "-x", "-t", "jpg", tmpFile)
 	case "windows":
 		psScript := fmt.Sprintf(`
 Add-Type -AssemblyName System.Drawing
@@ -1684,15 +1688,15 @@ $bitmap.Dispose()
 		cmd = exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript)
 	case "linux":
 		if _, err := exec.LookPath("scrot"); err == nil {
-			cmd = exec.Command("scrot", "-z", "-q", "50", tmpFile)
+			cmd = exec.Command("scrot", "-z", tmpFile)
 		} else if _, err := exec.LookPath("maim"); err == nil {
-			cmd = exec.Command("maim", "-m", "5", "-f", "jpg", tmpFile)
-		} else if _, err := exec.LookPath("ffmpeg"); err == nil {
-			cmd = exec.Command("ffmpeg", "-f", "x11grab", "-i", ":0.0", "-vframes", "1", "-q:v", "8", "-y", tmpFile)
+			cmd = exec.Command("maim", tmpFile)
 		} else if _, err := exec.LookPath("import"); err == nil {
-			cmd = exec.Command("import", "-window", "root", "-quality", "50", tmpFile)
+			cmd = exec.Command("import", "-window", "root", tmpFile)
 		} else if _, err := exec.LookPath("gnome-screenshot"); err == nil {
 			cmd = exec.Command("gnome-screenshot", "-f", tmpFile)
+		} else if _, err := exec.LookPath("xwd"); err == nil {
+			cmd = exec.Command("sh", "-c", fmt.Sprintf("xwd -root | convert xwd:- %s", tmpFile))
 		}
 	}
 
@@ -1701,6 +1705,12 @@ $bitmap.Dispose()
 	}
 
 	data, err := os.ReadFile(tmpFile)
+	if (err != nil || len(data) == 0) && runtime.GOOS == "darwin" {
+		tmpPng := filepath.Join(os.TempDir(), "labrats_desktop_screen.png")
+		defer os.Remove(tmpPng)
+		_ = exec.Command("/usr/sbin/screencapture", "-x", "-t", "png", tmpPng).Run()
+		data, err = os.ReadFile(tmpPng)
+	}
 	if err == nil && len(data) > 0 {
 		desktopFrameMutex.Lock()
 		latestDesktopFrame = data
