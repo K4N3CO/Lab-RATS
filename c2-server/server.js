@@ -347,20 +347,20 @@ function handleCheckin(req, res) {
         const deviceId = data.deviceId || data.model || data.device || brand || 'Android Target';
 
         const existing = devices.get(deviceId);
-        const alias = (existing && existing.alias) ? existing.alias : (data.alias || '');
+        const alias = (data.alias && data.alias.trim()) ? data.alias.trim() : ((existing && existing.alias) ? existing.alias : '');
 
         const entry = {
+            ...data,
             deviceId,
             brand,
             model,
             alias,
-            os: data.os || 'Android 16',
-            battery: data.battery || '100%',
-            ip: data.ip || req.ip || '127.0.0.1',
-            port: data.port || 9191,
+            os: data.os || (existing ? existing.os : 'Android 16'),
+            battery: data.battery || (existing ? existing.battery : '100%'),
+            ip: data.ip || req.ip || (existing ? existing.ip : '127.0.0.1'),
+            port: data.port || (existing ? existing.port : 9191),
             stealth: (data.stealth !== undefined && data.stealth !== null) ? (data.stealth === true || data.stealth === 'true' || data.stealth === 1 || data.stealth === '1') : (existing && existing.stealth !== undefined ? existing.stealth : true),
-            lastSeen: new Date().toISOString(),
-            ...data
+            lastSeen: new Date().toISOString()
         };
 
         devices.set(deviceId, entry);
