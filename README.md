@@ -50,7 +50,7 @@ Developed from the ground up by **K4N3CO**, **Lab-RATS** is an **open-source, li
   </ul>
   
   #### Desktop-Agent Dashboard Tabs
-  <img width="460" height="379" alt="Desktop-AgentRAT_Macbook" src="https://github.com/user-attachments/assets/d6fc066a-e1f1-4079-aaa7-89d74eda9596" />
+  <img width="490" height="449" alt="Desktop-AgentRAT_Macbook" src="https://github.com/user-attachments/assets/e4105aa4-57f1-406d-9637-10b0a41244fd" />
 </details>
 
 ---
