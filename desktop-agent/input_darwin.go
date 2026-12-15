@@ -9,16 +9,36 @@ package main
 #include <ImageIO/ImageIO.h>
 #include <dlfcn.h>
 #include <stdlib.h>
+#include <unistd.h>
 
 static void macos_click(int px, int py) {
     CGRect bounds = CGDisplayBounds(CGMainDisplayID());
     CGPoint pt = CGPointMake(bounds.size.width * (double)px / 100.0, bounds.size.height * (double)py / 100.0);
+
+    CGWarpMouseCursorPosition(pt);
+    usleep(10000);
+
     CGEventRef move = CGEventCreateMouseEvent(NULL, kCGEventMouseMoved, pt, kCGMouseButtonLeft);
     CGEventRef down = CGEventCreateMouseEvent(NULL, kCGEventLeftMouseDown, pt, kCGMouseButtonLeft);
     CGEventRef up   = CGEventCreateMouseEvent(NULL, kCGEventLeftMouseUp, pt, kCGMouseButtonLeft);
-    if (move) { CGEventPost(kCGHIDEventTap, move); CFRelease(move); }
-    if (down) { CGEventPost(kCGHIDEventTap, down); CFRelease(down); }
-    if (up)   { CGEventPost(kCGHIDEventTap, up);   CFRelease(up);   }
+
+    if (move) {
+        CGEventPost(kCGSessionEventTap, move);
+        CGEventPost(kCGHIDEventTap, move);
+        CFRelease(move);
+    }
+    usleep(15000);
+    if (down) {
+        CGEventPost(kCGSessionEventTap, down);
+        CGEventPost(kCGHIDEventTap, down);
+        CFRelease(down);
+    }
+    usleep(30000);
+    if (up) {
+        CGEventPost(kCGSessionEventTap, up);
+        CGEventPost(kCGHIDEventTap, up);
+        CFRelease(up);
+    }
 }
 
 static void macos_move(int dx, int dy) {
@@ -28,14 +48,22 @@ static void macos_move(int dx, int dy) {
         CGPoint newPt = CGPointMake(loc.x + ((double)dx * 3.5), loc.y + ((double)dy * 3.5));
         CFRelease(event);
         CGEventRef move = CGEventCreateMouseEvent(NULL, kCGEventMouseMoved, newPt, kCGMouseButtonLeft);
-        if (move) { CGEventPost(kCGHIDEventTap, move); CFRelease(move); }
+        if (move) {
+            CGEventPost(kCGSessionEventTap, move);
+            CGEventPost(kCGHIDEventTap, move);
+            CFRelease(move);
+        }
     }
 }
 
 static void macos_scroll(int dy) {
     int32_t units = (int32_t)(dy * 4);
     CGEventRef scroll = CGEventCreateScrollWheelEvent(NULL, kCGScrollEventUnitLine, 1, units);
-    if (scroll) { CGEventPost(kCGHIDEventTap, scroll); CFRelease(scroll); }
+    if (scroll) {
+        CGEventPost(kCGSessionEventTap, scroll);
+        CGEventPost(kCGHIDEventTap, scroll);
+        CFRelease(scroll);
+    }
 }
 
 typedef CGImageRef (*CGWindowListCreateImageFunc)(CGRect, uint32_t, uint32_t, uint32_t);
@@ -46,6 +74,9 @@ static void* capture_mac_screen(size_t* out_len) {
     if (!fn) return NULL;
 
     CGImageRef image = fn(bounds, 1, 0, 0);
+    if (!image) {
+        image = fn(CGRectNull, 1, 0, 0);
+    }
     if (!image) return NULL;
 
     CFMutableDataRef data = CFDataCreateMutable(kCFAllocatorDefault, 0);
