@@ -120,6 +120,14 @@ function injectMobileStyles() {
       overflow: hidden !important;
       box-shadow: 0 0 12px rgba(0, 242, 255, 0.25) !important;
     }
+    @media (max-width: 768px) {
+      .phone-frame {
+        width: 190px !important;
+        height: 380px !important;
+        max-height: 48vh !important;
+        margin: 0 auto !important;
+      }
+    }
     #ghost-screen-stream {
       width: 100% !important;
       height: 100% !important;

