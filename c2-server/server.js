@@ -19,6 +19,14 @@ let currentC2Password = C2_PASSWORD;
 // 1. REQUIRED ON RENDER: Trust Render's reverse proxy for rate limiting & secure cookies
 app.set('trust proxy', 1);
 
+// Prevent browser caching on mobile and desktop browsers
+app.use((req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  next();
+});
+
 app.use(helmet({ contentSecurityPolicy: false }));
 
 // 2. CORS Setup (Allows browser to send and receive HttpOnly cookies)
