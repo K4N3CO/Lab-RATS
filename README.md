@@ -36,7 +36,7 @@ Developed from the ground up by **K4N3CO**, **Lab-RATS** is an **open-source, li
 
 ---
 
-### 🖥️ NEW! Cross-Platform Desktop-Agent Remote Admin Tool (Windows / macOS / Linux)
+### 🖥️ NEW! Cross-Platform Desktop Remote Admin Tool (Windows / macOS / Linux)
 **Zero-Dependency Remote Desktop-Agent**:
 - **Standalone C2 agent compiled in Go** for **Windows** (.exe), **macOS** (ARM64/Intel), & **Linux** (x64) targets.
 - See [Desktop-Agent/README.md](desktop-agent/README.md) for the **full deployment and stealth setup guide**.
@@ -89,7 +89,9 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
 <details>
   <summary><b>📸 Click to View IPv6 Exploit Vector</summary></b>
   <img src="https://github.com/user-attachments/assets/7097e0e0-1190-4774-b758-ca58b5e8760f" alt="Full Web Page Screenshot" width="65%">
-</details>
+  </details>
+    
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/k4n3co/lab-rats?utm_source=readme&utm_medium=badge)
     
 > [!NOTE]
 > **Lab-RATS also supports IPv4 connections** by **hosting on Render.com** *(Free Tier Supported)*. See **"Command & Control Option 2"** below for the **setup guide**.
@@ -328,7 +330,7 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
   <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=System+Requirements+and+Prerequisites" alt="Typing Banner"/>
 </p>
 
-To **Build, Compile**, and **Deploy Lab-RATS** or **Host the C2 server**, ensure **your Environment meets the following requirements**:
+> To **Build, Compile**, and **Deploy Lab-RATS** or **Host the C2 server**, ensure **your Environment meets the following requirements**:
 
 <details>
   <summary><b>🛠️ 1. Workstation & Build Requirements (To Build APKs)</b></summary>
@@ -377,22 +379,20 @@ To **Build, Compile**, and **Deploy Lab-RATS** or **Host the C2 server**, ensure
   <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Command+and+Control+(C2)+Options" alt="Typing Banner"/>
 </p>
 
-> **⚠️ Prerequisite**:
-> 
+> **⚠️ Prerequisite**:<br>
 > Before building the APK, you must configure an active Webhook URL to receive device communications.<br>
 
 ## STEP 1.
 **Lab-RATS** supports **TWO** primary methods to **Receive Data, Connect Remotely & Track your Devices**.<br>
-**Select & Configure** your preferred option from this section then proceed to Step 2 below.
-
+**Select & Configure** your **preferred option** from this section then proceed to **STEP 2** below.
 <details>
-  <summary><b>📸 View Direct IPv6 (Google Sheet) vs. Render Cloud Relay (Node.js) Chart</summary></b>
+  <summary><b>📸 View Direct IPv6 vs. Cloud Relay Chart</summary></b>
   <br>
-  <img width="730" height="320" alt="Screenshot 2026-11-16 at 5 24 11 PM" src="https://github.com/user-attachments/assets/a95fdd22-1226-45ab-ae61-b099a7d0311b" />
-</details>
+  <img alt="Screenshot 2026-11-16 at 5 24 11 PM" src="https://github.com/user-attachments/assets/a95fdd22-1226-45ab-ae61-b099a7d0311b" width="70%">
+ </details>
 
 ### ☝🏻 Option 1: Direct IPv6 Mode (Google Sheet) 
-Best for **Basic IP tracking** & **logging**. **NO server maintenance required**.
+> Best for **Basic IP tracking** & **logging**. **NO server maintenance required**.
 
 1. Create a **New** <a href="https://docs.google.com/spreadsheets/u/0/" target="_blank">Google Sheet</a>.
 2. Navigate to **Extensions** → **Apps Script** → **Paste in the Hybrid Snippet below:**
@@ -459,7 +459,7 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
 ---
 
 ### ✌🏻 Option 2: Render Cloud Relay (Tactical Node.js Backend)
-Best for newer devices **running Android 16/17, Professional Fleet Management** & **Automatic File Exfiltration**.<br>
+> Best for newer devices **running Android 16/17, Professional Fleet Management** & **Automatic File Exfiltration**.<br>
 
 **1. Please Star ⭐️, then Fork the Lab-RATS repository**.
 <br>**2. Create a New Web Service for Free** on <a href="https://render.com" target="_blank">Render.com</a> and **connect your forked Lab-RATS repo**.
@@ -501,10 +501,9 @@ Best for newer devices **running Android 16/17, Professional Fleet Management** 
  />
 </p>
 
-> **⚠️ Prerequisite**:
-> 
-> Before building the APK, you must configure an active Webhook URL to receive device communications.<br>
-**Step 1.** Select & configure your preferred option from the section above to proceed.
+> **⚠️ Prerequisite**:<br>
+> **Before** building the APK, you must configure an active **Webhook URL** to receive **device communications**.<br>
+**Step 1.** Select & configure your **preferred option** from the section **above** to proceed.
 
 ## STEP 2.
 ### Build the APK (on PC)
