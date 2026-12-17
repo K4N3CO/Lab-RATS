@@ -993,7 +993,7 @@ func sendCheckin() {
 		Battery:  "AC POWER",
 		Stealth:  true,
 		LastSeen: time.Now().Local().Format("1/2/2006, 3:04:05 PM"),
-		Alias:    deviceID,
+		Alias:    "",
 	}
 
 	jsonData, err := json.Marshal(checkinData)

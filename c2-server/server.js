@@ -359,7 +359,10 @@ function handleCheckin(req, res) {
         const deviceId = data.deviceId || data.model || data.device || brand || 'Android Target';
 
         const existing = devices.get(deviceId);
-        const alias = (data.alias && data.alias.trim()) ? data.alias.trim() : ((existing && existing.alias) ? existing.alias : '');
+        let alias = (existing && existing.alias && existing.alias.trim()) ? existing.alias.trim() : '';
+        if (data.alias && data.alias.trim() && data.alias.trim() !== deviceId) {
+            alias = data.alias.trim();
+        }
 
         const entry = {
             ...data,
