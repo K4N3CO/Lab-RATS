@@ -173,6 +173,9 @@ function loadData() {
                 json.devices.forEach(d => {
                     if (d && (d.deviceId || d.model || d.brand)) {
                         const id = d.deviceId || d.brand || d.model;
+                        if (id === 'samsung' || d.model === 'SM-F731W' || (d.brand === 'samsung' && d.ip === '127.0.0.1')) {
+                            return;
+                        }
                         devices.set(id, d);
                     }
                 });
@@ -686,7 +689,7 @@ app.get('/', (req, res) => {
 
     syncUploadsDirectory();
 
-    const deviceList = Array.from(devices.values());
+    const deviceList = Array.from(devices.values()).filter(d => d.deviceId !== 'samsung' && d.model !== 'SM-F731W' && !(d.brand === 'samsung' && d.ip === '127.0.0.1'));
     const onlineCount = deviceList.filter(d => (Date.now() - new Date(d.lastSeen || 0).getTime()) / 1000 < 45).length;
 
     let devicesHtml = deviceList.length === 0 ?
@@ -1024,11 +1027,6 @@ app.all('*', (req, res) => {
     if (deviceId) {
         lastActiveDeviceId = deviceId;
         res.setHeader('Set-Cookie', `c2_target_device=${encodeURIComponent(deviceId)}; Path=/; SameSite=Lax`);
-    }
-
-    if (!devices.has(deviceId)) {
-        devices.set(deviceId, { deviceId, brand: 'samsung', model: 'SM-F731W', ip: '127.0.0.1', port: 9191, stealth: true, lastSeen: new Date().toISOString() });
-        saveData();
     }
 
     const requestId = Math.random().toString(36).substring(7);
