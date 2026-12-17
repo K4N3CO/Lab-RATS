@@ -491,9 +491,9 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
 <details>
   <summary><b>📸 View Render C2 Screenshot</summary></b>
   <br>
-  <img width="710" height="370" alt="Screenshot 2026-11-14 at 3 00 47 PM" src="https://github.com/user-attachments/assets/684bb281-55e3-43f8-80e3-6f364480f831" />
+  <img width="710" height="370" alt="Screenshot 2026-11-14 at 3 00 47 PM" src="https://github.com/user-attachments/assets/380d3d94-3c46-4a55-86bc-685c1f947825" />
 </details>
-    
+
 ---
 
 <p align="left">
