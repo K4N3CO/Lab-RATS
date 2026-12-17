@@ -3580,7 +3580,7 @@ function viewFile(encodedPath) {
 </script>
 %s
 </body>
-</html>`, navHeader, currentDir, filesListHtml, key, deviceID, renderAgentFooter())
+</html>`, navHeader, currentDir, filesListHtml, renderAgentFooter())
 }
 
 func renderDevicePage(key string) string {
