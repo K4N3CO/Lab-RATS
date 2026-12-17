@@ -564,7 +564,21 @@ function handleTunnelResponse(req, res) {
                 }
             }
         }
-        pending.res.send(buf);
+
+        let sendBuf = buf;
+        const targetDev = pending.deviceId ? devices.get(pending.deviceId) : null;
+        if (targetDev && targetDev.alias && targetDev.alias.trim() && pending.path && (pending.path.includes('/terminal') || pending.path.includes('/ghost') || pending.path.includes('/camera') || pending.path.includes('/files') || pending.path.includes('/device'))) {
+            try {
+                let htmlStr = buf.toString('utf8');
+                const customAlias = targetDev.alias.trim();
+                if (htmlStr.includes(pending.deviceId)) {
+                    htmlStr = htmlStr.split(pending.deviceId).join(customAlias);
+                    sendBuf = Buffer.from(htmlStr, 'utf8');
+                }
+            } catch (e) {}
+        }
+
+        pending.res.send(sendBuf);
     }
     res.json({ success: true });
 }

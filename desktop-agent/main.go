@@ -2462,6 +2462,18 @@ if (cmdInput) {
       executeShell();
     }
   });
+
+  fetch(getEndpointUrl('terminal/targets'))
+  .then(r => r.json())
+  .then(data => {
+    if (data && data.targets && data.targets[0] && data.targets[0].deviceId) {
+      const aliasName = data.targets[0].deviceId;
+      const targetTd = document.querySelector('table tbody tr td:first-child');
+      if (targetTd && aliasName) {
+        targetTd.innerText = aliasName;
+      }
+    }
+  }).catch(() => {});
 }
 </script>
 </body>
