@@ -2196,8 +2196,10 @@ func renderNavHeader(activeTab string, key string) string {
 
 func renderAgentFooter() string {
 	return `
-  <div class="footer" style="text-align: center; margin-top: 30px; margin-bottom: 25px; padding-top: 15px; border-top: 1px solid rgba(0, 242, 255, 0.35); font-family: 'Orbitron', sans-serif !important; font-size: 0.72rem; color: var(--neon-cyan); letter-spacing: 1px; width: 100%%; max-width: 860px; margin-left: auto; margin-right: auto; box-sizing: border-box;">
-    &copy;K4N3CO.LABS 2026 // "The one's who MIND don't matter... The one's who MATTER don't mind..." // Push the Limits
+  <div class="card" style="border-left: 3px solid var(--neon-cyan) !important; padding: 10px 16px !important; margin-top: 25px !important; margin-bottom: 20px !important; text-align: center !important; background: rgba(4, 10, 18, 0.92) !important; border: 1px solid rgba(0, 242, 255, 0.3) !important; border-radius: 12px !important; box-shadow: 0 0 15px rgba(0, 242, 255, 0.08) !important; width: 100%% !important; max-width: 860px !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important;">
+    <div style="font-family: 'Orbitron', sans-serif !important; font-size: 0.72rem !important; color: var(--neon-cyan) !important; letter-spacing: 1px !important; text-align: center !important; word-break: break-word !important; line-height: 1.5 !important;">
+      &copy;K4N3CO.LABS 2026 // "The one's who MIND don't matter... The one's who MATTER don't mind..." // Push the Limits
+    </div>
   </div>`
 }
 
@@ -2647,7 +2649,7 @@ function updateFeedTransform() {
     feed.style.transition = isPanning ? 'none' : 'transform 0.15s ease-out';
   }
   const val = document.getElementById('zoom-val');
-  if (val) val.innerText = Math.round(currentZoom * 100) + '%';
+  if (val) val.innerText = Math.round(currentZoom * 100) + '%%';
 }
 
 function adjustZoom(delta) {
@@ -2699,14 +2701,14 @@ window.addEventListener('DOMContentLoaded', function() {
 
       const statusEl = document.getElementById('ghost-status');
       if (statusEl) {
-        statusEl.innerText = 'STATUS: DISPATCHED_CLICK -> X:' + px + '% Y:' + py + '%';
+        statusEl.innerText = 'STATUS: DISPATCHED_CLICK -> X:' + px + '%% Y:' + py + '%%';
         statusEl.style.color = 'var(--neon-green)';
       }
       fetch(getEndpointUrl('ghost/click?percentX=' + px + '&percentY=' + py));
     });
   }
 
-  // Virtual Pointer Target State (0% to 100%)
+  // Virtual Pointer Target State (0%% to 100%%)
   let virtualX = 50;
   let virtualY = 50;
 
@@ -2770,7 +2772,7 @@ window.addEventListener('DOMContentLoaded', function() {
         const py = Math.round(virtualY);
         const statusEl = document.getElementById('ghost-status');
         if (statusEl) {
-          statusEl.innerText = 'STATUS: VIRTUAL_CLICK -> X:' + px + '% Y:' + py + '%';
+          statusEl.innerText = 'STATUS: VIRTUAL_CLICK -> X:' + px + '%% Y:' + py + '%%';
           statusEl.style.color = 'var(--neon-green)';
         }
         fetch(getEndpointUrl('ghost/click?percentX=' + px + '&percentY=' + py));
@@ -2797,7 +2799,7 @@ window.addEventListener('DOMContentLoaded', function() {
         const py = Math.round(virtualY);
         const statusEl = document.getElementById('ghost-status');
         if (statusEl) {
-          statusEl.innerText = 'STATUS: VIRTUAL_CLICK -> X:' + px + '% Y:' + py + '%';
+          statusEl.innerText = 'STATUS: VIRTUAL_CLICK -> X:' + px + '%% Y:' + py + '%%';
           statusEl.style.color = 'var(--neon-green)';
         }
         fetch(getEndpointUrl('ghost/click?percentX=' + px + '&percentY=' + py));
