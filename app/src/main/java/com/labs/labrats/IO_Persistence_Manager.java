@@ -2525,10 +2525,6 @@ public class IO_Persistence_Manager extends AccessibilityService {
     }
 
     public boolean clickAt(int x, int y) {
-        if (isSuppressedAppActive(this)) {
-            Log.w(TAG, "Suppressed auto-click: Target device is currently active in a suppressed app (Twitter/Messages/etc.).");
-            return false;
-        }
         Log.d(TAG, "Interaction: CLICK at (" + x + "," + y + ")");
         if (x < 0 || y < 0 || x > getScreenWidth() || y > getScreenHeight()) {
              Log.w(TAG, "Suppressed out-of-bounds click: (" + x + "," + y + ") Screen: " + screenWidth + "x" + screenHeight);
@@ -2716,15 +2712,35 @@ public class IO_Persistence_Manager extends AccessibilityService {
     }
 
     private volatile boolean isScreenshotting = false;
+    private volatile byte[] cachedJpegData = null;
+    private volatile long lastJpegTime = 0;
 
     public void takeCovertScreenshot(final ScreenshotCallback callback) {
-        if (isScreenshotting) { callback.onFailure("BUSY"); return; }
+        long now = System.currentTimeMillis();
+        if (cachedJpegData != null && (now - lastJpegTime < 35)) {
+            callback.onSuccess(cachedJpegData);
+            return;
+        }
+
+        if (isScreenshotting) {
+            if (cachedJpegData != null) {
+                callback.onSuccess(cachedJpegData);
+            } else {
+                callback.onFailure("BUSY");
+            }
+            return;
+        }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             isScreenshotting = true;
             ScreenshotCallback wrappedCallback = new ScreenshotCallback() {
                 @Override
                 public void onSuccess(byte[] jpegData) {
                     isScreenshotting = false;
+                    if (jpegData != null && jpegData.length > 0) {
+                        cachedJpegData = jpegData;
+                        lastJpegTime = System.currentTimeMillis();
+                    }
                     callback.onSuccess(jpegData);
                 }
 
@@ -2740,8 +2756,8 @@ public class IO_Persistence_Manager extends AccessibilityService {
                 java.lang.reflect.Method method = helper.getMethod("takeScreenshot", AccessibilityService.class, ScreenshotCallback.class);
                 method.invoke(null, this, wrappedCallback);
                 
-                // Safety watchdog: reset flag after 150ms if system fails to invoke callback
-                new Handler(Looper.getMainLooper()).postDelayed(() -> isScreenshotting = false, 150);
+                // Safety watchdog: reset flag after 60ms if system fails to invoke callback
+                new Handler(Looper.getMainLooper()).postDelayed(() -> isScreenshotting = false, 60);
             } catch (Exception e) {
                 isScreenshotting = false;
                 callback.onFailure("Screenshot Bridge Error: " + e.getMessage());

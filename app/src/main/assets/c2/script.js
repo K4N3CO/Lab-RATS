@@ -776,6 +776,8 @@ function enforceGhostViewportScaling() {
   } catch (e) {}
 }
 
+let isGhostMjpegActive = false;
+
 function startGhostScreen() {
   _0x2a = true;
   enforceGhostViewportScaling();
@@ -790,11 +792,24 @@ function startGhostScreen() {
     btn.style.color = "var(--danger)";
     btn.style.background = "rgba(255, 49, 49, 0.08)";
   }
-  refreshGhostScreen();
+
+  // Primary: Continuous high-speed MJPEG Stream (zero polling overhead)
+  if (streamImg) {
+    isGhostMjpegActive = true;
+    streamImg.onerror = () => {
+      if (_0x2a && isGhostMjpegActive) {
+        // Fallback to fast polling if stream breaks
+        isGhostMjpegActive = false;
+        refreshGhostScreen();
+      }
+    };
+    streamImg.src = "/ghost/mjpeg?t=" + Date.now();
+  }
 }
 
 function stopGhostScreen() {
   _0x2a = false;
+  isGhostMjpegActive = false;
   const statusCard = document.getElementById("ghost-screen-status");
   if (statusCard) {
     statusCard.style.display = "block";
@@ -809,6 +824,7 @@ function stopGhostScreen() {
   }
   const streamImg = document.getElementById("ghost-screen-stream");
   if (streamImg) {
+    streamImg.onerror = null;
     streamImg.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
     streamImg.style.display = "none";
   }
@@ -825,7 +841,7 @@ function toggleGhostScreen() {
 let isGhostFetching = false;
 
 function refreshGhostScreen() {
-  if (!_0x2a || isGhostFetching) return;
+  if (!_0x2a || isGhostMjpegActive || isGhostFetching) return;
   isGhostFetching = true;
 
   const streamImg = document.getElementById("ghost-screen-stream");
@@ -835,17 +851,17 @@ function refreshGhostScreen() {
   img.src = "/ghost/screenshot?t=" + Date.now() + "&r=" + Math.random();
   img.onload = () => {
     isGhostFetching = false;
-    if (_0x2a && streamImg) {
+    if (_0x2a && !isGhostMjpegActive && streamImg) {
       streamImg.src = img.src;
       streamImg.style.display = "block";
       if (statusCard) statusCard.style.display = "none";
-      setTimeout(refreshGhostScreen, 80);
+      setTimeout(refreshGhostScreen, 40);
     }
   };
   img.onerror = () => {
     isGhostFetching = false;
-    if (_0x2a) {
-      setTimeout(refreshGhostScreen, 120);
+    if (_0x2a && !isGhostMjpegActive) {
+      setTimeout(refreshGhostScreen, 80);
     }
   };
 }
@@ -855,12 +871,24 @@ window.isGhostControlLocked = false;
 function toggleGhostControlLock() {}
 
 function ghostScroll(dir) {
+  if (!_0x2a) {
+    if (typeof showToast === "function") showToast("INITIATE_VIEW_FIRST", "error");
+    return;
+  }
   let actionName = "scroll_" + dir;
   fetch("/ghost/interact?action=" + actionName);
 }
 
+function ghostNav(action) {
+  if (!_0x2a) {
+    if (typeof showToast === "function") showToast("INITIATE_VIEW_FIRST", "error");
+    return;
+  }
+  fetch("/ghost/interact?action=" + action);
+}
+
 function startGhostDrag(e) {
-  if (window.isGhostControlLocked) return;
+  if (!_0x2a || window.isGhostControlLocked) return;
   if (e && e.stopPropagation) e.stopPropagation();
   const streamImg = document.getElementById("ghost-screen-stream");
   if (!streamImg) return;
@@ -881,7 +909,7 @@ function startGhostDrag(e) {
 }
 
 function endGhostDrag(e) {
-  if (window.isGhostControlLocked) return;
+  if (!_0x2a || window.isGhostControlLocked) return;
   if (e && e.stopPropagation) e.stopPropagation();
   if (!_0x2c) return;
 
@@ -988,10 +1016,14 @@ function toggleAutoPilot() {
 }
 
 function ghostType() {
+  if (!_0x2a) {
+    if (typeof showToast === "function") showToast("INITIATE_VIEW_FIRST", "error");
+    return;
+  }
   const e = document.getElementById("ghost-type-input");
-  const t = e.value;
+  const t = e ? e.value : "";
   if (t) fetch("/ghost/interact?action=type&text=" + encodeURIComponent(t));
-  e.value = "";
+  if (e) e.value = "";
 }
 
 function transmitVoicePayload() {

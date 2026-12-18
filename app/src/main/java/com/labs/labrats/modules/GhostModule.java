@@ -44,6 +44,8 @@ public class GhostModule extends BaseModule {
             return newResponse(Response.Status.OK, "application/json", "{\"success\": true}");
         } else if (uri.equals("/ghost/screenshot")) {
             return serveCovertScreenshot();
+        } else if (uri.equals("/ghost/mjpeg")) {
+            return serveMjpegStream();
         } else if (uri.equals("/ghost/status")) {
             return serveGhostStatus();
         } else if (uri.equals("/ghost/lock")) {
@@ -248,6 +250,59 @@ public class GhostModule extends BaseModule {
         }
     }
 
+    private Response serveMjpegStream() {
+        final IO_Persistence_Manager ghost = IO_Persistence_Manager.getInstance();
+        if (ghost == null) return newResponse(Response.Status.INTERNAL_ERROR, "text/plain", "Ghost Service Offline");
+
+        final java.io.PipedOutputStream pos = new java.io.PipedOutputStream();
+        java.io.PipedInputStream pis;
+        try {
+            pis = new java.io.PipedInputStream(pos, 131072);
+        } catch (Exception e) {
+            return newResponse(Response.Status.INTERNAL_ERROR, "text/plain", "Stream Creation Failed");
+        }
+
+        new Thread(() -> {
+            try {
+                byte[] boundaryHeader = "\r\n--frame\r\nContent-Type: image/jpeg\r\nContent-Length: ".getBytes(StandardCharsets.UTF_8);
+                byte[] crlf = "\r\n\r\n".getBytes(StandardCharsets.UTF_8);
+
+                while (ghost != null && IO_Persistence_Manager.getInstance() == ghost) {
+                    final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+                    final byte[][] frame = new byte[1][];
+
+                    ghost.takeCovertScreenshot(new com.labs.labrats.ScreenshotCallback() {
+                        @Override
+                        public void onSuccess(byte[] jpegData) {
+                            frame[0] = jpegData;
+                            latch.countDown();
+                        }
+
+                        @Override
+                        public void onFailure(String err) {
+                            latch.countDown();
+                        }
+                    });
+
+                    latch.await(150, java.util.concurrent.TimeUnit.MILLISECONDS);
+                    if (frame[0] != null && frame[0].length > 0) {
+                        pos.write(boundaryHeader);
+                        pos.write(String.valueOf(frame[0].length).getBytes(StandardCharsets.UTF_8));
+                        pos.write(crlf);
+                        pos.write(frame[0]);
+                        pos.flush();
+                    }
+                    Thread.sleep(30);
+                }
+            } catch (Exception ignored) {
+            } finally {
+                try { pos.close(); } catch (Exception ignored) {}
+            }
+        }, "GhostMjpegStreamer").start();
+
+        return server.newFixedLengthResponseProxy(Response.Status.OK, "multipart/x-mixed-replace; boundary=frame", pis, -1);
+    }
+
     private Response serveGhostPage(IHTTPSession session) {
         StringBuilder html = new StringBuilder(getHeader(session.getUri()));
         
@@ -392,9 +447,9 @@ public class GhostModule extends BaseModule {
 
         // Micro System Navigation Bar (RECENTS | HOME | BACK)
         html.append("<div style=\"display: flex; gap: 3px; width: 100%; margin-top: 2px;\">");
-        html.append("<button type=\"button\" onclick=\"fetch('/ghost/interact?action=recents')\" class=\"btn btn-small\" style=\"display: inline-flex !important; align-items: center !important; justify-content: center !important; flex:1; border-color:var(--neon-cyan); color:var(--neon-cyan); padding:0 !important; font-size:0.55rem !important; margin:0 !important; height:24px !important; min-height:24px !important; max-height:24px !important; line-height:1 !important; min-width:0 !important; text-align:center !important;\" title=\"System Recents\">&#9638; REC</button>");
-        html.append("<button type=\"button\" onclick=\"fetch('/ghost/interact?action=home')\" class=\"btn btn-small\" style=\"display: inline-flex !important; align-items: center !important; justify-content: center !important; flex:1; border-color:var(--neon-green); color:var(--neon-green); padding:0 !important; font-size:0.55rem !important; margin:0 !important; height:24px !important; min-height:24px !important; max-height:24px !important; line-height:1 !important; min-width:0 !important; text-align:center !important;\" title=\"System Home\">&#8962; HOME</button>");
-        html.append("<button type=\"button\" onclick=\"fetch('/ghost/interact?action=back')\" class=\"btn btn-small\" style=\"display: inline-flex !important; align-items: center !important; justify-content: center !important; flex:1; border-color:#ff9d00; color:#ff9d00; padding:0 !important; font-size:0.55rem !important; margin:0 !important; height:24px !important; min-height:24px !important; max-height:24px !important; line-height:1 !important; min-width:0 !important; text-align:center !important;\" title=\"System Back\">&#11013; BACK</button>");
+        html.append("<button type=\"button\" onclick=\"ghostNav('recents')\" class=\"btn btn-small\" style=\"display: inline-flex !important; align-items: center !important; justify-content: center !important; flex:1; border-color:var(--neon-cyan); color:var(--neon-cyan); padding:0 !important; font-size:0.55rem !important; margin:0 !important; height:24px !important; min-height:24px !important; max-height:24px !important; line-height:1 !important; min-width:0 !important; text-align:center !important;\" title=\"System Recents\">&#9638; REC</button>");
+        html.append("<button type=\"button\" onclick=\"ghostNav('home')\" class=\"btn btn-small\" style=\"display: inline-flex !important; align-items: center !important; justify-content: center !important; flex:1; border-color:var(--neon-green); color:var(--neon-green); padding:0 !important; font-size:0.55rem !important; margin:0 !important; height:24px !important; min-height:24px !important; max-height:24px !important; line-height:1 !important; min-width:0 !important; text-align:center !important;\" title=\"System Home\">&#8962; HOME</button>");
+        html.append("<button type=\"button\" onclick=\"ghostNav('back')\" class=\"btn btn-small\" style=\"display: inline-flex !important; align-items: center !important; justify-content: center !important; flex:1; border-color:#ff9d00; color:#ff9d00; padding:0 !important; font-size:0.55rem !important; margin:0 !important; height:24px !important; min-height:24px !important; max-height:24px !important; line-height:1 !important; min-width:0 !important; text-align:center !important;\" title=\"System Back\">&#11013; BACK</button>");
         html.append("</div>");
         html.append("</div>"); // Close ghost-nav-bar
 
