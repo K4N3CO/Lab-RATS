@@ -1,25 +1,25 @@
 <p align="center">
-<img src="https://img.shields.io/badge/The one's who MIND don't matter...-The one's who MATTER don't mind...-cyan?style=for-the-badge&logo=maserati&logoColor=black">
-  
-<p align="center">
 <img width="1377" height="524" alt="Screenshot 2026-12-13 at 2 47 26 PM" src="https://github.com/user-attachments/assets/34113fd5-2c82-405a-a07c-974e782681dd" />
 
 <p align="center">
-  <img src="https://img.shields.io/badge/JDK-17/21-gold?style=for-the-badge&logo=openjdk&logoColor=white">
-  <img src="https://img.shields.io/badge/android-SDK_36-green?style=for-the-badge&logo=android&logoColor=white">
-  <img src="https://img.shields.io/badge/License-MIT-orange?style=for-the-badge&logo=opensourceinitiative&logoColor=white">
-  <img src="https://img.shields.io/badge/Security-AES_256-informational?style=for-the-badge&logo=dependencycheck&logoColor=white">
-  <img src="https://img.shields.io/badge/relay-node.js-darkgreen?style=for-the-badge&logo=nodedotjs&logoColor=white">
+<img src="https://img.shields.io/badge/The one's who MIND don't matter...-The one's who MATTER don't mind...-cyan?style=for-the-badge&logo=Freepik&logoColor=cyan">
+  
+<p align="center">
+  <img src="https://img.shields.io/badge/JDK-17/21-gold?style=for-the-badge&logo=openjdk&logoColor=gold">
+  <img src="https://img.shields.io/badge/android-SDK_36-green?style=for-the-badge&logo=android&logoColor=green">
+  <img src="https://img.shields.io/badge/License-MIT-orange?style=for-the-badge&logo=Coursera&logoColor=orange">
+  <img src="https://img.shields.io/badge/Security-AES_256-informational?style=for-the-badge&logo=Counter-Strike&logoColor=blue">
+  <img src="https://img.shields.io/badge/relay-node.js-darkgreen?style=for-the-badge&logo=nodedotjs&logoColor=darkgreen">
  <br>
-  <img src="https://img.shields.io/badge/Network-IPv6/IPv4-cyan?style=for-the-badge&logo=gitconnected&logoColor=white">
-  <img src="https://img.shields.io/badge/Stealth_Mode-Ghost-darkred?style=for-the-badge&logo=ghostfolio&logoColor=white">
-  <img src="https://img.shields.io/badge/C2-render-black?style=for-the-badge&logo=render&logoColor=white">
-  <img src="https://img.shields.io/badge/Focus-Remote_Access-red?style=for-the-badge&logo=openaccess&logoColor=white">
+  <img src="https://img.shields.io/badge/Network-IPv6/IPv4-cyan?style=for-the-badge&logo=gitconnected&logoColor=cyan">
+  <img src="https://img.shields.io/badge/Stealth_Mode-Ghost-darkred?style=for-the-badge&logo=ghostfolio&logoColor=darkred">
+  <img src="https://img.shields.io/badge/C2-render-black?style=for-the-badge&logo=render&logoColor=black">
+  <img src="https://img.shields.io/badge/Focus-Remote_Access-red?style=for-the-badge&logo=openaccess&logoColor=red">
   <br>
   <a href="https://kitploit.com/en/tools/github/k4n3co/lab-rats-v1.6">
-  <img src="https://img.shields.io/badge/Listed_on-kitploit.com-lightgreen?style=for-the-badge&logo=Skeleton&logoColor=white">
+  <img src="https://img.shields.io/badge/Listed_on-kitploit.com-lightgreen?style=for-the-badge&logo=Rubocop&logoColor=lightgreen">
   <a href="https://sectools.dev/item/lab-rats-v1-6">
-  <img src="https://img.shields.io/badge/Listed_on-sectools.dev-white?style=for-the-badge&logo=Hackaday&logoColor=white">
+  <img src="https://img.shields.io/badge/Listed_on-sectools.dev-white?style=for-the-badge&logo=tmux&logoColor=white">
 
 <p align="left">
   <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=40&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=LAB-RATS" alt="Typing Banner"/>
@@ -36,7 +36,7 @@ Developed from the ground up by **K4N3CO**, **Lab-RATS** is an **open-source, li
 
 ---
 
-### 🖥️ NEW! Cross-Platform Desktop Remote Admin Tool (Windows / macOS / Linux)
+## 🖥️ NEW! Cross-Platform Desktop Remote Admin Tool (Windows / macOS / Linux)
 **Zero-Dependency Remote Desktop-Agent**:
 - **Standalone C2 agent compiled in Go** for **Windows** (.exe), **macOS** (ARM64/Intel), & **Linux** (x64) targets.
 - See [Desktop-Agent/README.md](desktop-agent/README.md) for the **full deployment and stealth setup guide**.
@@ -50,7 +50,7 @@ Developed from the ground up by **K4N3CO**, **Lab-RATS** is an **open-source, li
   </ul>
   
   #### Desktop-Agent Dashboard Tabs
-  <img width="490" height="449" alt="Desktop-AgentRAT_Macbook" src="https://github.com/user-attachments/assets/e4105aa4-57f1-406d-9637-10b0a41244fd" />
+  <img width="720" height="400" alt="Desktop-AgentRAT_Macbook" src="https://github.com/user-attachments/assets/9ce87e8a-2cd0-4ec5-b756-378498cce3b5" />
 </details>
 
 ---
@@ -852,7 +852,7 @@ https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
 </div>
 
 <p align="center">
-<img src="https://img.shields.io/badge/The one's who MIND don't matter...-The one's who MATTER don't mind...-cyan?style=for-the-badge&logo=maserati&logoColor=black">
+<img src="https://img.shields.io/badge/The one's who MIND don't matter...-The one's who MATTER don't mind...-cyan?style=for-the-badge&logo=Freepik&logoColor=cyan">
 <br>
 <p align="center">
-<img src="https://img.shields.io/badge/©2026-K4N3CO-darkred?style=for-the-badge&logo=magisk&logoColor=white">
+<img src="https://img.shields.io/badge/©2026-K4N3CO-darkred?style=for-the-badge&logo=&logoColor=darkred">
