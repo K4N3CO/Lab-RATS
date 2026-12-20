@@ -513,7 +513,8 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
   git clone https://github.com/K4N3CO/Lab-RATS.git
   cd /Lab-RATS/apk-builder/
   ```
-  #### Execute the Builder:
+ 
+  **Execute the Builder**:
   > **Mac/Linux**:
   ```
   chmod +x build.sh && ./build.sh
@@ -523,21 +524,20 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
   build.bat
   ```
 
-  **Select a Build Strategy**:
+ **Select a Build Strategy**:
   
    *   **Option 1 (Manual)**: For **standard configuration** of **App Name, ID**, and **Logo** before **building**.
    *   **Option 6 (Infection Chain Wizard)**: For the **Full Build → Host → Weaponize** flow.
 
 > [!IMPORTANT]
 >  **Enter** your **Google Sheet Webhook URL or Render URL** when **prompted to enable remote device IP reporting and connections** *("Command & Control Options" section above)*.
-
-  **Retrieve your** `signed_v*.apk` *(and any weaponized payloads like PDFs or MP4s)* from `Lab-RATS/apk-builder/output/`
-
-<details>
+    
+  **Retrieve your** `signed_v*.apk` *(and any weaponized payloads)* from the `/apk-builder/output/` directory.
+  <details>
   <summary><b>📸 View APK-Builder</summary></b>
-  <img src="https://github.com/user-attachments/assets/3b16fac1-c679-46d0-9e9d-57335c897313" alt="Full Web Page Screenshot" width="40%">
+  <img src="https://github.com/user-attachments/assets/3b16fac1-c679-46d0-9e9d-57335c897313" alt="Full Web Page Screenshot" width="30%">
 </details>
-
+    
 ---
 
 ## STEP 3.
@@ -613,7 +613,7 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
   <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Support+the+Development" alt="Typing Banner"/>
 </p>
 
-**If** you find **Lab-RATS Useful for your Testing & Security Research**, **Please Star ⭐ the project**—it **drives further development!**
+**If** you find **Lab-RATS useful for your testing & security research**, **Please Star ⭐ the project**—it **drives further development!**
 
 <p align="left">
   <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=22&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Contributions" alt="Typing Banner"/>
@@ -632,10 +632,10 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
 </p>
   
   <a href="https://kitploit.com/en/tools/github/k4n3co/lab-rats-v1.6">
-  <img src="https://img.shields.io/badge/Listed_on-kitploit.com-lightgreen?style=for-the-badge&logo=Skeleton&logoColor=white">
+  <img src="https://img.shields.io/badge/Listed_on-kitploit.com-lightgreen?style=for-the-badge&logo=Rubocop&logoColor=lightgreen">
   <br>
   <a href="https://sectools.dev/item/lab-rats-v1-6">
-  <img src="https://img.shields.io/badge/Listed_on-sectools.dev-white?style=for-the-badge&logo=Hackaday&logoColor=white">
+  <img src="https://img.shields.io/badge/Listed_on-sectools.dev-white?style=for-the-badge&logo=tmux&logoColor=white">
 
   [![RepoRanker](https://reporanker.com/badge/K4N3CO/Lab-RATS)](https://reporanker.com/repos/K4N3CO/Lab-RATS)
 
