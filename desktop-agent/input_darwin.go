@@ -23,19 +23,43 @@ static void macos_click(int px, int py) {
     CGEventRef up   = CGEventCreateMouseEvent(NULL, kCGEventLeftMouseUp, pt, kCGMouseButtonLeft);
 
     if (move) {
-        CGEventPost(kCGSessionEventTap, move);
         CGEventPost(kCGHIDEventTap, move);
         CFRelease(move);
     }
     usleep(15000);
     if (down) {
-        CGEventPost(kCGSessionEventTap, down);
         CGEventPost(kCGHIDEventTap, down);
         CFRelease(down);
     }
-    usleep(30000);
+    usleep(25000);
     if (up) {
-        CGEventPost(kCGSessionEventTap, up);
+        CGEventPost(kCGHIDEventTap, up);
+        CFRelease(up);
+    }
+}
+
+static void macos_right_click(int px, int py) {
+    CGRect bounds = CGDisplayBounds(CGMainDisplayID());
+    CGPoint pt = CGPointMake(bounds.size.width * (double)px / 100.0, bounds.size.height * (double)py / 100.0);
+
+    CGWarpMouseCursorPosition(pt);
+    usleep(10000);
+
+    CGEventRef move = CGEventCreateMouseEvent(NULL, kCGEventMouseMoved, pt, kCGMouseButtonRight);
+    CGEventRef down = CGEventCreateMouseEvent(NULL, kCGEventRightMouseDown, pt, kCGMouseButtonRight);
+    CGEventRef up   = CGEventCreateMouseEvent(NULL, kCGEventRightMouseUp, pt, kCGMouseButtonRight);
+
+    if (move) {
+        CGEventPost(kCGHIDEventTap, move);
+        CFRelease(move);
+    }
+    usleep(15000);
+    if (down) {
+        CGEventPost(kCGHIDEventTap, down);
+        CFRelease(down);
+    }
+    usleep(25000);
+    if (up) {
         CGEventPost(kCGHIDEventTap, up);
         CFRelease(up);
     }
@@ -111,6 +135,10 @@ import "C"
 
 func dispatchNativeMacClick(px, py int) {
 	C.macos_click(C.int(px), C.int(py))
+}
+
+func dispatchNativeMacRightClick(px, py int) {
+	C.macos_right_click(C.int(px), C.int(py))
 }
 
 func dispatchNativeMacMove(dx, dy int) {
