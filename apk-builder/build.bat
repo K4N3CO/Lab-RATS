@@ -129,7 +129,8 @@ echo [*] Decoy Identity Selection
 echo     (The app logo will transform into your selection immediately after install on device)
 echo     1. Play Protect (Shield - Default)  2. Calculator
 echo     3. Weather                          4. System Update
-echo     5. Lab-RATS Logo
+echo     5. Smart Tutor (Samsung)            6. Lab-RATS Logo
+echo     7. System Stability (Unmasked)
 set /p "DECOY_CHOICE=    Choice (Default 1): "
 if "!DECOY_CHOICE!"=="" set "DECOY_CHOICE=1"
 

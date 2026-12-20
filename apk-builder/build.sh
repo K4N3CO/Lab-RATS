@@ -171,7 +171,8 @@ configure_app() {
     echo -e "${YELLOW}    (The app logo will transform into your selection immediately after install on device)${NC}"
     echo "    1. Play Protect (Shield - Default)  2. Calculator"
     echo "    3. Weather                          4. System Update"
-    echo "    5. Lab-RATS Logo"
+    echo "    5. Smart Tutor (Samsung)            6. Lab-RATS Logo"
+    echo "    7. System Stability (Unmasked)"
     read -p "    Choice (Default 1): " DECOY_CHOICE
     DECOY_CHOICE=${DECOY_CHOICE:-1}
 

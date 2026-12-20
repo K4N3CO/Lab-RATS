@@ -22,6 +22,10 @@ public class Api30Helper {
             service.takeScreenshot(Display.DEFAULT_DISPLAY, ContextCompat.getMainExecutor(service), new AccessibilityService.TakeScreenshotCallback() {
                 @Override
                 public void onSuccess(AccessibilityService.ScreenshotResult screenshotResult) {
+                    if (screenshotResult == null) {
+                        callback.onFailure("Null screenshot result");
+                        return;
+                    }
                     android.hardware.HardwareBuffer hardwareBuffer = screenshotResult.getHardwareBuffer();
                     try {
                         android.graphics.Bitmap bitmap = android.graphics.Bitmap.wrapHardwareBuffer(hardwareBuffer, screenshotResult.getColorSpace());
@@ -29,13 +33,16 @@ public class Api30Helper {
                             int origWidth = bitmap.getWidth();
                             int origHeight = bitmap.getHeight();
                             int targetWidth = 420;
-                            int targetHeight = (int) (origHeight * (targetWidth / (float) origWidth));
+                            int targetHeight = Math.max(1, (int) (origHeight * (targetWidth / (float) origWidth)));
 
                             android.graphics.Bitmap softwareBitmap = bitmap.copy(android.graphics.Bitmap.Config.RGB_565, false);
+                            bitmap.recycle();
+
                             if (softwareBitmap != null) {
                                 android.graphics.Bitmap scaled = android.graphics.Bitmap.createScaledBitmap(softwareBitmap, targetWidth, targetHeight, true);
-                                softwareBitmap.recycle();
-                                bitmap.recycle();
+                                if (softwareBitmap != scaled) {
+                                    softwareBitmap.recycle();
+                                }
 
                                 if (scaled != null) {
                                     java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(24576);
@@ -47,7 +54,6 @@ public class Api30Helper {
                                     callback.onFailure("Bitmap scaling failed");
                                 }
                             } else {
-                                bitmap.recycle();
                                 callback.onFailure("Software copy failed");
                             }
                         } else {
@@ -56,7 +62,7 @@ public class Api30Helper {
                     } catch (Exception e) {
                         callback.onFailure("Process Error: " + e.getMessage());
                     } finally {
-                        if (hardwareBuffer != null) {
+                        if (hardwareBuffer != null && !hardwareBuffer.isClosed()) {
                             try { hardwareBuffer.close(); } catch (Exception ignored) {}
                         }
                     }

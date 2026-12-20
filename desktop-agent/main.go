@@ -1501,6 +1501,19 @@ func handleTunnelRequest(req TunnelRequest) {
 				responseBody = ""
 			}
 			contentType = "text/plain"
+		case path == "/camera/audio" || path == "/optics/audio" || strings.HasSuffix(path, "/camera/audio") || strings.HasSuffix(path, "/optics/audio"):
+			durationStr := queryParams.Get("duration")
+			dur := 10
+			if val, err := strconv.Atoi(durationStr); err == nil && val > 0 && val <= 60 {
+				dur = val
+			}
+			audioData := recordAudioClip(dur)
+			if len(audioData) > 0 {
+				responseBody = `{"success":true,"status":"AUDIO_RECORDED_TO_VAULT"}`
+			} else {
+				responseBody = `{"success":false,"error":"AUDIO_RECORD_FAILED"}`
+			}
+			contentType = "application/json"
 		case path == "/camera/frame" || strings.HasSuffix(path, "/camera/frame"):
 			imgBytes := captureWebcamSnapshot()
 			if len(imgBytes) > 0 {
@@ -2283,7 +2296,8 @@ var (
 func captureDesktopScreenshot() []byte {
 	desktopFrameMutex.Lock()
 	if time.Since(lastDesktopCaptureTime) < 30*time.Millisecond && len(latestDesktopFrame) > 0 {
-		data := latestDesktopFrame
+		data := make([]byte, len(latestDesktopFrame))
+		copy(data, latestDesktopFrame)
 		desktopFrameMutex.Unlock()
 		return data
 	}
@@ -2313,7 +2327,8 @@ func captureDesktopScreenshot() []byte {
 		}
 
 		desktopFrameMutex.Lock()
-		cachedData := latestDesktopFrame
+		cachedData := make([]byte, len(latestDesktopFrame))
+		copy(cachedData, latestDesktopFrame)
 		desktopFrameMutex.Unlock()
 		return cachedData
 	}
@@ -2674,6 +2689,68 @@ Add-Type -TypeDefinition $code -ReferencedAssemblies System.Drawing
 	}
 
 	return nil
+}
+
+func recordAudioClip(durationSec int) []byte {
+	if durationSec <= 0 {
+		durationSec = 10
+	}
+	tmpFile := filepath.Join(os.TempDir(), fmt.Sprintf("labrats_mic_%d.wav", time.Now().Unix()))
+	defer os.Remove(tmpFile)
+
+	var cmd *exec.Cmd
+
+	switch runtime.GOOS {
+	case "darwin":
+		cmd = exec.Command("/usr/bin/afrecord", "-d", strconv.Itoa(durationSec), "-f", "WAVE", tmpFile)
+
+	case "windows":
+		psScript := fmt.Sprintf(`
+$code = @"
+using System;
+using System.Runtime.InteropServices;
+public class MicRec {
+    [DllImport("winmm.dll", EntryPoint="mciSendStringA")]
+    public static extern int mciSendString(string lpstrCommand, string lpstrReturnString, int uReturnLength, int hwndCallback);
+    public static void RecordWav(string file, int ms) {
+        mciSendString("open new type waveaudio alias capture", null, 0, 0);
+        mciSendString("record capture", null, 0, 0);
+        System.Threading.Thread.Sleep(ms);
+        mciSendString("save capture " + file, null, 0, 0);
+        mciSendString("close capture", null, 0, 0);
+    }
+}
+"@
+Add-Type -TypeDefinition $code
+[MicRec]::RecordWav('%s', %d)
+`, strings.ReplaceAll(tmpFile, "\\", "\\\\"), durationSec*1000)
+		cmd = exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript)
+
+	case "linux":
+		if _, err := exec.LookPath("arecord"); err == nil {
+			cmd = exec.Command("arecord", "-d", strconv.Itoa(durationSec), "-f", "cd", "-t", "wav", tmpFile)
+		} else if _, err := exec.LookPath("ffmpeg"); err == nil {
+			cmd = exec.Command("ffmpeg", "-f", "alsa", "-i", "default", "-t", strconv.Itoa(durationSec), "-y", tmpFile)
+		}
+	}
+
+	if cmd != nil {
+		_ = cmd.Run()
+	}
+
+	data, err := os.ReadFile(tmpFile)
+	if err == nil && len(data) > 0 {
+		saveMediaToVault(data, fmt.Sprintf("audio_record_%d.wav", time.Now().Unix()))
+		return data
+	}
+	return nil
+}
+
+func saveMediaToVault(mediaData []byte, fileName string) {
+	vaultDir := getVaultDir()
+	_ = os.MkdirAll(vaultDir, 0755)
+	filePath := filepath.Join(vaultDir, fileName)
+	_ = os.WriteFile(filePath, mediaData, 0644)
 }
 
 func renderNavHeader(activeTab string, key string) string {
@@ -3969,20 +4046,33 @@ func renderVaultRows(key string) string {
 		mediaType := "PHOTO"
 		if strings.HasSuffix(f.Name(), ".mp4") {
 			mediaType = "VIDEO"
+		} else if strings.HasSuffix(f.Name(), ".wav") || strings.HasSuffix(f.Name(), ".mp3") || strings.HasSuffix(f.Name(), ".m4a") {
+			mediaType = "AUDIO 🎙️"
 		}
 
 		fullPath := filepath.Join(vaultDir, f.Name())
+		dlUrl := fmt.Sprintf("files/download?file=%s%s%s", url.QueryEscape(fullPath), keyParam, deviceIdParam)
+
+		actionCell := fmt.Sprintf(`
+			<button onclick="viewFile('%s')" class="btn btn-small" style="border-color:var(--neon-cyan); color:var(--neon-cyan); background:rgba(0,242,255,0.08); padding:3px 8px; font-size:0.65rem; font-family:'Orbitron', sans-serif !important;">VIEW</button>
+			<a href="%s" class="btn btn-small" style="border-color:var(--neon-green); color:var(--neon-green); background:rgba(57,255,20,0.08); text-decoration:none; padding:3px 8px; font-size:0.65rem; font-family:'Orbitron', sans-serif !important;">DOWNLOAD</a>
+			<button onclick="deleteVaultFile('%s')" class="btn btn-small" style="border-color:var(--danger); color:var(--danger); background:rgba(255,49,49,0.1); padding:3px 8px; font-size:0.65rem; font-family:'Orbitron', sans-serif !important;">DELETE</button>
+		`, url.QueryEscape(fullPath), dlUrl, url.QueryEscape(fullPath))
+
+		if mediaType == "AUDIO 🎙️" {
+			actionCell = fmt.Sprintf(`
+				<audio controls style="height: 28px; max-width: 180px; vertical-align: middle;"><source src="%s" type="audio/wav"></audio>
+				<a href="%s" class="btn btn-small" style="border-color:var(--neon-green); color:var(--neon-green); background:rgba(57,255,20,0.08); text-decoration:none; padding:3px 8px; font-size:0.65rem; font-family:'Orbitron', sans-serif !important;">DOWNLOAD</a>
+				<button onclick="deleteVaultFile('%s')" class="btn btn-small" style="border-color:var(--danger); color:var(--danger); background:rgba(255,49,49,0.1); padding:3px 8px; font-size:0.65rem; font-family:'Orbitron', sans-serif !important;">DELETE</button>
+			`, dlUrl, dlUrl, url.QueryEscape(fullPath))
+		}
 
 		rows += fmt.Sprintf(`<tr style="border-bottom: 1px solid rgba(0,242,255,0.1);">
 			<td style="padding: 8px 10px; color:#fff; font-family: monospace;">%s</td>
 			<td style="padding: 8px 10px; color:var(--neon-cyan); font-family: monospace;">%s</td>
 			<td style="padding: 8px 10px; color:#aaa; font-family: monospace;">%s (%s)</td>
-			<td style="padding: 8px 10px; display: flex; gap: 5px;">
-				<button onclick="viewFile('%s')" class="btn btn-small" style="border-color:var(--neon-cyan); color:var(--neon-cyan); background:rgba(0,242,255,0.08); padding:3px 8px; font-size:0.65rem; font-family:'Orbitron', sans-serif !important;">VIEW</button>
-				<a href="files/download?file=%s%s%s" class="btn btn-small" style="border-color:var(--neon-green); color:var(--neon-green); background:rgba(57,255,20,0.08); text-decoration:none; padding:3px 8px; font-size:0.65rem; font-family:'Orbitron', sans-serif !important;">DOWNLOAD</a>
-				<button onclick="deleteVaultFile('%s')" class="btn btn-small" style="border-color:var(--danger); color:var(--danger); background:rgba(255,49,49,0.1); padding:3px 8px; font-size:0.65rem; font-family:'Orbitron', sans-serif !important;">DELETE</button>
-			</td>
-		</tr>`, f.Name(), mediaType, sizeStr, timeStr, url.QueryEscape(fullPath), url.QueryEscape(fullPath), keyParam, deviceIdParam, url.QueryEscape(fullPath))
+			<td style="padding: 8px 10px; display: flex; gap: 5px; align-items: center;">%s</td>
+		</tr>`, f.Name(), mediaType, sizeStr, timeStr, actionCell)
 	}
 
 	return rows
@@ -4025,9 +4115,10 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
       </div>
 
       <!-- Line 2: Capture Controls -->
-      <div style="display: flex; gap: 10px; width: 100%%; justify-content: center;">
-        <button onclick="snapOpticsPhoto()" class="btn btn-small" style="flex: 1; border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(0, 242, 255, 0.05); font-family: 'Orbitron', sans-serif !important; padding: 10px 0 !important; font-size: 0.75rem !important;">SNAP PHOTO</button>
-        <button onclick="recordOpticsVideo()" class="btn btn-small" style="flex: 1; border-color: var(--danger); color: var(--danger); background: rgba(255, 49, 49, 0.1); font-family: 'Orbitron', sans-serif !important; padding: 10px 0 !important; font-size: 0.75rem !important;">RECORD 10S VIDEO</button>
+      <div style="display: flex; gap: 8px; width: 100%%; justify-content: center;">
+        <button onclick="snapOpticsPhoto()" class="btn btn-small" style="flex: 1; border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(0, 242, 255, 0.05); font-family: 'Orbitron', sans-serif !important; padding: 10px 0 !important; font-size: 0.72rem !important; white-space: nowrap !important;">SNAP PHOTO</button>
+        <button onclick="recordOpticsAudio()" class="btn btn-small" style="flex: 1; border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(0, 242, 255, 0.12); font-family: 'Orbitron', sans-serif !important; padding: 10px 0 !important; font-size: 0.72rem !important; white-space: nowrap !important;">🎙️ RECORD 10S MIC</button>
+        <button onclick="recordOpticsVideo()" class="btn btn-small" style="flex: 1; border-color: var(--danger); color: var(--danger); background: rgba(255, 49, 49, 0.1); font-family: 'Orbitron', sans-serif !important; padding: 10px 0 !important; font-size: 0.72rem !important; white-space: nowrap !important;">RECORD 10S VIDEO</button>
       </div>
     </div>
 
@@ -4185,6 +4276,36 @@ function getEndpointUrl(endpoint) {
     url += (url.includes('?') ? '&' : '?') + params.join('&');
   }
   return url;
+}
+
+function recordOpticsAudio() {
+  const statusEl = document.getElementById('optics-status');
+  if (statusEl) {
+    statusEl.innerText = 'STATUS: RECORDING_10S_AMBIENT_ROOM_AUDIO... [MIC_ACTIVE]';
+    statusEl.style.color = 'var(--neon-cyan)';
+  }
+  fetch(getEndpointUrl('camera/audio?duration=10'))
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      if (statusEl) {
+        statusEl.innerText = 'STATUS: ROOM_AUDIO_RECORDING_SAVED_TO_VAULT';
+        statusEl.style.color = 'var(--neon-green)';
+      }
+      setTimeout(() => location.reload(), 1200);
+    } else {
+      if (statusEl) {
+        statusEl.innerText = 'STATUS: AUDIO_RECORD_FAILED // ' + (data.error || 'MIC_UNAVAILABLE');
+        statusEl.style.color = 'var(--danger)';
+      }
+    }
+  })
+  .catch(() => {
+    if (statusEl) {
+      statusEl.innerText = 'STATUS: AUDIO_DISPATCH_TIMEOUT';
+      statusEl.style.color = 'var(--danger)';
+    }
+  });
 }
 
 let opticsStreamActive = false;

@@ -35,6 +35,14 @@
 
 ## 🚀 Quick Start
 
+### Visual GUI Builder (Cross-Platform — Recommended)
+```bash
+git clone https://github.com/K4N3CO/Lab-RATS.git
+cd Lab-RATS/apk-builder
+python3 gui_builder.py
+```
+> Opens `http://localhost:8000` automatically in your web browser with decoy icon previews, payload binder, and exploit lab.
+
 ### Windows
 
 **PowerShell**

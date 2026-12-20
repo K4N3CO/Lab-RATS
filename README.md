@@ -3,7 +3,7 @@
 
 <p align="center">
 <img src="https://img.shields.io/badge/The one's who MIND don't matter...-The one's who MATTER don't mind...-cyan?style=for-the-badge&logo=Freepik&logoColor=cyan">
-  
+
 <p align="center">
   <img src="https://img.shields.io/badge/JDK-17/21-gold?style=for-the-badge&logo=openjdk&logoColor=gold">
   <img src="https://img.shields.io/badge/android-SDK_36-green?style=for-the-badge&logo=android&logoColor=green">
@@ -48,8 +48,7 @@ Developed from the ground up by **K4N3CO**, **Lab-RATS** is an **open-source, li
     <li><strong>Live Desktop Stream & Optics:</strong> Real-time screen capture with interactive click dispatching and webcam optics feed.</li>
     <li><strong>Desktop File System & Telemetry:</strong> File browsing, parent directory navigation, and hardware system specs.</li>
   </ul>
-  
-  ### Desktop-Agent Dashboard Tabs (Target = Macbook M2)
+### Desktop-Agent Dashboard Tabs (Target = Macbook M2)
   <img width="720" height="400" alt="Desktop-AgentRAT_Macbook" src="https://github.com/user-attachments/assets/9ce87e8a-2cd0-4ec5-b756-378498cce3b5" />
 </details>
 
@@ -90,9 +89,9 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
   <summary><b>📸 Click to View IPv6 Exploit Vector</summary></b>
   <img src="https://github.com/user-attachments/assets/7097e0e0-1190-4774-b758-ca58b5e8760f" alt="Full Web Page Screenshot" width="65%">
   </details>
-    
+
 [![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/k4n3co/lab-rats?utm_source=readme&utm_medium=badge)
-    
+
 > [!NOTE]
 > **Lab-RATS also supports IPv4 connections** by **hosting on Render.com** *(Free Tier Supported)*. See **"Command & Control Option 2"** below for the **setup guide**.
 
@@ -102,8 +101,8 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
   <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Core+Features+and+Security" alt="Typing Banner"/>
 </p>
 
-  > [!IMPORTANT]
-  > DEFAULT PASSWORD = admin1337
+> [!IMPORTANT]
+> DEFAULT PASSWORD = admin1337
 
 <details>
   <summary><b>🔐 Remote C2 Security & Secure Handshake</b></summary>
@@ -307,17 +306,17 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
 <details>
   <summary><b>🛠️ Termux Bridge Integration</b></summary>
   <br>
-  
-  <strong>Lab-RATS features a high-performance bridge to the Termux environment. If Termux is installed on the target device, the remote terminal can instantly elevate its capabilities:</strong>
+
+<strong>Lab-RATS features a high-performance bridge to the Termux environment. If Termux is installed on the target device, the remote terminal can instantly elevate its capabilities:</strong>
   <ul>
     <li><strong>Auto-Routing:</strong> Common commands like <code>pkg</code>, <code>apt</code>, <code>pip</code>, and <code>python</code> are <strong>routed through the bridge</strong>.</li>
     <li><strong>Unrestricted Tools:</strong> Install and run <strong>Python scripts, Nmap scans, or Metasploit</strong> from the <strong>C2 web terminal</strong>.</li>
     <li><strong>Persistent Environment:</strong> Full support for <strong>Termux's internal storage</strong> and <strong>standard Linux binaries</strong>.</li>
   </ul>
-  
-  > **Termux Bridge Issues**:<br>
-  > <br>**ISSUE** - "Termux `allow-external-apps` setting is disabled" *(Most Common)*.<br>
-  > **FIX** - On the **Target Device** open Termux and run:
+
+> **Termux Bridge Issues**:<br>
+> <br>**ISSUE** - "Termux `allow-external-apps` setting is disabled" *(Most Common)*.<br>
+> **FIX** - On the **Target Device** open Termux and run:
   ```
   echo "allow-external-apps = true" >> ~/.termux/termux.properties
   termux-reload-settings
@@ -391,7 +390,7 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
   <img alt="Screenshot 2026-11-16 at 5 24 11 PM" src="https://github.com/user-attachments/assets/a95fdd22-1226-45ab-ae61-b099a7d0311b" width="70%">
  </details>
 
-### ☝🏻 Option 1: Direct IPv6 Mode (Google Sheet) 
+### ☝🏻 Option 1: Direct IPv6 Mode (Google Sheet)
 > Best for **Basic IP tracking** & **logging**. **NO server maintenance required**.
 
 1. Create a **New** <a href="https://docs.google.com/spreadsheets/u/0/" target="_blank">Google Sheet</a>.
@@ -509,31 +508,39 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
 ## STEP 2.
 ### Build the APK (on PC)
 
-  #### Download the Repository:
+#### Download the Repository:
   ```
   git clone https://github.com/K4N3CO/Lab-RATS.git
   cd /Lab-RATS/apk-builder/
   ```
- 
-  **Execute the Builder**:
-  > **Mac/Linux**:
+
+**Execute the Builder**:
+
+> **Option A — Tactical GUI Builder (Recommended)**:
+> Launches an interactive web interface at `http://localhost:8000` featuring decoy app icon previews, payload binding, Exploit Lab vectors, and Litterbox cloud delivery.
+  ```bash
+  python3 gui_builder.py
   ```
+
+> **Option B — Mac/Linux Terminal**:
+  ```bash
   chmod +x build.sh && ./build.sh
   ```
-  > **Windows**:
-  ```
+
+> **Option C — Windows Command Prompt**:
+  ```cmd
   build.bat
   ```
 
- **Select a Build Strategy**:
-  
-   *   **Option 1 (Manual)**: For **standard configuration** of **App Name, ID**, and **Logo** before **building**.
-   *   **Option 6 (Infection Chain Wizard)**: For the **Full Build → Host → Weaponize** flow.
+**Select a Build Strategy**:
+
+*   **Option 1 (Manual)**: For **standard configuration** of **App Name, ID**, and **Logo** before **building**.
+*   **Option 6 (Infection Chain Wizard)**: For the **Full Build → Host → Weaponize** flow.
 
 > [!IMPORTANT]
 >  **Enter** your **Google Sheet Webhook URL or Render URL** when **prompted to enable remote device IP reporting and connections** *("Command & Control Options" section above)*.
-    
-  **Retrieve your** `signed_v*.apk` *(and any weaponized payloads)* from the `/apk-builder/output/` directory.
+
+**Retrieve your** `signed_v*.apk` *(and any weaponized payloads)* from the `/apk-builder/output/` directory.
   <details>
   <summary><b>📸 View APK-Builder</summary></b>
   <img src="https://github.com/user-attachments/assets/3b16fac1-c679-46d0-9e9d-57335c897313" alt="Full Web Page Screenshot" width="30%">
@@ -631,16 +638,16 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
 <p align="left">
   <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=22&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Acknowledgments+and+Publications" alt="Typing Banner"/>
 </p>
-  
+
   <a href="https://kitploit.com/en/tools/github/k4n3co/lab-rats-v1.6">
   <img src="https://img.shields.io/badge/Listed_on-kitploit.com-lightgreen?style=for-the-badge&logo=Rubocop&logoColor=lightgreen">
   <br>
   <a href="https://sectools.dev/item/lab-rats-v1-6">
   <img src="https://img.shields.io/badge/Listed_on-sectools.dev-white?style=for-the-badge&logo=tmux&logoColor=white">
 
-  [![RepoRanker](https://reporanker.com/badge/K4N3CO/Lab-RATS)](https://reporanker.com/repos/K4N3CO/Lab-RATS)
+[![RepoRanker](https://reporanker.com/badge/K4N3CO/Lab-RATS)](https://reporanker.com/repos/K4N3CO/Lab-RATS)
 
-  <a href="https://trendshift.io/repositories/265080?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-265080" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/265080/daily?language=Java" alt="K4N3CO%2FLab-RATS | Trendshift" width="250" height="55"/></a></p>
+<a href="https://trendshift.io/repositories/265080?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-265080" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/265080/daily?language=Java" alt="K4N3CO%2FLab-RATS | Trendshift" width="250" height="55"/></a></p>
 
 ---
 
