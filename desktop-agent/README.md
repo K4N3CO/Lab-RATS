@@ -219,7 +219,6 @@ alt="Typing Banner"/>
 1. It **connects** back to your **C2 server** (`https://your-c2-server.onrender.com`).
 2. It appears on your `CONNECTED_TARGETS` list with device ID `WINDOWS-...`, `DARWIN-...`, or `LINUX-...`.
 3. Click **CONNECT** from any **web browser** or phone to **remotely control** its **Terminal**, **Ghost Screen**, **Optics**, and **File System**.
-<details>
-  <summary><b>📸 View Desktop-Agent Dashboard Tabs</summary></b>
-  <img src="https://github.com/user-attachments/assets/f413b6eb-619e-4211-81c6-95142a8468c8" alt="Full Web Page Screenshot" width="80%">
-</details>
+
+### 📸 Desktop-Agent Dashboard Tabs
+<img width="1072" height="629" alt="Screenshot 2026-12-20 at 4 47 01 AM" src="https://github.com/user-attachments/assets/34df379b-df9d-41c4-886b-a4196efb4016" />
