@@ -1838,10 +1838,7 @@ if (-not ([System.Management.Automation.PSTypeName]'Win32Mouse').Type) {
 		_ = exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript).Run()
 
 	case "linux":
-		if _, err := exec.LookPath("xdotool"); err == nil {
-			cmdStr := fmt.Sprintf("eval $(xdotool getdisplaygeometry --shell); xdotool mousemove $(($WIDTH*%%d/100)) $(($HEIGHT*%%d/100)) click 1", px, py)
-			_ = exec.Command("bash", "-c", cmdStr).Run()
-		}
+		dispatchLinuxClick(px, py, 1)
 	}
 }
 
@@ -1867,10 +1864,7 @@ if (-not ([System.Management.Automation.PSTypeName]'Win32Mouse').Type) {
 		_ = exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript).Run()
 
 	case "linux":
-		if _, err := exec.LookPath("xdotool"); err == nil {
-			cmdStr := fmt.Sprintf("eval $(xdotool getdisplaygeometry --shell); xdotool mousemove $(($WIDTH*%%d/100)) $(($HEIGHT*%%d/100)) click 3", px, py)
-			_ = exec.Command("bash", "-c", cmdStr).Run()
-		}
+		dispatchLinuxClick(px, py, 3)
 	}
 }
 
@@ -1900,10 +1894,7 @@ if (-not ([System.Management.Automation.PSTypeName]'Win32Mouse').Type) {
 		_ = exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript).Run()
 
 	case "linux":
-		if _, err := exec.LookPath("xdotool"); err == nil {
-			cmdStr := fmt.Sprintf("xdotool mousemove_relative -- %d %d", dx, dy)
-			_ = exec.Command("bash", "-c", cmdStr).Run()
-		}
+		dispatchLinuxMove(dx, dy)
 	}
 }
 
@@ -1942,19 +1933,7 @@ if (-not ([System.Management.Automation.PSTypeName]'Win32Mouse').Type) {
 		_ = exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript).Run()
 
 	case "linux":
-		if _, err := exec.LookPath("xdotool"); err == nil {
-			clicks := dy
-			btn := "4"
-			if dy < 0 {
-				clicks = -dy
-				btn = "5"
-			}
-			if clicks > 10 {
-				clicks = 10
-			}
-			cmdStr := fmt.Sprintf("xdotool click --repeat %d %s", clicks, btn)
-			_ = exec.Command("bash", "-c", cmdStr).Run()
-		}
+		dispatchLinuxScroll(dy)
 	}
 }
 
@@ -1989,10 +1968,130 @@ $wshell.SendKeys('%s')
 		_ = exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript).Run()
 
 	case "linux":
-		if _, err := exec.LookPath("xdotool"); err == nil {
-			cmd := exec.Command("xdotool", "type", "--clearmodifiers", text)
-			_ = cmd.Run()
+		dispatchLinuxType(text)
+	}
+}
+
+func getLinuxDisplayEnv() string {
+	display := os.Getenv("DISPLAY")
+	if display != "" {
+		return display
+	}
+	if _, err := os.Stat("/tmp/.X11-unix/X0"); err == nil {
+		return ":0"
+	}
+	if _, err := os.Stat("/tmp/.X11-unix/X1"); err == nil {
+		return ":1"
+	}
+	return ":0"
+}
+
+func dispatchLinuxClick(px, py int, btn int) {
+	display := getLinuxDisplayEnv()
+
+	if _, err := exec.LookPath("xdotool"); err == nil {
+		cmdStr := fmt.Sprintf("export DISPLAY=%s; eval $(xdotool getdisplaygeometry --shell 2>/dev/null); X=$(( $WIDTH * %d / 100 )); Y=$(( $HEIGHT * %d / 100 )); xdotool mousemove $X $Y click %d", display, px, py, btn)
+		cmd := exec.Command("bash", "-c", cmdStr)
+		cmd.Env = append(os.Environ(), "DISPLAY="+display)
+		if err := cmd.Run(); err == nil {
+			return
 		}
+	}
+
+	if _, err := exec.LookPath("ydotool"); err == nil {
+		cmdStr := fmt.Sprintf("ydotool mousemove --absolute %d %d click %d", px, py, btn)
+		if err := exec.Command("sh", "-c", cmdStr).Run(); err == nil {
+			return
+		}
+	}
+
+	if _, err := exec.LookPath("xte"); err == nil {
+		cmdStr := fmt.Sprintf("export DISPLAY=%s; xte 'mousemove %d %d' 'mouseclick %d'", display, px, py, btn)
+		cmd := exec.Command("bash", "-c", cmdStr)
+		cmd.Env = append(os.Environ(), "DISPLAY="+display)
+		_ = cmd.Run()
+		return
+	}
+}
+
+func dispatchLinuxMove(dx, dy int) {
+	display := getLinuxDisplayEnv()
+
+	if _, err := exec.LookPath("xdotool"); err == nil {
+		cmdStr := fmt.Sprintf("export DISPLAY=%s; xdotool mousemove_relative -- %d %d", display, dx, dy)
+		cmd := exec.Command("bash", "-c", cmdStr)
+		cmd.Env = append(os.Environ(), "DISPLAY="+display)
+		if err := cmd.Run(); err == nil {
+			return
+		}
+	}
+
+	if _, err := exec.LookPath("ydotool"); err == nil {
+		cmdStr := fmt.Sprintf("ydotool mousemove_relative -- %d %d", dx, dy)
+		_ = exec.Command("sh", "-c", cmdStr).Run()
+		return
+	}
+}
+
+func dispatchLinuxScroll(dy int) {
+	display := getLinuxDisplayEnv()
+
+	btn := "4"
+	if dy < 0 {
+		btn = "5"
+	}
+	absDy := dy
+	if absDy < 0 {
+		absDy = -absDy
+	}
+	if absDy > 10 {
+		absDy = 10
+	}
+
+	if _, err := exec.LookPath("xdotool"); err == nil {
+		cmdStr := fmt.Sprintf("export DISPLAY=%s; xdotool click --repeat %d %s", display, absDy, btn)
+		cmd := exec.Command("bash", "-c", cmdStr)
+		cmd.Env = append(os.Environ(), "DISPLAY="+display)
+		if err := cmd.Run(); err == nil {
+			return
+		}
+	}
+
+	if _, err := exec.LookPath("ydotool"); err == nil {
+		cmdStr := fmt.Sprintf("ydotool click --repeat %d %s", absDy, btn)
+		_ = exec.Command("sh", "-c", cmdStr).Run()
+		return
+	}
+}
+
+func dispatchLinuxType(text string) {
+	if text == "" {
+		return
+	}
+	display := getLinuxDisplayEnv()
+
+	if _, err := exec.LookPath("xdotool"); err == nil {
+		cmd := exec.Command("xdotool", "type", "--clearmodifiers", "--delay", "10", text)
+		cmd.Env = append(os.Environ(), "DISPLAY="+display)
+		if err := cmd.Run(); err == nil {
+			return
+		}
+	}
+
+	if _, err := exec.LookPath("ydotool"); err == nil {
+		cmd := exec.Command("ydotool", "type", text)
+		if err := cmd.Run(); err == nil {
+			return
+		}
+	}
+
+	if _, err := exec.LookPath("xte"); err == nil {
+		escaped := strings.ReplaceAll(text, "'", "'\\''")
+		cmdStr := fmt.Sprintf("export DISPLAY=%s; xte 'str %s'", display, escaped)
+		cmd := exec.Command("bash", "-c", cmdStr)
+		cmd.Env = append(os.Environ(), "DISPLAY="+display)
+		_ = cmd.Run()
+		return
 	}
 }
 
@@ -2395,8 +2494,21 @@ Add-Type -TypeDefinition $code -ReferencedAssemblies System.Drawing
 			_ = webcamCmd.Run()
 
 		case "linux":
-			if _, err := exec.LookPath("fswebcam"); err == nil {
-				webcamCmd = exec.Command("fswebcam", "--no-banner", "-loop", "1", tmpFile)
+			videoDev := "/dev/video0"
+			if _, err := os.Stat("/dev/video0"); err != nil {
+				if _, err := os.Stat("/dev/video1"); err == nil {
+					videoDev = "/dev/video1"
+				}
+			}
+
+			if _, err := exec.LookPath("ffmpeg"); err == nil {
+				webcamCmd = exec.Command("ffmpeg", "-f", "video4linux2", "-i", videoDev, "-vf", "fps=10,scale=854:480", "-update", "1", "-y", tmpFile)
+				_ = webcamCmd.Run()
+			} else if _, err := exec.LookPath("fswebcam"); err == nil {
+				webcamCmd = exec.Command("fswebcam", "-d", videoDev, "--no-banner", "-r", "854x480", "--jpeg", "80", "-l", "1", tmpFile)
+				_ = webcamCmd.Run()
+			} else if _, err := exec.LookPath("streamer"); err == nil {
+				webcamCmd = exec.Command("streamer", "-c", videoDev, "-s", "854x480", "-o", tmpFile)
 				_ = webcamCmd.Run()
 			}
 		}
@@ -2527,11 +2639,20 @@ Add-Type -TypeDefinition $code -ReferencedAssemblies System.Drawing
 		}
 
 	case "linux":
+		videoDev := "/dev/video0"
+		if _, err := os.Stat("/dev/video0"); err != nil {
+			if _, err := os.Stat("/dev/video1"); err == nil {
+				videoDev = "/dev/video1"
+			}
+		}
+
 		var cmd *exec.Cmd
-		if _, err := exec.LookPath("fswebcam"); err == nil {
-			cmd = exec.Command("fswebcam", "--no-banner", tmpFile)
-		} else if _, err := exec.LookPath("ffmpeg"); err == nil {
-			cmd = exec.Command("ffmpeg", "-f", "video4linux2", "-i", "/dev/video0", "-vframes", "1", "-y", tmpFile)
+		if _, err := exec.LookPath("ffmpeg"); err == nil {
+			cmd = exec.Command("ffmpeg", "-f", "video4linux2", "-i", videoDev, "-vframes", "1", "-y", tmpFile)
+		} else if _, err := exec.LookPath("fswebcam"); err == nil {
+			cmd = exec.Command("fswebcam", "-d", videoDev, "--no-banner", "-r", "854x480", "--jpeg", "85", "-S", "2", tmpFile)
+		} else if _, err := exec.LookPath("streamer"); err == nil {
+			cmd = exec.Command("streamer", "-c", videoDev, "-s", "854x480", "-o", tmpFile)
 		}
 		if cmd != nil {
 			_ = cmd.Run()

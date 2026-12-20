@@ -134,10 +134,10 @@ set /p "DECOY_CHOICE=    Choice (Default 1): "
 if "!DECOY_CHOICE!"=="" set "DECOY_CHOICE=1"
 
 REM Update app/build.gradle
-powershell -Command "(Get-Content '%PROJECT_DIR%\app\build.gradle') -replace 'applicationId \"[^\"]*\"', 'applicationId \"!PKG_NAME!\"' -replace 'versionName \".*\"', 'versionName \"!VERSION_NAME!\"' -replace 'minSdk [0-9]*', 'minSdk !MIN_SDK!' | Set-Content '%PROJECT_DIR%\app\build.gradle'"
+powershell -ExecutionPolicy Bypass -Command "$f='%PROJECT_DIR%\app\build.gradle'; (Get-Content $f) -replace 'applicationId \"[^\"]*\"', 'applicationId \"!PKG_NAME!\"' -replace 'versionName \".*\"', 'versionName \"!VERSION_NAME!\"' -replace 'minSdk [0-9]*', 'minSdk !MIN_SDK!' ^| Set-Content $f"
 
 REM Update strings.xml
-powershell -Command "(Get-Content '%PROJECT_DIR%\app\src\main\res\values\strings.xml') -replace '<string name=\"app_name\">.*</string>', '<string name=\"app_name\">!APP_NAME!</string>' | Set-Content '%PROJECT_DIR%\app\src\main\res\values\strings.xml'"
+powershell -ExecutionPolicy Bypass -Command "$s='%PROJECT_DIR%\app\src\main\res\values\strings.xml'; (Get-Content $s) -replace '<string name=\"app_name\">.*?</string>', '<string name=\"app_name\">!APP_NAME!</string>' ^| Set-Content $s"
 
 REM Write build_config.txt
 (
@@ -165,13 +165,13 @@ if defined EXISTING_WEBHOOK (
 )
 
 REM Generate random 16-char ENCRYPTION_KEY
-for /f "usebackq tokens=*" %%K in (`powershell -Command "-join ((65..90)+(97..122)+(48..57) | Get-Random -Count 16 | ForEach-Object {[char]$_})"` ) do set "RAND_KEY=%%K"
+for /f "usebackq tokens=*" %%K in (`powershell -ExecutionPolicy Bypass -Command "-join ((65..90)+(97..122)+(48..57) ^| Get-Random -Count 16 ^| ForEach-Object {[char]$_})"` ) do set "RAND_KEY=%%K"
 
-powershell -Command "$p = Get-Content '%PROJECT_DIR%\local.properties' -ErrorAction SilentlyContinue | Where-Object { $_ -notmatch '^(WEBHOOK_URL|DECOY_CHOICE|ENCRYPTION_KEY)=' }; $p += 'WEBHOOK_URL=!WEB_URL!'; $p += 'DECOY_CHOICE=!DECOY_CHOICE!'; $p += 'ENCRYPTION_KEY=!RAND_KEY!'; $p | Set-Content '%PROJECT_DIR%\local.properties'"
+powershell -ExecutionPolicy Bypass -Command "$p = Get-Content '%PROJECT_DIR%\local.properties' -ErrorAction SilentlyContinue ^| Where-Object { $_ -notmatch '^(WEBHOOK_URL|DECOY_CHOICE|ENCRYPTION_KEY)=' }; $p += 'WEBHOOK_URL=!WEB_URL!'; $p += 'DECOY_CHOICE=!DECOY_CHOICE!'; $p += 'ENCRYPTION_KEY=!RAND_KEY!'; $p ^| Set-Content '%PROJECT_DIR%\local.properties'"
 
 REM Generate dummy metadata files in assets
 if not exist "%PROJECT_DIR%\app\src\main\assets\sys" mkdir "%PROJECT_DIR%\app\src\main\assets\sys"
-powershell -Command "1..3 | ForEach-Object { $b = New-Object byte[] 512; (New-Object System.Random).NextBytes($b); [System.IO.File]::WriteAllBytes(\"%PROJECT_DIR%\app\src\main\assets\sys\metadata_$_.dat\", $b) }"
+powershell -ExecutionPolicy Bypass -Command "1..3 ^| ForEach-Object { $b = New-Object byte[] 512; (New-Object System.Random).NextBytes($b); [System.IO.File]::WriteAllBytes(\"%PROJECT_DIR%\app\src\main\assets\sys\metadata_$_.dat\", $b) }"
 
 echo [✓] App configuration saved.
 goto :eof
