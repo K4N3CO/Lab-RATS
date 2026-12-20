@@ -516,18 +516,17 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
 
 **Execute the Builder**:
 
-> **Option A — Tactical GUI Builder (Recommended)**:
+**Method A — Tactical GUI Builder**:
 > Launches an interactive web interface at `http://localhost:8000` featuring decoy app icon previews, payload binding, Exploit Lab vectors, and Litterbox cloud delivery.
   ```bash
   python3 gui_builder.py
   ```
-
-> **Option B — Mac/Linux Terminal**:
+**Method B - Command Line Builder**:
+> **Mac/Linux Terminal**:
   ```bash
   chmod +x build.sh && ./build.sh
   ```
-
-> **Option C — Windows Command Prompt**:
+> **Windows Command Prompt**:
   ```cmd
   build.bat
   ```
