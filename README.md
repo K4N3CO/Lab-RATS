@@ -534,7 +534,7 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
   **Retrieve your** `signed_v*.apk` *(and any weaponized payloads like PDFs or MP4s)* from `Lab-RATS/apk-builder/output/`
 
 <details>
-  <summary><b>📸 View APK-Builder Tool</summary></b>
+  <summary><b>📸 View APK-Builder</summary></b>
   <img src="https://github.com/user-attachments/assets/3b16fac1-c679-46d0-9e9d-57335c897313" alt="Full Web Page Screenshot" width="40%">
 </details>
 
