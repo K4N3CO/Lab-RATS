@@ -38,7 +38,7 @@ Developed from the ground up by **K4N3CO**, **Lab-RATS** is an **open-source, li
 
 ## 🖥️ NEW! Cross-Platform Desktop Remote Admin Tool (Windows / macOS / Linux)
 **Zero-Dependency Remote Desktop-Agent**:
-- **Standalone C2 agent compiled in Go** for **Windows** (.exe), **macOS** (ARM64/Intel), & **Linux** (x64) targets.
+- **Standalone C2 agent compiled in Go** for **Windows** (.exe), **macOS** (ARM64/Intel), & **Linux** (x64) **Targets**.
 - See [Desktop-Agent/README.md](desktop-agent/README.md) for the **full deployment and stealth setup guide**.
 <details>
   <summary><b>View Desktop-Agent Details</b></summary>
@@ -49,7 +49,7 @@ Developed from the ground up by **K4N3CO**, **Lab-RATS** is an **open-source, li
     <li><strong>Desktop File System & Telemetry:</strong> File browsing, parent directory navigation, and hardware system specs.</li>
   </ul>
   
-  #### Desktop-Agent Dashboard Tabs
+  ### Desktop-Agent Dashboard Tabs (Target = Macbook M2)
   <img width="720" height="400" alt="Desktop-AgentRAT_Macbook" src="https://github.com/user-attachments/assets/9ce87e8a-2cd0-4ec5-b756-378498cce3b5" />
 </details>
 
@@ -695,7 +695,7 @@ https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
 <details>
   <summary><b>📸 View App Screenshot</summary></b>
   <br>
-  <img src="https://github.com/user-attachments/assets/928a2a7a-a6de-4b32-93ee-7811de3b06a2" alt="Full Web Page Screenshot" width="30%">
+  <img src="https://github.com/user-attachments/assets/5920082c-0359-4bad-8918-1dcd8e636312" alt="Full Web Page Screenshot" width="30%">
 </details>
 
 ---
@@ -705,7 +705,7 @@ https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
 <details>
   <summary><b>📸 View Dashboard Screenshot</summary></b>
   <br>
-  <img src="https://github.com/user-attachments/assets/135b9587-2bd6-4108-801d-9ac172a39851" alt="Full Web Page Screenshot" width="80%">
+  <img src="https://github.com/user-attachments/assets/a4f3b649-ea66-4b44-a3ea-eb93dc85bc01" alt="Full Web Page Screenshot" width="70%">
 </details>
 
 ---
@@ -715,7 +715,7 @@ https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
 <details>
   <summary><b>📸 View Dashboard Screenshot</summary></b>
   <br>
-  <img src="https://github.com/user-attachments/assets/32360428-a06f-4dd0-bbd2-003b249cf558" alt="Full Web Page Screenshot" width="80%">
+  <img src="https://github.com/user-attachments/assets/10da5383-190f-469b-b1f8-fb40a3bcb3f6" alt="Full Web Page Screenshot" width="70%">
 </details>
 
 ---
@@ -725,7 +725,7 @@ https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
 <details>
   <summary><b>📸 View Dashboard Screenshot</summary></b>
   <br>
-  <img src="https://github.com/user-attachments/assets/f13bd1c9-cfdb-4563-829e-30ea9483fb6e" alt="Full Web Page Screenshot" width="80%">
+  <img src="https://github.com/user-attachments/assets/e9c24512-4cde-47ed-87c9-44127f7a226a" alt="Full Web Page Screenshot" width="70%">
 </details>
 
 ---
@@ -735,7 +735,7 @@ https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
 <details>
   <summary><b>📸 View Dashboard Screenshot</summary></b>
   <br>
-  <img src="https://github.com/user-attachments/assets/1ca41108-a3b3-4d14-87cb-fc13fddc7957" alt="Full Web Page Screenshot" width="80%">
+  <img src="https://github.com/user-attachments/assets/c936a446-0936-44f4-9e2a-b0f4957a1477" alt="Full Web Page Screenshot" width="70%">
 </details>
 
 ---
@@ -745,7 +745,7 @@ https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
 <details>
   <summary><b>📸 View Dashboard Screenshot</summary></b>
   <br>
-  <img src="https://github.com/user-attachments/assets/4d0dcd7b-9d21-45ce-a953-bffe7783e157" alt="Full Web Page Screenshot" width="80%">
+  <img src="https://github.com/user-attachments/assets/5000ea0b-e04e-4796-b10a-5783f96f4d0b" alt="Full Web Page Screenshot" width="70%">
 </details>
 
 ---
@@ -755,7 +755,7 @@ https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
 <details>
   <summary><b>📸 View Dashboard Screenshot</summary></b>
   <br>
-  <img src="https://github.com/user-attachments/assets/19b6018d-7865-4cce-96af-d65efe5c4a78" alt="Full Web Page Screenshot" width="80%">
+  <img src="https://github.com/user-attachments/assets/0ae9e863-18f1-436d-9d52-f9dc54601108" alt="Full Web Page Screenshot" width="70%">
 </details>
 
 ---
@@ -765,7 +765,7 @@ https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
 <details>
   <summary><b>📸 View Dashboard Screenshot</summary></b>
   <br>
-  <img src="https://github.com/user-attachments/assets/daa6be68-753e-417b-a689-2f3dcf1ad9e2" alt="Full Web Page Screenshot" width="80%">
+  <img src="https://github.com/user-attachments/assets/f4138fc2-477b-4353-830c-4b8c2bbe8801" alt="Full Web Page Screenshot" width="70%">
 </details>
 
 ---
@@ -775,7 +775,7 @@ https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
 <details>
   <summary><b>📸 View Dashboard Screenshot</summary></b>
   <br>
-  <img src="https://github.com/user-attachments/assets/64caba29-044e-431d-9e31-efd0956ba5a8" alt="Full Web Page Screenshot" width="80%">
+  <img src="https://github.com/user-attachments/assets/64caba29-044e-431d-9e31-efd0956ba5a8" alt="Full Web Page Screenshot" width="70%">
 </details>
 
 ---
@@ -785,7 +785,7 @@ https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
 <details>
   <summary><b>📸 View Dashboard Screenshot</summary></b>
   <br>
-  <img src="https://github.com/user-attachments/assets/8068693f-e553-4168-9b77-b94f52662bed" alt="Full Web Page Screenshot" width="80%">
+  <img src="https://github.com/user-attachments/assets/8068693f-e553-4168-9b77-b94f52662bed" alt="Full Web Page Screenshot" width="70%">
 </details>
 
 ---
@@ -795,7 +795,7 @@ https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
 <details>
   <summary><b>📸 View Dashboard Screenshot</summary></b>
   <br>
-  <img src="https://github.com/user-attachments/assets/19a031cd-0b1a-43eb-bf27-21c9706f2b7c" alt="Full Web Page Screenshot" width="80%">
+  <img src="https://github.com/user-attachments/assets/2717f31e-4a80-43d7-9cd4-2d819ff8561f" alt="Full Web Page Screenshot" width="70%">
 </details>
 
 ---
@@ -805,7 +805,7 @@ https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
 <details>
   <summary><b>📸 View Dashboard Screenshot</summary></b>
   <br>
-  <img src="https://github.com/user-attachments/assets/905549fb-e0aa-45d5-864b-3f182af896d5" alt="Full Web Page Screenshot" width="80%">
+  <img src="https://github.com/user-attachments/assets/905549fb-e0aa-45d5-864b-3f182af896d5" alt="Full Web Page Screenshot" width="70%">
 </details>
 
 ---
@@ -815,7 +815,7 @@ https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
 <details>
   <summary><b>📸 View Dashboard Screenshot</summary></b>
   <br>
-  <img src="https://github.com/user-attachments/assets/4dd90b25-3835-4a25-8759-c020859ba40e" alt="Full Web Page Screenshot" width="80%">
+  <img src="https://github.com/user-attachments/assets/4dd90b25-3835-4a25-8759-c020859ba40e" alt="Full Web Page Screenshot" width="70%">
 </details>
 
 ---
@@ -825,7 +825,7 @@ https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
 <details>
   <summary><b>📸 View Dashboard Screenshot</summary></b>
   <br>
-  <img src="https://github.com/user-attachments/assets/be5d3806-e8c6-4783-ad19-bdec7f6ed2a4" alt="Full Web Page Screenshot" width="80%">
+  <img src="https://github.com/user-attachments/assets/be5d3806-e8c6-4783-ad19-bdec7f6ed2a4" alt="Full Web Page Screenshot" width="70%">
 </details>
 
 ---
