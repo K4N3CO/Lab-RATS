@@ -3410,9 +3410,8 @@ if (feedImg) {
 }
 </script>
 %s
-%s
 </body>
-</html>`, navHeader, renderSessionCard(), renderAgentFooter())
+</html>`, navHeader, renderAgentFooter())
 }
 
 func renderVaultRows(key string) string {
