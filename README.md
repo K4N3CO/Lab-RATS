@@ -506,22 +506,23 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
 **Step 1.** Select & configure your **preferred option** from the section **above** to proceed.
 
 ## STEP 2.
-### Build the APK (on PC)
-
-#### Download the Repository:
+### Download the Repository:
   ```
   git clone https://github.com/K4N3CO/Lab-RATS.git
   cd /Lab-RATS/apk-builder/
   ```
 
-**Execute the Builder**:
+### Choose Builder Method:
+  | 📸 Tactical GUI | 📸 Command Line |
+|:---:|:---:|
+| <img src="https://github.com/user-attachments/assets/1b52ce49-472b-43a5-8737-3274ecf5d249" alt="GUI APK-Builder" width="300"> | <img src="https://github.com/user-attachments/assets/3b16fac1-c679-46d0-9e9d-57335c897313" alt="Command Line APK-Builder" width="250"> |
 
-**Method A — Tactical GUI Builder**:
+### Method A — Tactical GUI Builder:
 > Launches an interactive web interface at `http://localhost:8000` featuring decoy app icon previews, payload binding, Exploit Lab vectors, and Litterbox cloud delivery.
   ```bash
   python3 gui_builder.py
   ```
-**Method B - Command Line Builder**:
+### Method B - Command Line Builder:
 > **Mac/Linux Terminal**:
   ```bash
   chmod +x build.sh && ./build.sh
@@ -530,8 +531,7 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
   ```cmd
   build.bat
   ```
-
-**Select a Build Strategy**:
+### Select a Build Strategy:
 
 *   **Option 1 (Manual)**: For **standard configuration** of **App Name, ID**, and **Logo** before **building**.
 *   **Option 6 (Infection Chain Wizard)**: For the **Full Build → Host → Weaponize** flow.
@@ -540,10 +540,6 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
 >  **Enter** your **Google Sheet Webhook URL or Render URL** when **prompted to enable remote device IP reporting and connections** *("Command & Control Options" section above)*.
 
 **Retrieve your** `signed_v*.apk` *(and any weaponized payloads)* from the `/apk-builder/output/` directory.
-  <details>
-  <summary><b>📸 View APK-Builder</summary></b>
-  <img src="https://github.com/user-attachments/assets/3b16fac1-c679-46d0-9e9d-57335c897313" alt="Full Web Page Screenshot" width="30%">
-</details>
     
 ---
 
