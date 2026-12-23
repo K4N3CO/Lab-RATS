@@ -102,6 +102,10 @@ app.post('/logout', (req, res, next) => {
     authRoutes(req, res, next);
 });
 
+app.get('/login', (req, res) => {
+    return serveLoginPage(req, res);
+});
+
 app.get('/logout', (req, res) => {
     res.send(`<!DOCTYPE html>
 <html lang="en">
@@ -178,6 +182,8 @@ const UPLOADS_DIR = path.join(__dirname, 'uploads');
 if (!fs.existsSync(UPLOADS_DIR)) {
     fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
+
+app.use('/c2/downloads', express.static(UPLOADS_DIR));
 
 const devices = new Map();
 const commandQueues = new Map();
@@ -326,6 +332,50 @@ function dispatchCommand(deviceId, cmd) {
     if (!commandQueues.has(deviceId)) commandQueues.set(deviceId, []);
     commandQueues.get(deviceId).push(cmd);
     return false;
+}
+
+// LOGIN HTML PAGE
+function serveLoginPage(req, res, errorMsg = '') {
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title>LAB-RATS | C2 LOGIN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Aldrich&family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: #02080d; background-image: radial-gradient(circle at 50% 0%, rgba(0,242,255,.16) 0, rgba(0,168,179,.05) 40%, transparent 80%), radial-gradient(circle at 0% 100%, rgba(0,242,255,.09) 0, transparent 50%), radial-gradient(circle at 100% 100%, rgba(0,242,255,.09) 0, transparent 50%); color: #00f2ff; font-family: 'Orbitron', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; width: 100%; overflow-x: hidden; padding: 15px; }
+        .login-card { background: rgba(15,15,25,0.75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid #00f2ff; padding: 35px 25px; border-radius: 16px; text-align: center; box-shadow: 0 0 50px rgba(0,242,255,0.2); width: 100%; max-width: 450px; position: relative; overflow: hidden; word-break: break-word; overflow-wrap: break-word; }
+        .title-font { font-family: 'Orbitron', sans-serif !important; font-weight: 900 !important; font-size: clamp(1.1rem, 5vw, 1.6rem) !important; letter-spacing: 2px !important; margin-bottom: 20px; color: #00f2ff; line-height: 1.2; text-transform: uppercase; word-break: break-word; overflow-wrap: break-word; }
+        input[type=password] { background: #000; border: 1px solid rgba(0,242,255,0.4); color: #fff; padding: 14px; margin-bottom: 20px; width: 100%; border-radius: 8px; outline: none; text-align: center; font-family: 'Orbitron', monospace; font-size: 16px; transition: 0.3s; }
+        input[type=password]:focus { border-color: #00f2ff; box-shadow: 0 0 20px rgba(0,242,255,0.3); }
+        button { background: rgba(0,242,255,0.1); border: 1px solid #00f2ff; color: #00f2ff; padding: 14px 28px; width: 100%; border-radius: 8px; font-weight: 900; font-family: 'Orbitron', sans-serif; cursor: pointer; letter-spacing: 2px; text-transform: uppercase; transition: 0.3s; }
+        button:hover { background: #00f2ff; color: #000; box-shadow: 0 0 30px #00f2ff; }
+        .error-msg { color: #ff3131; font-size: 0.75rem; margin-bottom: 15px; font-weight: bold; letter-spacing: 1px; word-break: break-word; }
+        @media (max-width: 480px) {
+            .login-card { padding: 22px 16px !important; max-width: 95vw !important; }
+            .title-font { font-size: 1.15rem !important; letter-spacing: 1px !important; margin-bottom: 14px !important; }
+            input[type=password], button { padding: 12px !important; font-size: 14px !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <img src="/c2/render_c2_header.png?v=${Date.now()}" style="width: 100%; max-width: 360px; height: auto; margin: 0 auto 20px auto; display: block; object-fit: contain;" alt="LAB-RATS">
+        <div class="title-font">DEVICE CONNECT AUTH</div>
+        ${errorMsg ? `<div class="error-msg">${esc(errorMsg)}</div>` : ''}
+        <form action="/login" method="POST">
+            <input type="password" name="password" placeholder="ENTER C2 PASSCODE" required autofocus>
+            <button type="submit">AUTHENTICATE</button>
+        </form>
+    </div>
+    <div class="card" style="text-align: center; color: var(--neon-cyan); font-size: 0.65rem; margin-top: 20px; font-family: 'Orbitron', sans-serif; letter-spacing: 0.5px; line-height: 1.5; padding: 10px; max-width: 450px; width: 100%; word-break: break-word; overflow-wrap: break-word;">
+        &copy;K4N3CO.LABS 2026 // "The ones who MIND don't matter... The ones who MATTER don't mind..." // Push the Limits
+    </div>
+</body>
+</html>`;
+    res.send(html);
 }
 
 // Ingestion Handler for device check-ins
@@ -550,7 +600,7 @@ function handleTunnelResponse(req, res) {
 }
 app.post(['/tunnel-response', '/checkin/tunnel-response'], handleTunnelResponse);
 
-// C2 TARGETS DASHBOARD
+// C2 TARGETS DASHBOARD API
 app.get(['/terminal/targets', '/proxy/terminal/targets'], (req, res) => {
     let deviceId = req.query.deviceId || getCookie(req.headers?.cookie, 'c2_target_device') || lastActiveDeviceId;
     let dev = deviceId ? devices.get(deviceId) : null;
@@ -772,6 +822,7 @@ app.get('/', (req, res) => {
         table { width: 100% !important; border-collapse: separate !important; border-spacing: 0 6px !important; table-layout: auto !important; }
         th { padding: 10px 10px !important; color: var(--neon-cyan) !important; font-family: 'Orbitron', sans-serif !important; font-size: 0.78rem !important; letter-spacing: 1px !important; text-transform: uppercase !important; white-space: nowrap !important; vertical-align: middle !important; }
         td { padding: 10px 10px !important; font-size: 0.78rem !important; white-space: nowrap !important; vertical-align: middle !important; }
+        .btn-refresh { padding: 8px 24px !important; font-size: 0.75rem !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; margin: 0 auto !important; cursor: pointer !important; font-family: 'Orbitron', sans-serif !important; border-radius: 8px !important; }
     </style>
 </head>
 <body>
@@ -805,7 +856,7 @@ app.get('/', (req, res) => {
                 </table>
             </div>
             <div style="text-align: center; margin-top: 20px;">
-                <button class="btn" onclick="location.reload()" style="padding: 10px 30px; font-size: 0.75rem; display: inline-block; margin: 0 auto;">REFRESH TARGETS</button>
+                <button class="btn btn-refresh" onclick="window.location.reload();">REFRESH TARGETS</button>
             </div>
         </div>
 
@@ -832,7 +883,7 @@ app.get('/', (req, res) => {
                 </table>
             </div>
             <div style="text-align: center; margin-top: 20px;">
-                <button class="btn" onclick="location.reload()" style="padding: 10px 30px; font-size: 0.75rem; display: inline-block; margin: 0 auto;">REFRESH VAULT</button>
+                <button class="btn btn-refresh" onclick="window.location.reload();">REFRESH VAULT</button>
             </div>
         </div>
 
@@ -878,7 +929,7 @@ app.get('/', (req, res) => {
             .then(data => {
                 if (data.success) {
                     showToast("DEVICE_RENAMED");
-                    setTimeout(() => location.reload(), 800);
+                    setTimeout(() => window.location.reload(), 800);
                 } else {
                     showToast('Failed to update name: ' + (data.error || 'Unknown error'), "error");
                 }
@@ -918,7 +969,7 @@ app.get('/', (req, res) => {
             .then(r => {
                 if (r.ok) {
                     showToast('[DISPATCH_SUCCESS] Command "' + label + '" executed.');
-                    setTimeout(() => location.reload(), 2000);
+                    setTimeout(() => window.location.reload(), 2000);
                 } else {
                     showToast('Dispatch failed (Status ' + r.status + ')', 'error');
                 }
@@ -937,7 +988,7 @@ app.get('/', (req, res) => {
             .then(data => {
                 if (data.success) {
                     showToast("PAYLOAD_DELETED");
-                    setTimeout(() => location.reload(), 800);
+                    setTimeout(() => window.location.reload(), 800);
                 } else {
                     showToast('Failed to delete file: ' + (data.error || 'Unknown error'), "error");
                 }
