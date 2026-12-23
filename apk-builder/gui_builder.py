@@ -678,7 +678,7 @@ class BuilderHandler(http.server.SimpleHTTPRequestHandler):
         java_pass = False
         java_details = "Not Found (JDK 17/21 required)"
         try:
-            p = subprocess.run("java -version", shell=True, capture_output=True, text=True)
+            p = subprocess.run(["java", "-version"], capture_output=True, text=True)
             out = p.stderr or p.stdout
             if out and "version" in out.lower():
                 java_pass = True
@@ -691,7 +691,7 @@ class BuilderHandler(http.server.SimpleHTTPRequestHandler):
         javac_pass = False
         javac_details = "Not Found (Required for Exploit Lab)"
         try:
-            p = subprocess.run("javac -version", shell=True, capture_output=True, text=True)
+            p = subprocess.run(["javac", "-version"], capture_output=True, text=True)
             out = p.stdout or p.stderr
             if out:
                 javac_pass = True
@@ -704,7 +704,7 @@ class BuilderHandler(http.server.SimpleHTTPRequestHandler):
         kt_pass = False
         kt_details = "Not Found"
         try:
-            p = subprocess.run("keytool -help", shell=True, capture_output=True, text=True)
+            p = subprocess.run(["keytool", "-help"], capture_output=True, text=True)
             if p.returncode == 0:
                 kt_pass = True
                 kt_details = "Installed & Ready"
@@ -845,8 +845,8 @@ class BuilderHandler(http.server.SimpleHTTPRequestHandler):
             # 4. Keystore Generation if missing
             ks_path = os.path.join(PROJECT_DIR, "lab-rats-keystore.jks")
             if not os.path.exists(ks_path):
-                ks_cmd = f'keytool -genkeypair -alias "{alias}" -keyalg RSA -keysize 2048 -validity 9125 -keystore "{ks_path}" -storepass "{keystore_pass}" -keypass "{keystore_pass}" -dname "CN=LabRATS, O=LabRATS, C=US"'
-                subprocess.run(ks_cmd, shell=True, capture_output=True)
+                ks_cmd = ["keytool", "-genkeypair", "-alias", alias, "-keyalg", "RSA", "-keysize", "2048", "-validity", "9125", "-keystore", ks_path, "-storepass", keystore_pass, "-keypass", keystore_pass, "-dname", "CN=LabRATS, O=LabRATS, C=US"]
+                subprocess.run(ks_cmd, capture_output=True)
 
                 ks_props = os.path.join(PROJECT_DIR, "keystore.properties")
                 with open(ks_props, "w", encoding="utf-8") as f:
