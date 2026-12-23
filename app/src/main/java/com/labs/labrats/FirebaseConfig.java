@@ -778,7 +778,7 @@ public class FirebaseConfig extends NanoHTTPD {
 
                 sessionToken = WorkManager_Sync.activeSessionToken;
 
-                boolean isLoggedIn = "AUTH_OK_1337".equals(token) || (token != null && !token.isEmpty() && sessionToken != null && !sessionToken.isEmpty() && token.equals(sessionToken));
+                boolean isLoggedIn = (token != null && !token.isEmpty() && sessionToken != null && !sessionToken.isEmpty() && token.equals(sessionToken));
 
                 if (!isLoggedIn) {
                     if (uri.startsWith("/c2/header_dashboard")) {
