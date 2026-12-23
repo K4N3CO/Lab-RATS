@@ -48,6 +48,7 @@ Developed from the ground up by **K4N3CO**, **Lab-RATS** is an **open-source, li
     <li><strong>Live Desktop Stream & Optics:</strong> Real-time screen capture with interactive click dispatching and webcam optics feed.</li>
     <li><strong>Desktop File System & Telemetry:</strong> File browsing, parent directory navigation, and hardware system specs.</li>
   </ul>
+
 ### Desktop-Agent Dashboard Tabs (Target = Macbook M2)
   <img width="720" height="400" alt="Desktop-AgentRAT_Macbook" src="https://github.com/user-attachments/assets/9ce87e8a-2cd0-4ec5-b756-378498cce3b5" />
 </details>
@@ -512,7 +513,7 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
   cd /Lab-RATS/apk-builder/
   ```
 
-### Choose Builder Method:
+### Choose Build Method:
   | 📸 Tactical GUI | 📸 Command Line |
 |:---:|:---:|
 | <img src="https://github.com/user-attachments/assets/1b52ce49-472b-43a5-8737-3274ecf5d249" alt="GUI APK-Builder" width="300"> | <img src="https://github.com/user-attachments/assets/3b16fac1-c679-46d0-9e9d-57335c897313" alt="Command Line APK-Builder" width="250"> |
@@ -522,23 +523,22 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
   ```bash
   python3 gui_builder.py
   ```
+
 ### Method B - Command Line Builder:
 > **Mac/Linux Terminal**:
   ```bash
   chmod +x build.sh && ./build.sh
   ```
-> **Option C — Windows PowerShell**:
+> **Windows PowerShell**:
   ```powershell
   powershell -ExecutionPolicy Bypass -File .\build.ps1
   ```
 
-> **Option D — Windows Command Prompt**:
+> **Windows Command Prompt**:
   ```cmd
   build.bat
   ```
-  ```cmd
-  build.bat
-  ```
+  
 ### Select a Build Strategy:
 
 *   **Option 1 (Manual)**: For **standard configuration** of **App Name, ID**, and **Logo** before **building**.
