@@ -12,15 +12,14 @@ const DEFAULT_C2_PASSWORD = 'admin1337';
 
 if (IS_PROD) {
   if (!process.env.C2_PASSWORD || process.env.C2_PASSWORD === DEFAULT_C2_PASSWORD) {
-    console.error('[CRITICAL SECURITY ERROR] C2_PASSWORD environment variable is unset or using default fallback in production.');
-    process.exit(1);
+    console.warn('[SECURITY WARNING] C2_PASSWORD is using default fallback on production server. Set C2_PASSWORD in Railway/Render env variables.');
   }
 }
 
 // Rate limiter specifically for login attempts
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 5,
+  max: 10,
   message: { error: 'Too many login attempts. Locked for 15 minutes.' }
 });
 

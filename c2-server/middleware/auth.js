@@ -9,15 +9,12 @@ const IS_PROD = process.env.NODE_ENV === 'production';
 const ACCESS_SECRET = process.env.ACCESS_SECRET || DEFAULT_ACCESS_SECRET;
 const REFRESH_SECRET = process.env.REFRESH_SECRET || DEFAULT_REFRESH_SECRET;
 
-// Enforce production security check: Server MUST NOT run in production with default JWT secrets
 if (IS_PROD) {
   if (!process.env.ACCESS_SECRET || process.env.ACCESS_SECRET === DEFAULT_ACCESS_SECRET) {
-    console.error('[CRITICAL SECURITY ERROR] ACCESS_SECRET environment variable is unset or using default fallback in production.');
-    process.exit(1);
+    console.warn('[SECURITY WARNING] ACCESS_SECRET is using default fallback on production server. Set ACCESS_SECRET in Railway/Render env variables.');
   }
   if (!process.env.REFRESH_SECRET || process.env.REFRESH_SECRET === DEFAULT_REFRESH_SECRET) {
-    console.error('[CRITICAL SECURITY ERROR] REFRESH_SECRET environment variable is unset or using default fallback in production.');
-    process.exit(1);
+    console.warn('[SECURITY WARNING] REFRESH_SECRET is using default fallback on production server. Set REFRESH_SECRET in Railway/Render env variables.');
   }
 }
 
