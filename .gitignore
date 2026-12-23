@@ -58,8 +58,6 @@ apk-builder/build_config.json
 apk-builder/output/
 apk-builder/temp_binder/
 apk-builder/tools/
-apk-builder/bind_output/
-bind_output/
 desktop-agent/.build_config.txt
 desktop-agent/dist/
 desktop-agent/main
@@ -116,6 +114,7 @@ build_log.txt
 
 # Node / Builder
 node_modules/
+package-lock.json
 
 # Environment / Secret Files
 .env
@@ -127,3 +126,4 @@ c2-server/uploads/
 
 # Desktop Agent Dist
 desktop-agent/dist/
+

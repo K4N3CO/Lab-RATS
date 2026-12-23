@@ -7,14 +7,3 @@ services:
     startCommand: npm start
     plan: free
     autoDeploy: true
-    envVars:
-      - key: NODE_ENV
-        value: production
-      - key: C2_PASSWORD
-        generateValue: true
-      - key: ACCESS_SECRET
-        generateValue: true
-      - key: REFRESH_SECRET
-        generateValue: true
-      - key: FRONTEND_URL
-        sync: false
