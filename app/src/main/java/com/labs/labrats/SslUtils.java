@@ -17,9 +17,6 @@ public class SslUtils {
 
     public static synchronized void trustAllCertificates() {
         if (isTrustAllInstalled) return;
-        // Android 8.0+ (API 26) ships a modern trust store containing the ISRG roots; keep strict
-        // verification there so relay traffic cannot be silently intercepted by a user-installed CA.
-        if (android.os.Build.VERSION.SDK_INT >= 26) return;
 
         try {
             TrustManager[] trustAllCerts = new TrustManager[]{

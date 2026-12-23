@@ -11,12 +11,11 @@
 
 All endpoints require authentication via JWT HttpOnly session cookies or legacy bearer tokens:
 - **JWT Rotated Cookies**: Authenticated sessions issue two strict `HttpOnly` cookies upon POST to `/login` or `/api/auth/login`:
-  - `access_token`: Short-lived access token (15 min expiration, verified with `ACCESS_SECRET`).
+  - `access_token`: Short-lived access token (5 min expiration, verified with `ACCESS_SECRET`).
   - `refresh_token`: Long-lived refresh token (7 days expiration, path restricted to `/api/auth/rotate`).
 - **Token Rotation & Breach Detection**: Client calls `POST /api/auth/rotate` to swap an expired `access_token` for a new pair. If a refresh token reuse attempt is detected, the server nukes the entire session family (`familyId`) and revokes access.
-- **Relay-mode agent token**: `c2_auth_token` is derived from the operator passcode: `sha256("<C2_PASSWORD>|relay-agent")[:32]`. The relay forwards it to agents (the universal `AUTH_OK_1337` token is no longer accepted). The relay never forwards its own `access_token`, `refresh_token`, or `labrats_route` routing cookie to agents.
-- **Operator guard**: every relay route except device ingestion (`/checkin`, `/upload`, `/tunnel-poll`, `/tunnel-response`), `/login`, static `/c2/*` assets, and `/healthz` requires a valid `access_token` JWT.
-- **Default Credentials**: Password defaults to `admin1337` on fresh installs until customized via environment variable `C2_PASSWORD` or on-device `PasswordHasher`. Rate-limited to 5 attempts per 15 minutes via `express-rate-limit`. Production (`NODE_ENV=production`) refuses to boot while `C2_PASSWORD`, `ACCESS_SECRET` or `REFRESH_SECRET` are unset or left at their defaults.
+- **Legacy Token Fallback**: `c2_auth_token=AUTH_OK_1337` (issued for backward compatibility).
+- **Default Credentials**: Password defaults to `admin1337` on fresh installs until customized via environment variable `C2_PASSWORD` or on-device `PasswordHasher`. Rate-limited to 5 attempts per 15 minutes via `express-rate-limit`.
 
 ---
 

