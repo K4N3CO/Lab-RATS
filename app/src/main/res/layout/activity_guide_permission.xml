@@ -23,24 +23,23 @@
         android:visibility="gone" />
 
     <!-- GUIDED OPTIMIZATION FLOW -->
+
     <LinearLayout
         android:id="@+id/layoutScanning"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:gravity="center"
+        android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:padding="50dp"
+        android:padding="32dp"
         android:visibility="visible">
 
         <ImageView
             android:id="@+id/ivPlayProtectRobot"
             android:layout_width="225dp"
             android:layout_height="207dp"
-            android:layout_gravity="center_horizontal|top"
-            android:layout_marginTop="10dp"
-            android:fitsSystemWindows="true"
-            android:focusedByDefault="true"
-            android:forceHasOverlappingRendering="true"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="240dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_android_play" />
 
         <TextView
@@ -76,9 +75,9 @@
             android:layout_width="match_parent"
             android:layout_height="13dp"
             android:layout_marginBottom="20dp"
+            android:indeterminateTint="#34A853"
             android:max="100"
             android:progress="0"
-            android:indeterminateTint="#34A853"
             android:progressTint="#34A853" />
 
         <com.google.android.material.button.MaterialButton
@@ -92,9 +91,9 @@
             android:textColor="#FFFFFF"
             android:textSize="15sp"
             android:textStyle="bold"
+            android:visibility="gone"
             app:backgroundTint="#0B875B"
-            app:cornerRadius="26dp"
-            android:visibility="gone" />
+            app:cornerRadius="26dp" />
 
     </LinearLayout>
 

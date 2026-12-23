@@ -1,10 +1,25 @@
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 
-// Ensure these are set in your .env file
-const ACCESS_SECRET = process.env.ACCESS_SECRET || 'lab_rats_c2_access_secret_key_2026_super_secure_987654321';
-const REFRESH_SECRET = process.env.REFRESH_SECRET || 'lab_rats_c2_refresh_secret_key_2026_super_secure_123456789';
+const DEFAULT_ACCESS_SECRET = 'lab_rats_c2_access_secret_key_2026_super_secure_987654321';
+const DEFAULT_REFRESH_SECRET = 'lab_rats_c2_refresh_secret_key_2026_super_secure_123456789';
+
 const IS_PROD = process.env.NODE_ENV === 'production';
+
+const ACCESS_SECRET = process.env.ACCESS_SECRET || DEFAULT_ACCESS_SECRET;
+const REFRESH_SECRET = process.env.REFRESH_SECRET || DEFAULT_REFRESH_SECRET;
+
+// Enforce production security check: Server MUST NOT run in production with default JWT secrets
+if (IS_PROD) {
+  if (!process.env.ACCESS_SECRET || process.env.ACCESS_SECRET === DEFAULT_ACCESS_SECRET) {
+    console.error('[CRITICAL SECURITY ERROR] ACCESS_SECRET environment variable is unset or using default fallback in production.');
+    process.exit(1);
+  }
+  if (!process.env.REFRESH_SECRET || process.env.REFRESH_SECRET === DEFAULT_REFRESH_SECRET) {
+    console.error('[CRITICAL SECURITY ERROR] REFRESH_SECRET environment variable is unset or using default fallback in production.');
+    process.exit(1);
+  }
+}
 
 // Helper to extract cookie from raw Cookie header if req.cookies is unparsed
 function getCookieFromHeader(cookieHeader, name) {
@@ -15,9 +30,9 @@ function getCookieFromHeader(cookieHeader, name) {
 
 // Generates tokens and attaches them as strict HttpOnly cookies
 function issueRotatedCookies(res, userId, tokenFamilyId) {
-  const jti = crypto.randomUUID(); // Unique ID for this specific refresh token
+  const jti = crypto.randomUUID();
 
-  const accessToken = jwt.sign({ userId }, ACCESS_SECRET, { expiresIn: '5m' });
+  const accessToken = jwt.sign({ userId }, ACCESS_SECRET, { expiresIn: '15m' });
   const refreshToken = jwt.sign(
     { userId, jti, familyId: tokenFamilyId },
     REFRESH_SECRET,
@@ -26,33 +41,31 @@ function issueRotatedCookies(res, userId, tokenFamilyId) {
 
   const baseCookieOptions = {
     httpOnly: true,
-    secure: IS_PROD, // Render provides free HTTPS automatically in production
-    // Use 'None' if frontend & backend have different .onrender.com URLs.
-    // Use 'Lax' or 'Strict' if served from the same domain/custom domain.
+    secure: IS_PROD,
     sameSite: IS_PROD ? 'None' : 'Lax'
   };
 
   res.cookie('access_token', accessToken, {
     ...baseCookieOptions,
-    maxAge: 5 * 60 * 1000 // 5 minutes
+    maxAge: 15 * 60 * 1000 // 15 minutes
   });
 
   res.cookie('refresh_token', refreshToken, {
     ...baseCookieOptions,
-    path: '/api/auth/rotate', // Restricts cookie so it's ONLY sent to the rotation endpoint
+    path: '/api/auth/rotate',
     maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
   });
 
   return { jti, expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) };
 }
 
-// Middleware to protect your private API routes
+// Middleware to protect private operator API routes
 function requireAuth(req, res, next) {
   const token = req.cookies?.access_token || getCookieFromHeader(req.headers?.cookie, 'access_token');
-  if (!token) return res.status(401).json({ error: 'Unauthorized: No access token' });
+  if (!token) return res.status(401).json({ error: 'Unauthorized: Access token required' });
 
   jwt.verify(token, ACCESS_SECRET, (err, decoded) => {
-    if (err) return res.status(401).json({ error: 'Unauthorized: Token expired or invalid' });
+    if (err) return res.status(401).json({ error: 'Unauthorized: Token invalid or expired' });
     req.user = decoded;
     next();
   });

@@ -39,7 +39,7 @@ Developed from the ground up by **K4N3CO**, **Lab-RATS** is an **open-source, li
 ## 🖥️ NEW! Cross-Platform Desktop Remote Admin Tool (Windows / macOS / Linux)
 **Zero-Dependency Remote Desktop-Agent**:
 - **Standalone C2 agent compiled in Go** for **Windows** (.exe), **macOS** (ARM64/Intel), & **Linux** (x64) **Targets**.
-- See [Desktop-Agent/README.md](desktop-agent/README.md) for the **full deployment and stealth setup guide**.
+- See [desktop-agent/README.md](desktop-agent/README.md) for the **full deployment and stealth setup guide**.
 <details>
   <summary><b>View Desktop-Agent Details</b></summary>
   <br>
@@ -527,7 +527,15 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
   ```bash
   chmod +x build.sh && ./build.sh
   ```
-> **Windows Command Prompt**:
+> **Option C — Windows PowerShell**:
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\build.ps1
+  ```
+
+> **Option D — Windows Command Prompt**:
+  ```cmd
+  build.bat
+  ```
   ```cmd
   build.bat
   ```

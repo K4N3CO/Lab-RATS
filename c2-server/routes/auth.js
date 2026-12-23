@@ -7,6 +7,16 @@ const { issueRotatedCookies, REFRESH_SECRET } = require('../middleware/auth');
 
 const router = express.Router();
 
+const IS_PROD = process.env.NODE_ENV === 'production';
+const DEFAULT_C2_PASSWORD = 'admin1337';
+
+if (IS_PROD) {
+  if (!process.env.C2_PASSWORD || process.env.C2_PASSWORD === DEFAULT_C2_PASSWORD) {
+    console.error('[CRITICAL SECURITY ERROR] C2_PASSWORD environment variable is unset or using default fallback in production.');
+    process.exit(1);
+  }
+}
+
 // Rate limiter specifically for login attempts
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -33,7 +43,6 @@ const db = {
     return {
       id: 'operator_c2',
       email: email || 'operator@labrats.c2',
-      // Hash for default passcode 'admin1337'
       passwordHash: process.env.PASSWORD_HASH || '$2b$10$w4r2sIkgqT13J1tF1S/T7eK3N9o0e3Q6aY7z0d9E7f8g9h0i1j2k'
     };
   },
@@ -65,7 +74,7 @@ router.post('/login', loginLimiter, async (req, res) => {
   if (!password && req.body && req.body.p) password = req.body.p;
   password = deobfuscatePass(password);
 
-  const C2_PASS = process.env.C2_PASSWORD || 'admin1337';
+  const C2_PASS = process.env.C2_PASSWORD || DEFAULT_C2_PASSWORD;
   const user = await db.findUserByEmail(email);
 
   // Always run bcrypt.compare to prevent timing attacks even if user doesn't exist
@@ -98,9 +107,6 @@ router.post('/login', loginLimiter, async (req, res) => {
     await db.saveRefreshToken({ jti, familyId, userId, expiresAt });
   } catch (e) {}
 
-  // Legacy fallback token
-  res.cookie('c2_auth_token', 'AUTH_OK_1337', { httpOnly: true, path: '/' });
-
   if (isJson) {
     return res.json({ success: true, message: 'Authenticated successfully.' });
   } else {
@@ -124,7 +130,6 @@ router.post('/rotate', async (req, res) => {
       await db.revokeTokenFamily(decoded.familyId); // Nuke the entire session chain
       res.clearCookie('access_token');
       res.clearCookie('refresh_token', { path: '/api/auth/rotate' });
-      res.clearCookie('c2_auth_token');
       return res.status(403).json({ error: 'Security alert: Token reuse detected. Session terminated.' });
     }
 
@@ -149,8 +154,6 @@ router.post('/logout', async (req, res) => {
   res.clearCookie('access_token', { path: '/' });
   res.clearCookie('refresh_token', { path: '/' });
   res.clearCookie('refresh_token', { path: '/api/auth/rotate' });
-  res.clearCookie('c2_auth_token', { path: '/' });
-  res.clearCookie('token', { path: '/' });
 
   const isJson = req.headers['accept']?.includes('application/json') || req.body?.json === 'true' || req.xhr;
   if (isJson) {

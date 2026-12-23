@@ -49,7 +49,7 @@ python3 gui_builder.py
 ```powershell
 git clone https://github.com/K4N3CO/Lab-RATS.git
 cd Lab-RATS/apk-builder
-.\build.ps1
+powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
 **Command Prompt**
