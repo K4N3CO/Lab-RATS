@@ -734,6 +734,22 @@ public class FirebaseConfig extends NanoHTTPD {
         return response;
     }
 
+    /**
+     * Relay-mode agent session token derived from the build-time passcode.
+     * Mirrors relayAgentToken() in c2-server/middleware/auth.js and getRelayAgentToken() in desktop-agent/main.go.
+     */
+    static String relayAgentToken() {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] digest = md.digest((BuildConfig.C2_PASSWORD + "|relay-agent").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            for (byte b : digest) sb.append(String.format("%02x", b));
+            return sb.substring(0, 32);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     private Response handleServeInternal(IHTTPSession session) {
         String uri = session.getUri();
         if (uri == null) uri = "/";
@@ -778,7 +794,9 @@ public class FirebaseConfig extends NanoHTTPD {
 
                 sessionToken = WorkManager_Sync.activeSessionToken;
 
-                boolean isLoggedIn = (token != null && !token.isEmpty() && sessionToken != null && !sessionToken.isEmpty() && token.equals(sessionToken));
+                // Relay-mode token (derived from the shared passcode) or a direct-login session token.
+                boolean isLoggedIn = token != null && !token.isEmpty() &&
+                        (token.equals(relayAgentToken()) || (sessionToken != null && !sessionToken.isEmpty() && token.equals(sessionToken)));
 
                 if (!isLoggedIn) {
                     if (uri.startsWith("/c2/header_dashboard")) {

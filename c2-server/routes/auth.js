@@ -3,9 +3,21 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const rateLimit = require('express-rate-limit');
-const { issueRotatedCookies, REFRESH_SECRET } = require('../middleware/auth');
+const { issueRotatedCookies, REFRESH_SECRET, relayAgentToken, IS_PROD } = require('../middleware/auth');
 
 const router = express.Router();
+
+const DEFAULT_C2_PASSWORD = 'admin1337';
+// Real bcrypt hashes (cost 12): one for the default passcode, one dummy used to keep
+// bcrypt.compare() work constant when the supplied passcode does not match the env password.
+const DEFAULT_PASSWORD_HASH = '$2b$12$3oBKC2SMZqvmWSJZnpAzd.svEtkrlYL0vWLdiyfWNcXtF2WE9pcSW';
+const DUMMY_PASSWORD_HASH = '$2b$12$f6aZ5OEz/TSHV3MZjmWx5.55D6ONUUBMGzaK0j9mq1Q2wjUpgqFam';
+
+function timingSafeEqualStrings(a, b) {
+  const ha = crypto.createHash('sha256').update(String(a)).digest();
+  const hb = crypto.createHash('sha256').update(String(b)).digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
 
 // Rate limiter specifically for login attempts
 const loginLimiter = rateLimit({
@@ -33,8 +45,8 @@ const db = {
     return {
       id: 'operator_c2',
       email: email || 'operator@labrats.c2',
-      // Hash for default passcode 'admin1337'
-      passwordHash: process.env.PASSWORD_HASH || '$2b$10$w4r2sIkgqT13J1tF1S/T7eK3N9o0e3Q6aY7z0d9E7f8g9h0i1j2k'
+      // bcrypt hash of the default passcode 'admin1337' unless PASSWORD_HASH is provided
+      passwordHash: process.env.PASSWORD_HASH || DEFAULT_PASSWORD_HASH
     };
   },
   saveRefreshToken: async ({ jti, familyId, userId, expiresAt }) => {
@@ -65,21 +77,27 @@ router.post('/login', loginLimiter, async (req, res) => {
   if (!password && req.body && req.body.p) password = req.body.p;
   password = deobfuscatePass(password);
 
-  const C2_PASS = process.env.C2_PASSWORD || 'admin1337';
+  const C2_PASS = process.env.C2_PASSWORD || DEFAULT_C2_PASSWORD;
   const user = await db.findUserByEmail(email);
 
-  // Always run bcrypt.compare to prevent timing attacks even if user doesn't exist
-  const dummyHash = '$2b$12$InvalidHashToPreventTimingAttacks12345678901234567890';
+  // Always run a real bcrypt.compare to keep timing constant even when the env passcode does not match
   let isValid = false;
 
-  if (password && password === C2_PASS) {
+  if (password && timingSafeEqualStrings(password, C2_PASS)) {
     isValid = true;
+    // Burn comparable work so passcode logins do not stand out by latency.
+    try { await bcrypt.compare(password, DUMMY_PASSWORD_HASH); } catch (e) {}
   } else {
     try {
-      isValid = await bcrypt.compare(password || '', user ? user.passwordHash : dummyHash);
+      isValid = await bcrypt.compare(password || '', user ? user.passwordHash : DUMMY_PASSWORD_HASH);
     } catch (e) {
       isValid = false;
     }
+  }
+
+  // Also accept the operator-configured bcrypt hash (PASSWORD_HASH) when C2_PASSWORD was not matched.
+  if (!isValid && user && user.passwordHash && password) {
+    try { isValid = await bcrypt.compare(password, user.passwordHash); } catch (e) {}
   }
 
   const isJson = req.headers['accept']?.includes('application/json') || req.body?.json === 'true' || req.xhr;
@@ -98,8 +116,14 @@ router.post('/login', loginLimiter, async (req, res) => {
     await db.saveRefreshToken({ jti, familyId, userId, expiresAt });
   } catch (e) {}
 
-  // Legacy fallback token
-  res.cookie('c2_auth_token', 'AUTH_OK_1337', { httpOnly: true, path: '/' });
+  // Relay-mode agent session token: derived from the shared passcode, never a universal constant.
+  res.cookie('c2_auth_token', relayAgentToken(C2_PASS), {
+    httpOnly: true,
+    path: '/',
+    sameSite: IS_PROD ? 'None' : 'Lax',
+    secure: IS_PROD,
+    maxAge: 7 * 24 * 60 * 60 * 1000
+  });
 
   if (isJson) {
     return res.json({ success: true, message: 'Authenticated successfully.' });

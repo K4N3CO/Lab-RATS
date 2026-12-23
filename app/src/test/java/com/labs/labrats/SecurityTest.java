@@ -10,10 +10,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
-import org.robolectric.annotation.Config;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34)
 public class SecurityTest {
 
     private Context context;
@@ -29,12 +27,15 @@ public class SecurityTest {
         if (defaultPass == null || defaultPass.trim().isEmpty()) {
             defaultPass = "admin1337";
         }
+        // Initial state: Default configured password
         boolean validDefault = PasswordHasher.verifyPassword(context, defaultPass);
         Assert.assertTrue(validDefault);
 
+        // After initial login, password is automatically migrated to PBKDF2 hash
         boolean validAfterMigration = PasswordHasher.verifyPassword(context, defaultPass);
         Assert.assertTrue(validAfterMigration);
 
+        // Wrong password should fail
         boolean invalidPass = PasswordHasher.verifyPassword(context, "wrongpass123");
         Assert.assertFalse(invalidPass);
     }

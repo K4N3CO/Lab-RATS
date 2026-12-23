@@ -4,7 +4,8 @@
   "description": "Tactical Node.js C2 Backend & WebSocket Relay Server for Lab-RATS (Render / Railway / Fly.io compatible)",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
