@@ -95,10 +95,10 @@ alt="Typing Banner"/>
 </p>
 
 Both the **Hardware** and **Terminal** tabs feature a unified **`ELEVATE ROOT (SUDO)`** button:
-1. Clicking **`⚡ ELEVATE ROOT (SUDO)`** opens a password prompt.
+1. Clicking **`ELEVATE ROOT`** opens a password prompt.
 2. Entering the target device **root/sudo credentials** registers root privileges (`set-sudo <password>`).
 3. Unlocks **Elevated System Intelligence & Privileged Accounts**:
-   - **System User Accounts & Shadow Hashes** (`/etc/shadow` on Linux, `wmic useraccount` on Windows, `dscl` human vs daemon account filter on macOS).
+   - **User Accounts & Shadow Hashes** (`/etc/shadow` on Linux, `wmic useraccount` on Windows, `dscl` human vs daemon account filter on macOS).
    - **Windows Defender Exclusion Paths** & SIP status.
    - **Active System Listening Sockets (Open Ports)** (`netstat -tulpn` / `netstat -ano`).
    - **Default Gateway & Network System Routes**.
@@ -119,7 +119,7 @@ You do **NOT** need to `git clone` or **install Go** on the **target computer**!
    ```bash
    cd dist
    ```
-2. Transfer or drop **only the pre-compiled binary** onto the **target computer**:
+2. **Transfer or drop only the pre-compiled binary file  ** onto the **target computer**:
    * **Windows**: `SystemSecurityService.exe`
    * **macOS**: `SystemSecurityService` (Apple Silicon) or `SystemSecurityService_mac_intel` (Intel)
    * **Linux**: `SystemSecurityService_linux_x64`
