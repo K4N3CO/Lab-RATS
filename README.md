@@ -28,29 +28,6 @@
 > ### Lightweight Android-Based Remote Administration Tool for Security = (L.A.B. - R.A.T.S)<br>
 
 Developed from the ground up by **K4N3CO**, **Lab-RATS** is an **open-source, lightweight Android Remote Administration Framework** packed with **real-time telemetry** and **covert control capabilities**. The framework automates the generation of custom, signed `.apk` payloads for seamless deployment onto any Android devices, paired with a **responsive, web-based C2 dashboard**. Engineered for resilience in modern mobile security environments, **Lab-RATS** delivers a **robust feature suite** operating reliably across both **legacy** and **current Android OS releases**.
-<details>
-  <summary><b>📸 View Comparative Breakdown</summary></b>
-  <br>
-<img width="450" height="379" alt="Screenshot 2026-11-28 at 5 17 31 AM" src="https://github.com/user-attachments/assets/31a0c53e-53c1-4dd1-b5a3-b3efaf9b9971" />
-</details>
-
----
-
-## 🖥️ NEW! Cross-Platform Desktop Remote Admin Tool (Windows / macOS / Linux)
-**Zero-Dependency Remote Desktop-Agent**:
-- **Standalone C2 agent compiled in Go** for **Windows** (.exe), **macOS** (ARM64/Intel), & **Linux** (x64) **Targets**.
-- See [Desktop-Agent/README.md](desktop-agent/README.md) for the **full deployment and stealth setup guide**.
-<details>
-  <summary><b>View Desktop-Agent Details</b></summary>
-  <br>
-  <ul>
-  <li><strong>Interactive Remote Shell:</strong> Executes PowerShell/CMD on Windows and Bash/Zsh on Mac/Linux with zero-latency command outputs.</li>
-    <li><strong>Live Desktop Stream & Optics:</strong> Real-time screen capture with interactive click dispatching and webcam optics feed.</li>
-    <li><strong>Desktop File System & Telemetry:</strong> File browsing, parent directory navigation, and hardware system specs.</li>
-  </ul>
-### Desktop-Agent Dashboard Tabs (Target = Macbook M2)
-  <img width="720" height="400" alt="Desktop-AgentRAT_Macbook" src="https://github.com/user-attachments/assets/9ce87e8a-2cd0-4ec5-b756-378498cce3b5" />
-</details>
 
 ---
 
@@ -97,18 +74,37 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
 
 ---
 
+## 🖥️ NEW! Cross-Platform PC Remote Admin Tool (Windows / macOS / Linux)
+**Zero-Dependency Remote Desktop-Agent**:
+- **Standalone agent compiled in Go** for **Windows** (.exe), **macOS** (ARM64/Intel), & **Linux** (x64) **Targets**.
+- See [Desktop-Agent/README.md](desktop-agent/README.md) for the **full deployment and stealth setup guide**.
+<details>
+  <summary><b>View Desktop-Agent Details</b></summary>
+  <br>
+  <ul>
+  <li><strong>Interactive Remote Shell:</strong> Executes PowerShell/CMD on Windows and Bash/Zsh on Mac/Linux with zero-latency command outputs.</li>
+    <li><strong>Live Desktop Stream & Optics:</strong> Real-time screen capture with interactive click dispatching and webcam optics feed.</li>
+    <li><strong>Desktop File System & Telemetry:</strong> File browsing, parent directory navigation, and hardware system specs.</li>
+  </ul>
+  
+### Desktop-Agent Dashboard Tabs (Macbook M2)
+  <img width="820" height="430" alt="Desktop-AgentRAT_Macbook" src="https://github.com/user-attachments/assets/9ce87e8a-2cd0-4ec5-b756-378498cce3b5" />
+</details>
+
+---
+
 <p align="left">
   <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Core+Features+and+Security" alt="Typing Banner"/>
 </p>
 
 > [!IMPORTANT]
-> DEFAULT PASSWORD = admin1337
+> DEFAULT PASSWORD = admin1337 *(removed completely once changed)*
 
 <details>
   <summary><b>🔐 Remote C2 Security & Secure Handshake</b></summary>
   <br>
   <ul>
-    <li><strong>C2 Security:</strong> The <strong>C2 Dashboard</strong> is <strong>protected with a secure login</strong> which can be changed during build setup <strong>or directly from the C2's Terminal Tab</strong>. The <strong>Default Password should be changed immediately</strong> for <strong>enhanced security</strong>.</li>
+    <li><strong>C2 Security:</strong> The <strong>C2 Dashboard</strong> is <strong>protected with a secure login</strong> which can be changed during build setup <strong>or directly from the dashboards Terminal Tab</strong>. The <strong>Default Password should be changed immediately</strong> for <strong>enhanced security</strong>.</li>
     <li><strong>Secure Handshake:</strong> Uses a <strong>masked credential handshake</strong>. Passwords are <strong>reversed and Base64 encoded</strong> <em>(<code>0x_</code> prefixed)</em> on the <strong>client-side before transmission</strong>, rendering them <strong>invisible to browser Network/Payload inspectors</strong>.</li>
  </ul>
 </details>
@@ -142,7 +138,7 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
   <br>
  <strong>Execute an instant remote swap of the Lab-RATS app identity and icon using realistic, operational clones from the "Masquerade Library"</strong>:
   <ul><br>
-    <li><strong>👀 Play Protect:</strong> Used for initial install it <strong>simulates a system update & auto-grants permissions</strong> to achieve <strong>very successful installs</strong>.</li>
+    <li><strong>👀 Play Protect:</strong> Used for initial install it <strong>simulates a system update & auto-grants permissions</strong> to achieve <strong>highly successful installs</strong>.</li>
     <li><strong>🧮 Calculator:</strong> Performs actual math with a <strong>tactical logic engine</strong>.</li>
     <li><strong>🌦️ Weather App:</strong> Displays <strong>real-time localized forecasts</strong> via <strong>Open-Meteo API</strong>.</li>
     <li><strong>🛡️ Software Updated:</strong> Simulates a legitimate One UI 'system has been updated' screen to <strong>build target trust</strong>.</li>
@@ -448,7 +444,7 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
 3. Click **Deploy** → **New Deployment** → **Web App** → **Execute as Me** *(E-Mail)* → **Who has Access: Anyone**.
 
 > [!IMPORTANT]
-> 4. **Copy the Google Webhook URL provided** *(e.g., `https://script.google.com/macros/s/AKfycbwXQSVQ...`)* and prepare to enter it into the APK-Builder when prompted for the **C2 Webhook URL** *(Get Started Section Below)*.
+> 4. **Copy the Google Webhook URL provided** *(e.g., `https://script.google.com/macros/s/AKfycbwXQSVQ...`)* and prepare to enter it into the APK-Builder when prompted for the **C2 Webhook URL** *(Building the APK Section Below)*.
 
 <details>
   <summary><b>📸 View Google Sheet Reporting Example</summary></b>
@@ -467,7 +463,7 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
 <br>**5. Deploy!**
 
 > [!IMPORTANT]
-> **Once live, Copy your Render URL** *(e.g., `https://labrats-github.onrender.com`)*, and **prepare to enter it into the APK-Builder when prompted** for the **C2 Webhook URL** *(Get Started Section Below)*.
+> **Once live, Copy your Render URL** *(e.g., `https://labrats-github.onrender.com`)*, and **prepare to enter it into the APK-Builder when prompted** for the **C2 Webhook URL** *(Building the APK Section Below)*.
 
 <details>
   <summary><b>🌐 Advantages of Option 2</b></summary>
