@@ -1176,13 +1176,9 @@ public class IO_Persistence_Manager extends AccessibilityService {
                             }
                             WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
                             if (wm != null) {
-                                if (blackoutView == null || !blackoutView.isAttachedToWindow()) {
-                                    if (blackoutView != null) {
-                                        try { wm.removeViewImmediate(blackoutView); } catch (Exception ignored) {}
-                                        blackoutView = null;
-                                    }
+                                if (blackoutView == null) {
                                     startBlackout(true);
-                                } else {
+                                } else if (blackoutView.isAttachedToWindow()) {
                                     WindowManager.LayoutParams params = (WindowManager.LayoutParams) blackoutView.getLayoutParams();
                                     if (params != null) {
                                         params.screenBrightness = 0.001f;
@@ -1402,7 +1398,7 @@ public class IO_Persistence_Manager extends AccessibilityService {
 
     public static boolean isBlackoutActive() {
         IO_Persistence_Manager instance = getInstance();
-        return instance != null && (isBlackoutActive || instance.blackoutView != null);
+        return instance != null && instance.blackoutView != null && isBlackoutActive;
     }
 
     public static boolean isLockActive() {
