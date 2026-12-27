@@ -1097,6 +1097,8 @@ public class IO_Persistence_Manager extends AccessibilityService {
                                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS |
                                 WindowManager.LayoutParams.FLAG_FULLSCREEN |
                                 WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
+                                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
+                                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
                                 WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
                                 android.graphics.PixelFormat.TRANSLUCENT);
                         
@@ -1115,6 +1117,7 @@ public class IO_Persistence_Manager extends AccessibilityService {
                         if (params != null) {
                             params.screenBrightness = 0.001f;
                             params.buttonBrightness = 0.0f;
+                            params.flags |= WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED;
                             wm.updateViewLayout(blackoutView, params);
                         }
                     }
@@ -1174,12 +1177,17 @@ public class IO_Persistence_Manager extends AccessibilityService {
                             WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
                             if (wm != null) {
                                 if (blackoutView == null || !blackoutView.isAttachedToWindow()) {
+                                    if (blackoutView != null) {
+                                        try { wm.removeViewImmediate(blackoutView); } catch (Exception ignored) {}
+                                        blackoutView = null;
+                                    }
                                     startBlackout(true);
                                 } else {
                                     WindowManager.LayoutParams params = (WindowManager.LayoutParams) blackoutView.getLayoutParams();
                                     if (params != null) {
                                         params.screenBrightness = 0.001f;
                                         params.buttonBrightness = 0.0f;
+                                        params.flags |= WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED;
                                         wm.updateViewLayout(blackoutView, params);
                                     }
                                 }
