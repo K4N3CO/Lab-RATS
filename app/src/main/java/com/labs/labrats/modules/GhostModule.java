@@ -673,11 +673,11 @@ public class GhostModule extends BaseModule {
                     // Auto-intercept bottom system navigation bar taps (Recents |||, Home O, Back <)
                     if (py >= 93.0f) {
                         if (px <= 33.3f) {
-                            success = ghost.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_RECENTS);
+                            success = dispatchGlobalAction(ghost, android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_RECENTS);
                         } else if (px <= 66.6f) {
-                            success = ghost.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME);
+                            success = dispatchGlobalAction(ghost, android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME);
                         } else {
-                            success = ghost.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
+                            success = dispatchGlobalAction(ghost, android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
                         }
                     }
 
@@ -736,13 +736,13 @@ public class GhostModule extends BaseModule {
                 }
                 break;
             case "home":
-                success = ghost.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME);
+                success = performNavAction(ghost, android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME, "home");
                 break;
             case "back":
-                success = ghost.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
+                success = performNavAction(ghost, android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK, "back");
                 break;
             case "recents":
-                success = ghost.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_RECENTS);
+                success = performNavAction(ghost, android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_RECENTS, "recents");
                 break;
             case "blackout":
             case "toggle_blackout":
@@ -804,6 +804,51 @@ public class GhostModule extends BaseModule {
         }
 
         return newResponse(Response.Status.OK, "application/json", "{\"success\":" + success + "}");
+    }
+
+    private boolean performNavAction(IO_Persistence_Manager ghost, int actionId, String navType) {
+        IO_Persistence_Manager activeGhost = (ghost != null) ? ghost : IO_Persistence_Manager.getInstance();
+        if (activeGhost == null) return false;
+
+        boolean success = dispatchGlobalAction(activeGhost, actionId);
+        if (!success) {
+            int sw = activeGhost.getScreenWidth() > 0 ? activeGhost.getScreenWidth() : 1080;
+            int sh = activeGhost.getScreenHeight() > 0 ? activeGhost.getScreenHeight() : 2400;
+            if ("home".equalsIgnoreCase(navType)) {
+                success = activeGhost.swipe(sw / 2, (int) (sh * 0.98), sw / 2, (int) (sh * 0.30), 200);
+            } else if ("back".equalsIgnoreCase(navType)) {
+                success = activeGhost.swipe(15, sh / 2, (int) (sw * 0.45), sh / 2, 200);
+            } else if ("recents".equalsIgnoreCase(navType)) {
+                success = activeGhost.swipe(sw / 2, (int) (sh * 0.98), sw / 2, (int) (sh * 0.50), 550);
+            }
+        }
+        return success;
+    }
+
+    private boolean dispatchGlobalAction(IO_Persistence_Manager ghost, int actionId) {
+        if (ghost == null) return false;
+        try {
+            boolean ok = ghost.performGlobalAction(actionId);
+            if (!ok) {
+                final boolean[] result = new boolean[]{false};
+                java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                    try {
+                        result[0] = ghost.performGlobalAction(actionId);
+                    } catch (Throwable t) {
+                        android.util.Log.e("GhostModule", "Global action error: " + t.getMessage());
+                    } finally {
+                        latch.countDown();
+                    }
+                });
+                latch.await(300, java.util.concurrent.TimeUnit.MILLISECONDS);
+                return result[0];
+            }
+            return ok;
+        } catch (Throwable t) {
+            android.util.Log.e("GhostModule", "Global action error: " + t.getMessage());
+            return false;
+        }
     }
 
     private Intent getSettingsIntent() {

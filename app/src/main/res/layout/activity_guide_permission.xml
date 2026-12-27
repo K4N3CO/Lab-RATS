@@ -37,7 +37,6 @@
             android:layout_width="225dp"
             android:layout_height="207dp"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="20dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_android_play" />
 

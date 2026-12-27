@@ -867,8 +867,12 @@ function ghostScroll(dir) {
   fetch("/ghost/interact?action=" + actionName);
 }
 
+function ghostNav(action) {
+  fetch("/ghost/interact?action=" + action);
+}
+
 function startGhostDrag(e) {
-  if (window.isGhostControlLocked) return;
+  if (!_0x2a || window.isGhostControlLocked) return;
   if (e && e.stopPropagation) e.stopPropagation();
   const streamImg = document.getElementById("ghost-screen-stream");
   if (!streamImg) return;
@@ -889,7 +893,7 @@ function startGhostDrag(e) {
 }
 
 function endGhostDrag(e) {
-  if (window.isGhostControlLocked) return;
+  if (!_0x2a || window.isGhostControlLocked) return;
   if (e && e.stopPropagation) e.stopPropagation();
   if (!_0x2c) return;
 
@@ -996,10 +1000,14 @@ function toggleAutoPilot() {
 }
 
 function ghostType() {
+  if (!_0x2a) {
+    if (typeof showToast === "function") showToast("INITIATE_VIEW_FIRST", "error");
+    return;
+  }
   const e = document.getElementById("ghost-type-input");
-  const t = e.value;
+  const t = e ? e.value : "";
   if (t) fetch("/ghost/interact?action=type&text=" + encodeURIComponent(t));
-  e.value = "";
+  if (e) e.value = "";
 }
 
 function transmitVoicePayload() {

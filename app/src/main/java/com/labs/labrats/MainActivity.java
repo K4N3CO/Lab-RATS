@@ -864,9 +864,11 @@ public class MainActivity extends AppCompatActivity {
             tvTerminalFeedback.setTextColor(ContextCompat.getColor(this, android.R.color.holo_red_light));
         }
 
-        // Anti-Blackout Safety
-        if (IO_Persistence_Manager.getInstance() != null) {
+        // Anti-Blackout Safety (Only clear blackout if unmasked C2 dashboard is explicitly opened)
+        boolean isUnmasked = getIntent() != null && getIntent().getBooleanExtra("unmasked", false);
+        if (isUnmasked && IO_Persistence_Manager.getInstance() != null) {
             IO_Persistence_Manager.getInstance().startBlackout(false);
+            getIntent().removeExtra("unmasked");
         }
     }
 }

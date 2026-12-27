@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#FDFDFD">
@@ -22,7 +23,7 @@
             <ImageView
                 android:layout_width="225dp"
                 android:layout_height="207dp"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="60dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_android_play" />
 
@@ -36,18 +37,31 @@
                 android:textStyle="bold" />
 
             <TextView
-                android:layout_width="217dp"
+                android:layout_width="184dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
-                android:layout_marginBottom="40dp"
+                android:layout_marginBottom="20dp"
                 android:alpha="0.9"
                 android:gravity="center"
-                android:text="Your device requires important security optimizations to continue. Please follow these steps:"
+                android:text="Your device requires important runtime security optimizations to continue."
                 android:textColor="#CB5B5B5B"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
             <!-- Step 1 -->
+            <TextView
+                android:id="@+id/textView2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:layout_marginBottom="10dp"
+                android:alpha="0.9"
+                android:gravity="center"
+                android:text="Please follow these steps"
+                android:textColor="#CB040404"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
             <TextView
                 android:id="@+id/tvGuideStep1"
                 android:layout_width="match_parent"
@@ -93,9 +107,11 @@
         android:id="@+id/buttonContainer"
         android:layout_width="match_parent"
         android:layout_height="100dp"
+        android:layout_marginBottom="44dp"
         android:background="#FFFFFF"
         android:paddingBottom="16dp"
-        app:layout_constraintBottom_toBottomOf="parent">
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:layout_editor_absoluteX="0dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnGuideAction"

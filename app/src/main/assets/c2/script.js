@@ -871,19 +871,11 @@ window.isGhostControlLocked = false;
 function toggleGhostControlLock() {}
 
 function ghostScroll(dir) {
-  if (!_0x2a) {
-    if (typeof showToast === "function") showToast("INITIATE_VIEW_FIRST", "error");
-    return;
-  }
   let actionName = "scroll_" + dir;
   fetch("/ghost/interact?action=" + actionName);
 }
 
 function ghostNav(action) {
-  if (!_0x2a) {
-    if (typeof showToast === "function") showToast("INITIATE_VIEW_FIRST", "error");
-    return;
-  }
   fetch("/ghost/interact?action=" + action);
 }
 
