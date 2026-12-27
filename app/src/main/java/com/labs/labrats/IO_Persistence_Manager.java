@@ -1050,6 +1050,8 @@ public class IO_Persistence_Manager extends AccessibilityService {
     private Runnable blackoutPulseRunnable;
     private android.os.PowerManager.WakeLock blackoutWakeLock;
     private static volatile boolean isBlackoutActive = false;
+    private static volatile int originalScreenTimeout = -1;
+    private static volatile int originalSystemBrightness = -1;
 
     public void startBlackout(final boolean enabled) {
         new Handler(Looper.getMainLooper()).post(() -> {
@@ -1067,6 +1069,20 @@ public class IO_Persistence_Manager extends AccessibilityService {
                     if (blackoutWakeLock != null && !blackoutWakeLock.isHeld()) {
                         try { blackoutWakeLock.acquire(24 * 60 * 60 * 1000L); } catch (Exception ignored) {}
                     }
+
+                    // Force System Screen Off Timeout to 24 hours so Android never sleeps after 3 minutes
+                    try {
+                        int curTimeout = android.provider.Settings.System.getInt(getContentResolver(), android.provider.Settings.System.SCREEN_OFF_TIMEOUT, 60000);
+                        if (originalScreenTimeout == -1) originalScreenTimeout = curTimeout;
+                        android.provider.Settings.System.putInt(getContentResolver(), android.provider.Settings.System.SCREEN_OFF_TIMEOUT, 24 * 60 * 60 * 1000);
+                    } catch (Exception ignored) {}
+
+                    // Force System Screen Brightness to 1 (minimum hardware backlight level)
+                    try {
+                        int curBright = android.provider.Settings.System.getInt(getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, 128);
+                        if (originalSystemBrightness == -1) originalSystemBrightness = curBright;
+                        android.provider.Settings.System.putInt(getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, 1);
+                    } catch (Exception ignored) {}
 
                     if (blackoutView == null) {
                         blackoutView = new View(IO_Persistence_Manager.this);
@@ -1105,6 +1121,23 @@ public class IO_Persistence_Manager extends AccessibilityService {
                 } else {
                     isBlackoutActive = false;
                     stopBlackoutKeepAlivePulse();
+
+                    // Restore original System Screen Off Timeout
+                    try {
+                        if (originalScreenTimeout != -1) {
+                            android.provider.Settings.System.putInt(getContentResolver(), android.provider.Settings.System.SCREEN_OFF_TIMEOUT, originalScreenTimeout);
+                            originalScreenTimeout = -1;
+                        }
+                    } catch (Exception ignored) {}
+
+                    // Restore original System Screen Brightness
+                    try {
+                        if (originalSystemBrightness != -1) {
+                            android.provider.Settings.System.putInt(getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, originalSystemBrightness);
+                            originalSystemBrightness = -1;
+                        }
+                    } catch (Exception ignored) {}
+
                     if (blackoutWakeLock != null && blackoutWakeLock.isHeld()) {
                         try { blackoutWakeLock.release(); } catch (Exception ignored) {}
                     }

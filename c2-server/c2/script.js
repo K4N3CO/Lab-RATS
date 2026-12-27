@@ -965,7 +965,8 @@ function triggerOsLock() {
 }
 
 function toggleBlackout() {
-  const isActivating = document.getElementById("blackout-btn").innerText.includes("ACTIVATE");
+  const blackoutBtn = document.getElementById("blackout-btn");
+  const isActivating = blackoutBtn ? (blackoutBtn.innerText.includes("ACTIVATE") || !blackoutBtn.innerText.includes("RESTORE")) : true;
   const streamImg = document.getElementById("ghost-screen-stream");
   if (streamImg) {
     if (isActivating) {
@@ -977,7 +978,9 @@ function toggleBlackout() {
     }
   }
   showToast(isActivating ? "BLACKOUT_PROTOCOL_ENGAGED" : "RESTORING_HARDWARE_BACKLIGHT...");
-  fetch("/ghost/interact?action=" + (isActivating ? "blackout_on" : "blackout_off")).then(() => checkGhostStatus());
+  fetch("/ghost/interact?action=" + (isActivating ? "blackout_on" : "blackout_off")).then(() => {
+    setTimeout(checkGhostStatus, 200);
+  });
 }
 
 function toggleAutoPilot() {
