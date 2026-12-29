@@ -2837,6 +2837,110 @@ func handleSendOperatorChat(queryParams url.Values, reqBody string) string {
 	return `{"success":true}`
 }
 
+func getTargetBrowserLaunchCmd(popupUrl string) *exec.Cmd {
+	goOS := runtime.GOOS
+
+	switch goOS {
+	case "darwin": // macOS
+		psOut, _ := exec.Command("ps", "-eo", "comm").Output()
+		psStr := strings.ToLower(string(psOut))
+
+		if strings.Contains(psStr, "brave") {
+			return exec.Command("open", "-na", "Brave Browser", "--args", "--app="+popupUrl, "--window-size=460,320")
+		} else if strings.Contains(psStr, "chrome") {
+			return exec.Command("open", "-na", "Google Chrome", "--args", "--app="+popupUrl, "--window-size=460,320")
+		} else if strings.Contains(psStr, "msedge") || strings.Contains(psStr, "edge") {
+			return exec.Command("open", "-na", "Microsoft Edge", "--args", "--app="+popupUrl, "--window-size=460,320")
+		} else if strings.Contains(psStr, "firefox") {
+			return exec.Command("open", "-na", "Firefox", "--args", "--new-window", popupUrl)
+		}
+
+		defaultBrowserOut, err := exec.Command("/usr/bin/osascript", "-e", `get id of application (default application for URL "http://")`).Output()
+		if err == nil {
+			bid := strings.ToLower(string(defaultBrowserOut))
+			if strings.Contains(bid, "brave") {
+				return exec.Command("open", "-na", "Brave Browser", "--args", "--app="+popupUrl, "--window-size=460,320")
+			} else if strings.Contains(bid, "chrome") {
+				return exec.Command("open", "-na", "Google Chrome", "--args", "--app="+popupUrl, "--window-size=460,320")
+			} else if strings.Contains(bid, "edge") {
+				return exec.Command("open", "-na", "Microsoft Edge", "--args", "--app="+popupUrl, "--window-size=460,320")
+			} else if strings.Contains(bid, "firefox") {
+				return exec.Command("open", "-na", "Firefox", "--args", "--new-window", popupUrl)
+			}
+		}
+
+		if _, err := exec.LookPath("/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"); err == nil {
+			return exec.Command("open", "-na", "Brave Browser", "--args", "--app="+popupUrl, "--window-size=460,320")
+		}
+		if _, err := exec.LookPath("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"); err == nil {
+			return exec.Command("open", "-na", "Google Chrome", "--args", "--app="+popupUrl, "--window-size=460,320")
+		}
+		return exec.Command("open", popupUrl)
+
+	case "windows":
+		taskOut, _ := exec.Command("tasklist").Output()
+		taskStr := strings.ToLower(string(taskOut))
+
+		if strings.Contains(taskStr, "brave.exe") {
+			return exec.Command("cmd.exe", "/c", "start", "brave", "--app="+popupUrl, "--window-size=460,320")
+		} else if strings.Contains(taskStr, "chrome.exe") {
+			return exec.Command("cmd.exe", "/c", "start", "chrome", "--app="+popupUrl, "--window-size=460,320")
+		} else if strings.Contains(taskStr, "msedge.exe") {
+			return exec.Command("cmd.exe", "/c", "start", "msedge", "--app="+popupUrl, "--window-size=460,320")
+		} else if strings.Contains(taskStr, "firefox.exe") {
+			return exec.Command("cmd.exe", "/c", "start", "firefox", "--new-window", popupUrl)
+		}
+
+		regOut, err := exec.Command("reg", "query", `HKCU\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice`, "/v", "ProgId").Output()
+		if err == nil {
+			regStr := strings.ToLower(string(regOut))
+			if strings.Contains(regStr, "brave") {
+				return exec.Command("cmd.exe", "/c", "start", "brave", "--app="+popupUrl, "--window-size=460,320")
+			} else if strings.Contains(regStr, "chrome") {
+				return exec.Command("cmd.exe", "/c", "start", "chrome", "--app="+popupUrl, "--window-size=460,320")
+			} else if strings.Contains(regStr, "edge") {
+				return exec.Command("cmd.exe", "/c", "start", "msedge", "--app="+popupUrl, "--window-size=460,320")
+			} else if strings.Contains(regStr, "firefox") {
+				return exec.Command("cmd.exe", "/c", "start", "firefox", "--new-window", popupUrl)
+			}
+		}
+
+		return exec.Command("cmd.exe", "/c", "start", "brave", "--app="+popupUrl, "--window-size=460,320")
+
+	default: // Linux
+		psOut, _ := exec.Command("pgrep", "-a", "brave|chrome|firefox").Output()
+		psStr := strings.ToLower(string(psOut))
+
+		if strings.Contains(psStr, "brave") {
+			return exec.Command("brave-browser", "--app="+popupUrl, "--window-size=460,320")
+		} else if strings.Contains(psStr, "chrome") {
+			return exec.Command("google-chrome", "--app="+popupUrl, "--window-size=460,320")
+		} else if strings.Contains(psStr, "firefox") {
+			return exec.Command("firefox", "--new-window", popupUrl)
+		}
+
+		xdgOut, err := exec.Command("xdg-settings", "get", "default-web-browser").Output()
+		if err == nil {
+			xdgStr := strings.ToLower(string(xdgOut))
+			if strings.Contains(xdgStr, "brave") {
+				return exec.Command("brave-browser", "--app="+popupUrl, "--window-size=460,320")
+			} else if strings.Contains(xdgStr, "chrome") {
+				return exec.Command("google-chrome", "--app="+popupUrl, "--window-size=460,320")
+			} else if strings.Contains(xdgStr, "firefox") {
+				return exec.Command("firefox", "--new-window", popupUrl)
+			}
+		}
+
+		if _, err := exec.LookPath("brave-browser"); err == nil {
+			return exec.Command("brave-browser", "--app="+popupUrl, "--window-size=460,320")
+		}
+		if _, err := exec.LookPath("google-chrome"); err == nil {
+			return exec.Command("google-chrome", "--app="+popupUrl, "--window-size=460,320")
+		}
+		return exec.Command("xdg-open", popupUrl)
+	}
+}
+
 func popTargetPCChatWindow(operatorText string) {
 	if operatorText == "" {
 		operatorText = "Operator has initiated communication."
@@ -2844,20 +2948,9 @@ func popTargetPCChatWindow(operatorText string) {
 
 	popupUrl := fmt.Sprintf("http://127.0.0.1:39191/popup?msg=%s", url.QueryEscape(operatorText))
 
-	goOS := runtime.GOOS
-
-	switch goOS {
-	case "windows":
-		tmpProfile := filepath.Join(os.TempDir(), "labrats_popup_profile")
-		cmd := exec.Command("cmd.exe", "/c", "start", "msedge", "--app="+popupUrl, "--user-data-dir="+tmpProfile, "--window-size=460,320")
-		if err := cmd.Run(); err != nil {
-			_ = exec.Command("cmd.exe", "/c", "start", "chrome", "--app="+popupUrl, "--user-data-dir="+tmpProfile, "--window-size=460,320").Run()
-		}
-
-	case "darwin": // macOS
-		tmpProfile := filepath.Join(os.TempDir(), "labrats_popup_profile")
-		cmd := exec.Command("open", "-na", "Google Chrome", "--args", "--app="+popupUrl, "--user-data-dir="+tmpProfile, "--window-size=460,320")
-		if err := cmd.Run(); err != nil {
+	cmd := getTargetBrowserLaunchCmd(popupUrl)
+	if err := cmd.Run(); err != nil {
+		if runtime.GOOS == "darwin" {
 			appleScript := fmt.Sprintf(`try
 set res to display dialog "OPERATOR MESSAGE:\n\n%s" default answer "" with title "Anonymous" buttons {"Close", "Send Reply"} default button "Send Reply"
 if button returned of res is "Send Reply" then
@@ -2880,14 +2973,6 @@ end try`, strings.ReplaceAll(operatorText, `"`, `'`))
 					desktopChatHistory = append(desktopChatHistory, replyMsg)
 					desktopChatMutex.Unlock()
 				}
-			}
-		}
-
-	default: // Linux
-		tmpProfile := filepath.Join(os.TempDir(), "labrats_popup_profile")
-		if err := exec.Command("google-chrome", "--app="+popupUrl, "--user-data-dir="+tmpProfile, "--window-size=460,320").Run(); err != nil {
-			if err := exec.Command("chromium-browser", "--app="+popupUrl, "--user-data-dir="+tmpProfile, "--window-size=460,320").Run(); err != nil {
-				_ = exec.Command("xdg-open", popupUrl).Run()
 			}
 		}
 	}
