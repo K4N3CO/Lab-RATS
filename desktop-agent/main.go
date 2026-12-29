@@ -2820,7 +2820,7 @@ func renderNavHeader(activeTab string, key string) string {
 	<div class="card desktop-agent-nav-card">
 		<div class="nav" style="margin: 0 !important; padding: 0 !important;">
 			<a href="terminal%s" class="%s" style="font-family: 'Orbitron', sans-serif !important;">Terminal</a>
-			<a href="ghost%s" class="%s" style="font-family: 'Orbitron', sans-serif !important;">Ghost Screen</a>
+			<a href="ghost%s" class="%s" style="font-family: 'Orbitron', sans-serif !important;">Ghost</a>
 			<a href="camera%s" class="%s" style="font-family: 'Orbitron', sans-serif !important;">Optics</a>
 			<a href="files%s" class="%s" style="font-family: 'Orbitron', sans-serif !important;">Data</a>
 			<a href="device%s" class="%s" style="font-family: 'Orbitron', sans-serif !important;">Hardware</a>
