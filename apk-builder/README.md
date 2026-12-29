@@ -1,6 +1,8 @@
-# 🔥 Lab-RATS APK-Builder Tool
+# 🔥 Lab-RATS APK-Builder Tool (GUI or Command Line)
 
-<img width="709" height="762" alt="Screenshot 2026-10-25 at 2 12 25 AM" src="https://github.com/user-attachments/assets/925a35b2-2719-42b2-918f-955b778c6d31" />
+  | 📸 Tactical GUI | 📸 Command Line |
+|:---:|:---:|
+| <img src="https://github.com/user-attachments/assets/1b52ce49-472b-43a5-8737-3274ecf5d249" alt="GUI APK-Builder" width="300"> | <img src="https://github.com/user-attachments/assets/3b16fac1-c679-46d0-9e9d-57335c897313" alt="Command Line APK-Builder" width="250"> |
 
 ---
 
@@ -69,7 +71,7 @@ chmod +x build.sh
 
 ---
 
-## APK-Builder Example Video Clip *(Macbook Air M2)*
+## Command Line APK-Builder Example Video *(Macbook Air M2)*
 
 https://github.com/user-attachments/assets/891459a2-4769-4dd3-8679-f586eca81efc
 
