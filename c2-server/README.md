@@ -1,6 +1,6 @@
 ## Lab-RATS Tactical C2 Backend (`/c2-server`)
 
-<img width="1417" height="444" alt="Screenshot 2026-10-25 at 2 06 52 AM" src="https://github.com/user-attachments/assets/0f89bc20-52e0-43f6-b6f2-23ecaec60523" />
+<img width="1156" height="671" alt="Screenshot 2026-12-29 at 4 26 48 AM" src="https://github.com/user-attachments/assets/09595d84-dbd3-4110-97f8-83fd809b04c8" />
 
 ### This directory contains the Node.js / Express backend server designed for deploying a relay C2 instance on **Render**, **Railway**, or **Fly.io** *(Option 2 in the main README)*.
 
