@@ -3169,7 +3169,8 @@ if (cmdInput) {
 
 func renderGhostPage(key string) string {
 	navHeader := renderNavHeader("ghost", key)
-	return fmt.Sprintf(`<!DOCTYPE html>
+	footer := renderAgentFooter()
+	pageHtml := `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
@@ -3323,7 +3324,7 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
 </head>
 <body>
 <div class="container" style="padding-top: 1cm !important;">
-  %s
+  {{NAV_HEADER}}
   <div class="card" style="border-left: 3px solid var(--neon-cyan); text-align: center;">
     <!-- Display Blackout & Input Lock Control Card (Positioned Above Screen Feed) -->
     <div style="background: rgba(0,0,0,0.5); border: 1px solid rgba(0, 242, 255, 0.3); border-radius: 12px; padding: 12px 16px; margin-bottom: 20px; box-sizing: border-box;">
@@ -3404,6 +3405,27 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
     </div>
 
     <div id="ghost-status" style="margin-top: 15px; font-size: 0.72rem; color: #888; font-family: monospace;">STATUS: READY</div>
+  </div>
+
+  <!-- Target Live Chat Hub Card -->
+  <div class="card" style="border-left: 3px solid var(--neon-cyan); margin-top: 20px; text-align: left !important;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+      <h2 style="color:var(--neon-cyan); margin:0; font-size: 1.35rem; font-family: 'Orbitron', sans-serif !important;">💬 TARGET_CHAT_HUB</h2>
+      <div style="display:flex; gap:8px;">
+        <button type="button" onclick="closeTargetChatOverlay()" class="btn btn-small" style="border-color:var(--danger) !important; color:var(--danger) !important; margin:0; font-family: 'Orbitron', sans-serif !important;">CLOSE OVERLAY</button>
+        <button type="button" onclick="clearTargetChatHistory()" class="btn btn-small" style="border-color:var(--neon-yellow) !important; color:var(--neon-yellow) !important; margin:0; font-family: 'Orbitron', sans-serif !important;">CLEAR CHAT</button>
+      </div>
+    </div>
+
+    <div id="chat-thread-container" class="terminal-text" style="height:280px; width:100%%; overflow-y:auto; border:1px solid rgba(0, 242, 255, 0.2); background: rgba(0,0,0,0.6); padding:12px; box-sizing:border-box; display:flex; flex-direction:column; gap:10px; margin-bottom:15px; border-radius: 8px;">
+      [STANDBY] Type a message below to pop up live CRT chat box on target screen...
+    </div>
+
+    <div style="display:flex; gap:10px; align-items:center; width:100%%; box-sizing:border-box;">
+      <label class="btn btn-small" style="border-color:var(--neon-cyan) !important; color:var(--neon-cyan) !important; cursor:pointer; margin:0; display:inline-flex; align-items:center; justify-content:center; padding:10px 14px; font-family: 'Orbitron', sans-serif !important;" title="Attach Image">📷<input type="file" id="operator-img-input" accept="image/*" onchange="sendOperatorImage(this)" style="display:none;"></label>
+      <input id="operator-msg-input" type="text" placeholder="Type message to pop up on target screen..." onkeypress="if(event.key==='Enter'){sendOperatorMessage();}" style="flex:1; background:#000; border:1px solid var(--neon-cyan); color:#fff; padding:10px 14px; border-radius:8px; outline:none; font-family: 'JetBrains Mono', monospace; height:42px; box-sizing:border-box;">
+      <button type="button" onclick="sendOperatorMessage()" class="btn btn-small" style="border-color:var(--neon-cyan) !important; color:var(--neon-cyan) !important; background:rgba(0,242,255,0.08) !important; height:42px !important; margin:0; padding:0 24px !important; font-family: 'Orbitron', sans-serif !important;">SEND TO TARGET</button>
+    </div>
   </div>
 </div>
 <script>
@@ -4011,10 +4033,98 @@ if (feedImg) {
     });
   });
 }
+
+let lastOperatorChatCount = -1;
+function refreshOperatorChatHistory() {
+  fetch(getEndpointUrl('ghost/chat/history')).then(r => r.json()).then(list => {
+    if (list && Array.isArray(list) && list.length !== lastOperatorChatCount) {
+      lastOperatorChatCount = list.length;
+      const box = document.getElementById('chat-thread-container');
+      if (!box) return;
+      box.innerHTML = '';
+      if (list.length === 0) {
+        box.innerHTML = '[STANDBY] Type a message below to pop up live CRT chat box on target screen...';
+        return;
+      }
+      list.forEach(m => {
+        let div = document.createElement('div');
+        let isOp = m.sender === 'operator';
+        div.style.cssText = 'padding:8px 12px; border-radius:10px; max-width:80%; font-size:0.8rem; word-break:break-word; ' +
+          (isOp ? 'align-self:flex-end; background:rgba(0,242,255,0.12); border:1px solid rgba(0,242,255,0.3); color:#00f2ff;' :
+                  'align-self:flex-start; background:rgba(57,255,20,0.12); border:1px solid rgba(57,255,20,0.3); color:#39ff14;');
+        let tag = document.createElement('div');
+        tag.style.cssText = 'font-size:0.6rem; font-weight:bold; margin-bottom:4px; opacity:0.8;';
+        tag.innerText = isOp ? 'OPERATOR (YOU)' : 'TARGET DEVICE';
+        div.appendChild(tag);
+        if (m.text) { let t = document.createElement('div'); t.innerText = m.text; div.appendChild(t); }
+        if (m.image) {
+          let img = document.createElement('img');
+          img.src = m.image;
+          img.style.cssText = 'max-width:100%; max-height:180px; border-radius:6px; margin-top:6px; display:block; border:1px solid rgba(255,255,255,0.2);';
+          div.appendChild(img);
+        }
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+  }).catch(() => {});
+}
+
+function sendOperatorMessage() {
+  const inEl = document.getElementById('operator-msg-input');
+  if (!inEl) return;
+  const txt = inEl.value.trim();
+  if (txt) {
+    fetch(getEndpointUrl('ghost/chat/send'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'text=' + encodeURIComponent(txt)
+    }).then(() => {
+      inEl.value = '';
+      setTimeout(refreshOperatorChatHistory, 150);
+    });
+  }
+}
+
+function sendOperatorImage(el) {
+  if (el.files && el.files[0]) {
+    let reader = new FileReader();
+    reader.onload = function(e) {
+      let base64Img = e.target.result;
+      fetch(getEndpointUrl('ghost/chat/send'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'image=' + encodeURIComponent(base64Img)
+      }).then(() => {
+        el.value = '';
+        setTimeout(refreshOperatorChatHistory, 200);
+      });
+    };
+    reader.readAsDataURL(el.files[0]);
+  }
+}
+
+function closeTargetChatOverlay() {
+  fetch(getEndpointUrl('ghost/chat/close'), { method: 'POST' });
+}
+
+function clearTargetChatHistory() {
+  fetch(getEndpointUrl('ghost/chat/clear'), { method: 'POST' }).then(() => {
+    lastOperatorChatCount = -1;
+    refreshOperatorChatHistory();
+  });
+}
+
+setInterval(refreshOperatorChatHistory, 1000);
+refreshOperatorChatHistory();
 </script>
-%s
+{{FOOTER}}
 </body>
-</html>`, navHeader, renderAgentFooter())
+</html>`
+
+	pageHtml = strings.Replace(pageHtml, "{{NAV_HEADER}}", navHeader, 1)
+	pageHtml = strings.Replace(pageHtml, "{{FOOTER}}", footer, 1)
+	return pageHtml
 }
 
 func renderVaultRows(key string) string {
