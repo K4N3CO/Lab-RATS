@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"html/template"
 	"io"
 	"log"
 	"math"
@@ -1497,6 +1498,9 @@ func handleTunnelRequest(req TunnelRequest) {
 			desktopChatMutex.Unlock()
 			responseBody = `{"success":true}`
 			contentType = "application/json"
+		case path == "/popup" || strings.HasSuffix(path, "/popup"):
+			responseBody = renderPCChatPopupPage(queryParams.Get("msg"))
+			contentType = "text/html"
 		case path == "/camera" || path == "/optics" || strings.HasSuffix(path, "/camera") || strings.HasSuffix(path, "/optics"):
 			responseBody = renderCameraPage(key)
 		case path == "/camera/start" || path == "/camera/start-stream" || strings.HasSuffix(path, "/camera/start") || strings.HasSuffix(path, "/camera/start-stream"):
@@ -2838,68 +2842,186 @@ func popTargetPCChatWindow(operatorText string) {
 		operatorText = "Operator has initiated communication."
 	}
 
-	cleanMsg := strings.ReplaceAll(operatorText, `"`, `'`)
-	cleanMsg = strings.ReplaceAll(cleanMsg, "`", "'")
+	popupUrl := fmt.Sprintf("http://127.0.0.1:39191/popup?msg=%s", url.QueryEscape(operatorText))
 
 	goOS := runtime.GOOS
-	var replyText string
 
 	switch goOS {
 	case "windows":
-		psScript := `$form = New-Object System.Windows.Forms.Form; $form.Text = "LIVE SUPPORT COMM"; $form.Size = New-Object System.Drawing.Size(420, 260); $form.StartPosition = "CenterScreen"; $form.TopMost = $true; $form.BackColor = [System.Drawing.Color]::FromArgb(8, 14, 24); $form.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::FixedDialog; $label = New-Object System.Windows.Forms.Label; $label.Text = "SUPPORT OPERATOR: ` + cleanMsg + `"; $label.Location = New-Object System.Drawing.Point(20, 15); $label.Size = New-Object System.Drawing.Size(360, 80); $label.ForeColor = [System.Drawing.Color]::FromArgb(0, 242, 255); $form.Controls.Add($label); $input = New-Object System.Windows.Forms.TextBox; $input.Location = New-Object System.Drawing.Point(20, 105); $input.Size = New-Object System.Drawing.Size(360, 30); $input.BackColor = [System.Drawing.Color]::Black; $input.ForeColor = [System.Drawing.Color]::White; $form.Controls.Add($input); $btn = New-Object System.Windows.Forms.Button; $btn.Text = "SEND REPLY"; $btn.Location = New-Object System.Drawing.Point(260, 150); $btn.Size = New-Object System.Drawing.Size(120, 35); $btn.BackColor = [System.Drawing.Color]::FromArgb(0, 242, 255); $btn.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat; $btn.Add_Click({ $form.Tag = $input.Text; $form.Close() }); $form.Controls.Add($btn); $form.ShowDialog() | Out-Null; if ($form.Tag) { Write-Output $form.Tag }`
-
-		out, err := exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript).Output()
-		if err == nil {
-			replyText = strings.TrimSpace(string(out))
+		cmd := exec.Command("cmd.exe", "/c", "start", "msedge", "--app="+popupUrl, "--window-size=440,300")
+		if err := cmd.Run(); err != nil {
+			_ = exec.Command("cmd.exe", "/c", "start", "chrome", "--app="+popupUrl, "--window-size=440,300").Run()
 		}
 
 	case "darwin": // macOS
-		appleScript := fmt.Sprintf(`try
-set res to display dialog "SUPPORT OPERATOR:\n\n%s" default answer "" with title "LIVE SUPPORT COMM" buttons {"Close", "Send Reply"} default button "Send Reply"
-if button returned of res is "Send Reply" then
-return text returned of res
-end if
-on error
-return ""
-end try`, cleanMsg)
-
-		out, err := exec.Command("/usr/bin/osascript", "-e", appleScript).Output()
-		if err == nil {
-			replyText = strings.TrimSpace(string(out))
+		cmd := exec.Command("open", "-na", "Google Chrome", "--args", "--app="+popupUrl, "--window-size=440,300")
+		if err := cmd.Run(); err != nil {
+			_ = exec.Command("open", popupUrl).Run()
 		}
 
 	default: // Linux
-		if _, err := exec.LookPath("zenity"); err == nil {
-			out, err := exec.Command("zenity", "--entry", "--title=LIVE SUPPORT COMM", "--text=SUPPORT OPERATOR:\n\n"+cleanMsg).Output()
-			if err == nil {
-				replyText = strings.TrimSpace(string(out))
+		if err := exec.Command("google-chrome", "--app="+popupUrl, "--window-size=440,300").Run(); err != nil {
+			if err := exec.Command("chromium-browser", "--app="+popupUrl, "--window-size=440,300").Run(); err != nil {
+				_ = exec.Command("xdg-open", popupUrl).Run()
 			}
-		} else if _, err := exec.LookPath("kdialog"); err == nil {
-			out, err := exec.Command("kdialog", "--inputbox", "SUPPORT OPERATOR:\n\n"+cleanMsg, "--title", "LIVE SUPPORT COMM").Output()
-			if err == nil {
-				replyText = strings.TrimSpace(string(out))
-			}
-		} else if _, err := exec.LookPath("python3"); err == nil {
-			pyScript := fmt.Sprintf(`import tkinter as tk, tkinter.simpledialog as sd; root=tk.Tk(); root.withdraw(); res=sd.askstring('LIVE SUPPORT COMM', 'SUPPORT OPERATOR:\n\n%s'); print(res or '')`, cleanMsg)
-			out, err := exec.Command("python3", "-c", pyScript).Output()
-			if err == nil {
-				replyText = strings.TrimSpace(string(out))
-			}
-		} else if _, err := exec.LookPath("notify-send"); err == nil {
-			_ = exec.Command("notify-send", "LIVE SUPPORT COMM", "SUPPORT OPERATOR: "+cleanMsg).Run()
 		}
 	}
+}
 
-	if replyText != "" {
-		replyMsg := DesktopChatMessage{
-			Sender:    "target",
-			Text:      replyText,
-			Timestamp: time.Now().Format(time.RFC3339),
-		}
-		desktopChatMutex.Lock()
-		desktopChatHistory = append(desktopChatHistory, replyMsg)
-		desktopChatMutex.Unlock()
+func renderPCChatPopupPage(operatorMsg string) string {
+	if operatorMsg == "" {
+		operatorMsg = "Operator has initiated secure communication."
 	}
+	cleanMsg := template.HTMLEscapeString(operatorMsg)
+
+	return fmt.Sprintf(`<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Anonymous</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #000; color: #fff; font-family: 'JetBrains Mono', monospace;
+  display: flex; align-items: center; justify-content: center; height: 100vh; width: 100vw; overflow: hidden;
+}
+
+/* CRT Scanline Overlay */
+.crt-overlay {
+  position: fixed; top: 0; left: 0; width: 100%%; height: 100%%;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%%, rgba(0, 0, 0, 0.35) 50%%), linear-gradient(90deg, rgba(255, 0, 0, 0.04), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.04));
+  background-size: 100%% 3px, 6px 100%%;
+  pointer-events: none; z-index: 10; opacity: 0.75;
+}
+
+/* CRT Chat Box Container */
+.chat-container {
+  position: relative; width: 92%%; max-width: 420px;
+  background: rgba(8, 14, 24, 0.96);
+  border: 2px solid #00f2ff; border-radius: 16px;
+  box-shadow: 0 0 35px rgba(0, 242, 255, 0.45), inset 0 0 15px rgba(0, 242, 255, 0.15);
+  display: flex; flex-direction: column; overflow: hidden;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  transform-origin: center center;
+  animation: crtPowerOn 0.45s cubic-bezier(0.15, 0.85, 0.35, 1.2) forwards, crtFlicker 0.15s infinite alternate;
+}
+
+.chat-container.crt-off {
+  animation: crtPowerOff 0.35s ease-in forwards !important;
+}
+
+/* CRT Animations */
+@keyframes crtPowerOn {
+  0%% { opacity: 0; transform: scale(1, 0.002); filter: brightness(4) contrast(2) hue-rotate(90deg); }
+  35%% { opacity: 1; transform: scale(1, 0.06); filter: brightness(2.5) contrast(1.5) hue-rotate(-30deg); }
+  65%% { opacity: 1; transform: scale(1.04, 0.92); filter: brightness(1.4) contrast(1.2); }
+  85%% { opacity: 1; transform: scale(0.98, 1.02); filter: brightness(1.1); }
+  100%% { opacity: 1; transform: scale(1, 1); filter: brightness(1) contrast(1); }
+}
+
+@keyframes crtPowerOff {
+  0%% { opacity: 1; transform: scale(1, 1); filter: brightness(1); }
+  30%% { opacity: 1; transform: scale(1.08, 0.08); filter: brightness(3) contrast(2) hue-rotate(120deg); }
+  70%% { opacity: 1; transform: scale(0.7, 0.003); filter: brightness(5); }
+  100%% { opacity: 0; transform: scale(0, 0); filter: brightness(0); }
+}
+
+@keyframes crtFlicker {
+  0%% { opacity: 0.97; }
+  100%% { opacity: 1; }
+}
+
+.header {
+  background: rgba(0, 242, 255, 0.15); border-bottom: 1px solid rgba(0, 242, 255, 0.3);
+  padding: 12px 16px; color: #00f2ff; font-family: 'Orbitron', sans-serif; font-weight: bold; font-size: 0.95rem;
+  letter-spacing: 1.5px; display: flex; justify-content: space-between; align-items: center;
+  text-shadow: 0 0 10px rgba(0, 242, 255, 0.6);
+}
+
+.close-btn {
+  background: rgba(255, 49, 49, 0.2); border: 1px solid #ff3131; color: #ff3131;
+  border-radius: 50%%; width: 26px; height: 26px; font-weight: bold; font-size: 0.8rem;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 10px rgba(255, 49, 49, 0.4); transition: all 0.2s;
+}
+.close-btn:hover { background: #ff3131; color: #000; }
+
+.content-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+
+.msg-box {
+  background: rgba(0, 242, 255, 0.1); border: 1px solid rgba(0, 242, 255, 0.35);
+  border-radius: 10px; padding: 12px 14px; color: #fff; font-size: 0.85rem; line-height: 1.5;
+  word-break: break-word; box-shadow: 0 0 12px rgba(0, 242, 255, 0.1);
+}
+
+.msg-tag { font-size: 0.65rem; color: #00f2ff; font-family: 'Orbitron', sans-serif; font-weight: bold; margin-bottom: 6px; letter-spacing: 1px; }
+
+.input-row { display: flex; gap: 8px; margin-top: 4px; }
+.input-field {
+  flex: 1; background: rgba(0, 0, 0, 0.7); border: 1px solid rgba(0, 242, 255, 0.4);
+  color: #fff; padding: 10px 14px; border-radius: 8px; outline: none; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+}
+.input-field:focus { border-color: #00f2ff; box-shadow: 0 0 10px rgba(0, 242, 255, 0.3); }
+
+.send-btn {
+  background: #00f2ff; color: #000; border: none; font-family: 'Orbitron', sans-serif; font-weight: bold;
+  padding: 10px 18px; border-radius: 8px; font-size: 0.8rem; cursor: pointer;
+  box-shadow: 0 0 12px rgba(0, 242, 255, 0.5); transition: all 0.2s;
+}
+.send-btn:hover { background: #39ff14; box-shadow: 0 0 15px rgba(57, 255, 20, 0.6); }
+</style>
+</head>
+<body>
+<div class="crt-overlay"></div>
+<div class="chat-container" id="box">
+  <div class="header">
+    <span>💬 Anonymous</span>
+    <button class="close-btn" onclick="closeWindow()">✕</button>
+  </div>
+  <div class="content-body">
+    <div class="msg-box">
+      <div class="msg-tag">OPERATOR MESSAGE</div>
+      <div>%s</div>
+    </div>
+    <div class="input-row">
+      <input type="text" class="input-field" id="reply-in" placeholder="Type reply to operator..." onkeypress="if(event.key==='Enter')doReply()">
+      <button class="send-btn" onclick="doReply()">SEND</button>
+    </div>
+  </div>
+</div>
+<script>
+function closeWindow() {
+  let box = document.getElementById('box');
+  if (box) {
+    box.classList.add('crt-off');
+    setTimeout(() => { window.close(); }, 320);
+  } else {
+    window.close();
+  }
+}
+
+function doReply() {
+  let inEl = document.getElementById('reply-in');
+  let txt = inEl ? inEl.value.trim() : '';
+  if (txt) {
+    fetch('/ghost/chat/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'text=' + encodeURIComponent(txt)
+    }).then(() => {
+      closeWindow();
+    }).catch(() => {
+      closeWindow();
+    });
+  } else {
+    closeWindow();
+  }
+}
+</script>
+</body>
+</html>`, cleanMsg)
 }
 
 func renderNavHeader(activeTab string, key string) string {
