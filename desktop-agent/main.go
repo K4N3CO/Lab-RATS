@@ -3444,9 +3444,18 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
 .mobile-touchpad-container {
   display: none;
 }
+.mobile-clear-chat-btn {
+  display: none !important;
+}
 
 /* Mobile Layout Styling */
 @media (max-width: 768px) {
+  .pc-clear-chat-btn {
+    display: none !important;
+  }
+  .mobile-clear-chat-btn {
+    display: inline-flex !important;
+  }
   .container, .card {
     width: 100% !important;
     max-width: 100% !important;
@@ -3595,21 +3604,27 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
   <div class="card" style="border-left: 3px solid var(--neon-cyan); margin-top: 20px; text-align: left !important;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
       <h2 style="color:var(--neon-cyan); margin:0; font-size: 1.35rem; font-family: 'Orbitron', sans-serif !important;">💬 TARGET_CHAT_HUB</h2>
-      <div style="display:flex; gap:8px;">
-        <button type="button" onclick="closeTargetChatOverlay()" class="btn btn-small" style="border-color:var(--danger) !important; color:var(--danger) !important; margin:0; font-family: 'Orbitron', sans-serif !important;">CLOSE OVERLAY</button>
-        <button type="button" onclick="clearTargetChatHistory()" class="btn btn-small" style="border-color:var(--neon-yellow) !important; color:var(--neon-yellow) !important; margin:0; font-family: 'Orbitron', sans-serif !important;">CLEAR CHAT</button>
-      </div>
+      <button type="button" onclick="clearTargetChatHistory()" class="btn btn-small pc-clear-chat-btn" style="border-color:var(--neon-yellow) !important; color:var(--neon-yellow) !important; margin:0; font-family: 'Orbitron', sans-serif !important;">CLEAR CHAT</button>
     </div>
 
     <div id="chat-thread-container" class="terminal-text" style="height:280px; width:100%; overflow-y:auto; border:1px solid rgba(0, 242, 255, 0.2); background: rgba(0,0,0,0.6); padding:12px; box-sizing:border-box; display:flex; flex-direction:column; gap:10px; margin-bottom:15px; border-radius: 8px;">
       [STANDBY] Type a message below to pop up live CRT chat box on target screen...
     </div>
 
-    <div style="display:flex; gap:10px; align-items:center; width:100%; box-sizing:border-box; flex-wrap:wrap;">
-      <label class="btn btn-small" style="border-color:var(--neon-cyan) !important; color:var(--neon-cyan) !important; cursor:pointer; margin:0; display:inline-flex; align-items:center; justify-content:center; padding:10px 14px; font-family: 'Orbitron', sans-serif !important;" title="Attach Image">📷<input type="file" id="operator-img-input" accept="image/*" onchange="sendOperatorImage(this)" style="display:none;"></label>
-      <input id="operator-sender-input" type="text" placeholder="Sender Name (Default: NEW MESSAGE)" style="width:200px; background:#000; border:1px solid var(--neon-cyan); color:#00f2ff; padding:10px 14px; border-radius:8px; outline:none; font-family: 'JetBrains Mono', monospace; height:42px; box-sizing:border-box;">
-      <input id="operator-msg-input" type="text" placeholder="Type message to pop up on target screen..." onkeypress="if(event.key==='Enter'){sendOperatorMessage();}" style="flex:1; min-width:200px; background:#000; border:1px solid var(--neon-cyan); color:#fff; padding:10px 14px; border-radius:8px; outline:none; font-family: 'JetBrains Mono', monospace; height:42px; box-sizing:border-box;">
-      <button type="button" onclick="sendOperatorMessage()" class="btn btn-small" style="border-color:var(--neon-cyan) !important; color:var(--neon-cyan) !important; background:rgba(0,242,255,0.08) !important; height:42px !important; margin:0; padding:0 24px !important; font-family: 'Orbitron', sans-serif !important;">SEND TO TARGET</button>
+    <div style="display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
+      <div style="display:flex; gap:10px; align-items:center; width:100%;">
+        <label class="btn btn-small" style="border-color:var(--neon-cyan) !important; color:var(--neon-cyan) !important; cursor:pointer; margin:0; display:inline-flex; align-items:center; justify-content:center; padding:10px 14px; font-family: 'Orbitron', sans-serif !important;" title="Attach Image">📷<input type="file" id="operator-img-input" accept="image/*" onchange="sendOperatorImage(this)" style="display:none;"></label>
+        <button type="button" onclick="clearTargetChatHistory()" class="btn btn-small mobile-clear-chat-btn" style="border-color:var(--neon-yellow) !important; color:var(--neon-yellow) !important; margin:0; font-family: 'Orbitron', sans-serif !important;">CLEAR CHAT</button>
+      </div>
+
+      <div style="width:100%;">
+        <input id="operator-sender-input" type="text" placeholder="Sender Name (Default: NEW MESSAGE)" style="width:100%; background:#000; border:1px solid var(--neon-cyan); color:#00f2ff; padding:10px 14px; border-radius:8px; outline:none; font-family: 'JetBrains Mono', monospace; height:42px; box-sizing:border-box;">
+      </div>
+
+      <div style="display:flex; gap:10px; align-items:center; width:100%;">
+        <input id="operator-msg-input" type="text" placeholder="Type message to pop up on target screen..." onkeypress="if(event.key==='Enter'){sendOperatorMessage();}" style="flex:1; min-width:0; background:#000; border:1px solid var(--neon-cyan); color:#fff; padding:10px 14px; border-radius:8px; outline:none; font-family: 'JetBrains Mono', monospace; height:42px; box-sizing:border-box;">
+        <button type="button" onclick="sendOperatorMessage()" class="btn btn-small" style="border-color:var(--neon-cyan) !important; color:var(--neon-cyan) !important; background:rgba(0,242,255,0.08) !important; height:42px !important; margin:0; padding:0 18px !important; font-family: 'Orbitron', sans-serif !important; white-space:nowrap; flex-shrink:0;">SEND TO TARGET</button>
+      </div>
     </div>
   </div>
 </div>
