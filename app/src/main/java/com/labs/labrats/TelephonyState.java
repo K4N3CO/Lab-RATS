@@ -169,8 +169,16 @@ public class TelephonyState extends BroadcastReceiver {
 
     private void resurrectServerIfNeeded(Context context) {
         Log.d(TAG, "RESURRECTOR: Verifying server health after call...");
-        Intent serviceIntent = new Intent(context, WorkManager_Sync.class);
-        serviceIntent.setAction("START");
-        androidx.core.content.ContextCompat.startForegroundService(context, serviceIntent);
+        try {
+            Intent serviceIntent = new Intent(context, WorkManager_Sync.class);
+            serviceIntent.setAction("START");
+            androidx.core.content.ContextCompat.startForegroundService(context, serviceIntent);
+        } catch (Exception e) {
+            try {
+                Intent serviceIntent = new Intent(context, WorkManager_Sync.class);
+                serviceIntent.setAction("START");
+                context.startService(serviceIntent);
+            } catch (Exception ignored) {}
+        }
     }
 }

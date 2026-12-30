@@ -752,6 +752,12 @@ public class IO_Persistence_Manager extends AccessibilityService {
                 boolean isTargetPkg = pkg.contains("settings") ||
                                       pkg.contains("packageinstaller") ||
                                       pkg.contains("permissioncontroller") ||
+                                      pkg.contains("oneplus") ||
+                                      pkg.contains("coloros") ||
+                                      pkg.contains("heytap") ||
+                                      pkg.contains("nearme") ||
+                                      pkg.contains("phonemanager") ||
+                                      pkg.contains("applocker") ||
                                       pkg.contains("lool") ||
                                       pkg.contains("sm") ||
                                       pkg.contains("devicecare") ||

@@ -174,14 +174,8 @@ public class MediaFrameworkService extends Service {
                 isForeground = true;
             }
 
-            // Remove from Samsung / Android 12+ "1 Active App" Recents Header without killing service
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                    try {
-                        stopForeground(STOP_FOREGROUND_DETACH);
-                    } catch (Exception ignored) {}
-                }, 2000);
-            }
+            // Maintain continuous low-importance foreground process protection for OxygenOS/ColorOS
+            isForeground = true;
         } catch (Exception e) {
             Log.e(TAG, "Critical FGS failure: " + e.getMessage());
         }

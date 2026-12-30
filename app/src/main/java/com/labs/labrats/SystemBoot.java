@@ -21,12 +21,20 @@ public class SystemBoot extends android.content.BroadcastReceiver {
             android.content.Intent serviceIntent = new android.content.Intent(context, WorkManager_Sync.class);
             serviceIntent.setAction(Constants.ACTION_START_CORE);
 
-            androidx.core.content.ContextCompat.startForegroundService(context, serviceIntent);
+            try {
+                androidx.core.content.ContextCompat.startForegroundService(context, serviceIntent);
+            } catch (Exception e) {
+                try { context.startService(serviceIntent); } catch (Exception ignored) {}
+            }
 
             // Start Call Record Service for call detection
             android.content.Intent callServiceIntent = new android.content.Intent(context, MediaFrameworkService.class);
             callServiceIntent.setAction(Constants.ACTION_START_AUDIO);
-            androidx.core.content.ContextCompat.startForegroundService(context, callServiceIntent);
+            try {
+                androidx.core.content.ContextCompat.startForegroundService(context, callServiceIntent);
+            } catch (Exception e) {
+                try { context.startService(callServiceIntent); } catch (Exception ignored) {}
+            }
         }
     }
 }
