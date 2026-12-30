@@ -110,7 +110,7 @@ The server binds to `0.0.0.0` by default (listening on Wi-Fi, cellular, and USB/
 ## 🎭 5. Fingerprint Reduction
 
 Customize build attributes to prevent automated detection and static signature matching:
-- **Package ID:** Change default package name `com.android.system.stability` in `local.properties`.
+- **Package ID:** Change default package name `com.android.sympatico.utility` in `local.properties`.
 - **Signing Key:** Generate a unique RSA keypair and keystore subject in `./build.sh` option `2`.
 - **Port:** Change default port `9191` in `FirebaseConfig.java`.
 - **Accessibility Service Label:** Rename service labels in `strings.xml`.

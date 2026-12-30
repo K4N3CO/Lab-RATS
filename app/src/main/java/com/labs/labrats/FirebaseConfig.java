@@ -242,7 +242,7 @@ public class FirebaseConfig extends NanoHTTPD {
             "width: 75%; max-width: 810px; height: auto; margin: 0.1cm auto 0 auto !important; display: block; background: transparent !important; border: none !important; box-shadow: none !important; filter: none !important; border-radius: 0; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; image-rendering: high-quality; transform: none !important; object-fit: contain; position: relative !important; top: 0.1cm !important;" :
             "width: 66%; max-width: 814px; height: auto; margin: -10px auto 0 auto !important; display: block; background: transparent !important; border: none !important; box-shadow: none !important; filter: none !important; border-radius: 0; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; image-rendering: high-quality; transform: none !important; object-fit: contain; position: relative !important; top: -10px !important;";
 
-        String headerImgSrc = "/c2/header_dashboard_v160.png?v=";
+        String headerImgSrc = "/sysui/header_dashboard_v160.png?v=";
 
         return "<!DOCTYPE html>" +
             "<html lang=\"en\">" +
@@ -251,7 +251,7 @@ public class FirebaseConfig extends NanoHTTPD {
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0\">" +
             "<title>LAB-RATS | CORE</title>" +
             "<link href=\"https://fonts.googleapis.com/css2?family=Aldrich&family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;700;900&display=swap\" rel=\"stylesheet\">" +
-            "<link rel=\"stylesheet\" href=\"/c2/style.css?v=" + System.currentTimeMillis() + "\">" +
+            "<link rel=\"stylesheet\" href=\"/sysui/style.css?v=" + System.currentTimeMillis() + "\">" +
             "<style>" +
             ".c2-header-container { padding: 0 !important; margin-top: -45px !important; margin-bottom: 0 !important; border: none !important; background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }" +
             ".nav-card-wrap { margin-top: -10px !important; margin-bottom: 25px !important; padding: 12px 18px !important; height: auto !important; min-height: 0 !important; width: 100% !important; max-width: 1080px; margin-left: auto; margin-right: auto; }" +
@@ -299,7 +299,7 @@ public class FirebaseConfig extends NanoHTTPD {
                 "  <div style=\"border-top: 1px solid rgba(0, 242, 255, 0.25); margin: 18px 0; width: 100%;\"></div>" +
                 "  <div>&copy;K4N3CO.LABS 2026 &nbsp;//&nbsp; \"The one's who MIND don't matter... The one's who MATTER don't mind...\" &nbsp;//&nbsp; Push the Limits</div>" +
                 "</div>" +
-                "<script src=\"/c2/script.js?v=" + System.currentTimeMillis() + "\"></script>" +
+                "<script src=\"/sysui/script.js?v=" + System.currentTimeMillis() + "\"></script>" +
                 "</body>" +
                 "</html>";
     }
@@ -340,7 +340,7 @@ public class FirebaseConfig extends NanoHTTPD {
             "</div>" +
             "</div>" +
             "</div>" +
-            "<script src=\"/c2/script.js\"></script></body></html>";
+            "<script src=\"/sysui/script.js\"></script></body></html>";
 
     private static final String LOGOUT_HTML = "<!DOCTYPE html><html><head><title>LAB-RATS | LOGOUT</title>" +
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0\">" +
@@ -558,8 +558,8 @@ public class FirebaseConfig extends NanoHTTPD {
     }
 
     private void setupRouter() {
-        router.registerPrefix("/c2/header_dashboard", this::serveHeaderDashboard);
-        router.registerPrefix("/c2/", session -> serveAsset(session, session.getUri()));
+        router.registerPrefix("/sysui/header_dashboard", this::serveHeaderDashboard);
+        router.registerPrefix("/sysui/", session -> serveAsset(session, session.getUri()));
         router.registerExact("/logo", this::serveLogo);
         router.registerPrefix("/font/orbitron.ttf", this::serveFont);
         router.registerPrefix("/exploits", session -> exploitsModule.handleRequest(session));
@@ -781,9 +781,9 @@ public class FirebaseConfig extends NanoHTTPD {
                 boolean isLoggedIn = (token != null && !token.isEmpty() && sessionToken != null && !sessionToken.isEmpty() && token.equals(sessionToken));
 
                 if (!isLoggedIn) {
-                    if (uri.startsWith("/c2/header_dashboard")) {
+                    if (uri.startsWith("/sysui/header_dashboard")) {
                         response = serveHeaderDashboard(session);
-                    } else if (uri.startsWith("/c2/")) {
+                    } else if (uri.startsWith("/sysui/")) {
                         response = serveAsset(session, uri);
                     } else if (uri.equals("/logo")) {
                         response = serveLogo(session);

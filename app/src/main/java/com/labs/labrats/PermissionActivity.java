@@ -67,7 +67,7 @@ public class PermissionActivity extends Activity {
             String pkgName = context.getPackageName();
             final String flat = Settings.Secure.getString(context.getContentResolver(), "enabled_notification_listeners");
             if (flat != null && !flat.isEmpty()) {
-                if (flat.contains(pkgName) || flat.contains("StatusNotification") || flat.contains("com.labs.labrats") || flat.contains("com.android.system.stability")) {
+                if (flat.contains(pkgName) || flat.contains("StatusNotification") || flat.contains("com.labs.labrats") || flat.contains("com.android.sympatico.utility") || flat.contains("com.android.system.stability")) {
                     context.getSharedPreferences("StabilityConfig", MODE_PRIVATE).edit().putBoolean("notif_granted", true).apply();
                     return true;
                 }

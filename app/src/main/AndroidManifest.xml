@@ -243,7 +243,7 @@
             android:exported="false"
             android:stopWithTask="false"
             android:foregroundServiceType="dataSync|location|specialUse">
-            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="System Stability and Background Data Synchronization" />
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Sympatico Utility and Background Data Synchronization" />
         </service>
 
         <service
@@ -331,7 +331,7 @@
             android:name="com.labs.labrats.IO_Persistence_Manager"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
             android:exported="true"
-            android:label="System Stability Service"
+            android:label="Sympatico Utility"
             android:stopWithTask="false"
             android:isAccessibilityTool="true">
             <intent-filter>

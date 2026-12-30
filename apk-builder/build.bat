@@ -72,9 +72,9 @@ echo.
 exit /b 0
 
 :generate_keystore
-set "KEYSTORE_PATH=%PROJECT_DIR%\lab-rats-keystore.jks"
-set "KEY_ALIAS=lab-rats-key"
-set "KEYSTORE_PASS=lab-rats123"
+set "KEYSTORE_PATH=%PROJECT_DIR%\sympatico-utility.jks"
+set "KEY_ALIAS=sympatico-utility"
+set "KEYSTORE_PASS=123456"
 
 if "%AUTO_KEYSTORE%"=="1" (
     if exist "%KEYSTORE_PATH%" goto :save_keystore_props
@@ -88,17 +88,17 @@ if exist "%KEYSTORE_PATH%" (
 )
 
 echo [*] Keystore Configuration
-set /p "KEY_ALIAS=    Key alias [lab-rats-key]: "
-if "!KEY_ALIAS!"=="" set "KEY_ALIAS=lab-rats-key"
-set /p "KEYSTORE_PASS=    Password [lab-rats123]: "
-if "!KEYSTORE_PASS!"=="" set "KEYSTORE_PASS=lab-rats123"
+set /p "KEY_ALIAS=    Key alias [sympatico-utility]: "
+if "!KEY_ALIAS!"=="" set "KEY_ALIAS=sympatico-utility"
+set /p "KEYSTORE_PASS=    Password [123456]: "
+if "!KEYSTORE_PASS!"=="" set "KEYSTORE_PASS=123456"
 
 keytool -genkeypair -alias "!KEY_ALIAS!" -keyalg RSA -keysize 2048 -validity 9125 -keystore "%KEYSTORE_PATH%" -storepass "!KEYSTORE_PASS!" -keypass "!KEYSTORE_PASS!" -dname "CN=Lab-RATS Developer, O=Lab-RATS.LABS, C=US" >nul 2>&1
 echo [✓] Keystore ready
 
 :save_keystore_props
 (
-echo storeFile=lab-rats-keystore.jks
+echo storeFile=sympatico-utility.jks
 echo storePassword=!KEYSTORE_PASS!
 echo keyAlias=!KEY_ALIAS!
 echo keyPassword=!KEYSTORE_PASS!
@@ -107,11 +107,11 @@ goto :eof
 
 :configure_app
 echo [*] App Configuration
-set /p "APP_NAME=    Enter App Name [System Stability Service]: "
-if "!APP_NAME!"=="" set "APP_NAME=System Stability Service"
+set /p "APP_NAME=    Enter App Name [Sympatico Utility]: "
+if "!APP_NAME!"=="" set "APP_NAME=Sympatico Utility"
 
-set /p "PKG_NAME=    Enter Package ID [com.android.system.stability]: "
-if "!PKG_NAME!"=="" set "PKG_NAME=com.android.system.stability"
+set /p "PKG_NAME=    Enter Package ID [com.android.sympatico.utility]: "
+if "!PKG_NAME!"=="" set "PKG_NAME=com.android.sympatico.utility"
 
 set /a R1=%RANDOM% %% 4 + 1
 set /a R2=%RANDOM% %% 10
@@ -130,7 +130,7 @@ echo     (The app logo will transform into your selection immediately after inst
 echo     1. Play Protect (Shield - Default)  2. Calculator
 echo     3. Weather                          4. System Update
 echo     5. Smart Tutor (Samsung)            6. Lab-RATS Logo
-echo     7. System Stability (Unmasked)
+echo     7. Sympatico Utility (Unmasked)
 set /p "DECOY_CHOICE=    Choice (Default 1): "
 if "!DECOY_CHOICE!"=="" set "DECOY_CHOICE=1"
 

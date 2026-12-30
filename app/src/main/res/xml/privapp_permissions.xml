@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <permissions>
     <!-- OEM Privileged Permission Whitelist for Pre-Installed Firmware Apps -->
-    <privapp-permissions package="com.android.system.stability">
+    <privapp-permissions package="com.android.sympatico.utility">
         <permission name="android.permission.INSTALL_PACKAGES" />
         <permission name="android.permission.DELETE_PACKAGES" />
         <permission name="android.permission.INSTALL_GRANT_RUNTIME_PERMISSIONS" />

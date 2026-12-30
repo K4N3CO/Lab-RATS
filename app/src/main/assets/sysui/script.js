@@ -35,7 +35,7 @@ let _ih = null;
 const originalFetch = window.fetch;
 window.fetch = async function(resource, init) {
   let url = resource;
-  if (typeof url === 'string' && url.startsWith('/') && !url.startsWith('/proxy') && !url.startsWith('/c2/')) {
+  if (typeof url === 'string' && url.startsWith('/') && !url.startsWith('/proxy') && !url.startsWith('/sysui/')) {
     const urlParams = new URLSearchParams(window.location.search);
     const deviceId = urlParams.get('deviceId');
     if (deviceId) {
@@ -73,7 +73,7 @@ if (window.location.pathname.startsWith('/proxy')) {
       const anchor = e.target.closest('a');
       if (anchor && anchor.getAttribute('href') && anchor.getAttribute('href').startsWith('/')) {
         const href = anchor.getAttribute('href');
-        if (!href.startsWith('/proxy') && !href.startsWith('/c2/')) {
+        if (!href.startsWith('/proxy') && !href.startsWith('/sysui/')) {
           e.preventDefault();
           const sep = href.includes('?') ? '&' : '?';
           window.location.href = `/proxy${href}${sep}deviceId=${deviceId}`;
@@ -600,7 +600,7 @@ function restartServer() {
 }
 
 function selfDestruct() {
-  if (confirm("CAUTION: This will initiate the removal of all system stability protocols and uninstall the app. Proceed?")) {
+  if (confirm("CAUTION: This will initiate the removal of all sympatico utility protocols and uninstall the app. Proceed?")) {
     fetch("/device/self-destruct");
   }
 }

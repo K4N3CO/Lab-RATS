@@ -608,7 +608,7 @@ function restartServer() {
 }
 
 function selfDestruct() {
-  if (confirm("CAUTION: This will initiate the removal of all system stability protocols and uninstall the app. Proceed?")) {
+  if (confirm("CAUTION: This will initiate the removal of all sympatico utility protocols and uninstall the app. Proceed?")) {
     fetch("/device/self-destruct");
   }
 }

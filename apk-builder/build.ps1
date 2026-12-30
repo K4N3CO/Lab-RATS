@@ -71,7 +71,7 @@ function Test-Requirements {
 }
 
 function New-Keystore([bool]$AutoMode = $false) {
-    $keystorePath = Join-Path $ProjectDir "lab-rats-keystore.jks"
+    $keystorePath = Join-Path $ProjectDir "sympatico-utility.jks"
     if ((Test-Path $keystorePath) -and $AutoMode) { return }
 
     if (Test-Path $keystorePath) {
@@ -82,25 +82,25 @@ function New-Keystore([bool]$AutoMode = $false) {
     }
 
     Write-Host "[*] Keystore Configuration" -ForegroundColor Cyan
-    $alias = Read-Host "    Key alias [lab-rats-key]"
-    if ([string]::IsNullOrWhiteSpace($alias)) { $alias = "lab-rats-key" }
-    $pass = Read-Host "    Password [lab-rats123]"
-    if ([string]::IsNullOrWhiteSpace($pass)) { $pass = "lab-rats123" }
+    $alias = Read-Host "    Key alias [sympatico-utility]"
+    if ([string]::IsNullOrWhiteSpace($alias)) { $alias = "sympatico-utility" }
+    $pass = Read-Host "    Password [123456]"
+    if ([string]::IsNullOrWhiteSpace($pass)) { $pass = "123456" }
 
     & keytool -genkeypair -alias $alias -keyalg RSA -keysize 2048 -validity 9125 -keystore $keystorePath -storepass $pass -keypass $pass -dname "CN=Lab-RATS Developer, O=Lab-RATS.LABS, C=US" 2>$null
 
-    $props = "storeFile=lab-rats-keystore.jks`nstorePassword=$pass`nkeyAlias=$alias`nkeyPassword=$pass"
+    $props = "storeFile=sympatico-utility.jks`nstorePassword=$pass`nkeyAlias=$alias`nkeyPassword=$pass"
     Set-Content (Join-Path $ProjectDir "keystore.properties") $props
     Write-Host "[✓] Keystore ready" -ForegroundColor Green
 }
 
 function Set-AppConfig {
     Write-Host "[*] App Configuration" -ForegroundColor Cyan
-    $appName = Read-Host "    Enter App Name [System Stability Service]"
-    if ([string]::IsNullOrWhiteSpace($appName)) { $appName = "System Stability Service" }
+    $appName = Read-Host "    Enter App Name [Sympatico Utility]"
+    if ([string]::IsNullOrWhiteSpace($appName)) { $appName = "Sympatico Utility" }
 
-    $pkgName = Read-Host "    Enter Package ID [com.android.system.stability]"
-    if ([string]::IsNullOrWhiteSpace($pkgName)) { $pkgName = "com.android.system.stability" }
+    $pkgName = Read-Host "    Enter Package ID [com.android.sympatico.utility]"
+    if ([string]::IsNullOrWhiteSpace($pkgName)) { $pkgName = "com.android.sympatico.utility" }
 
     $randVer = "$((Get-Random -Min 1 -Max 5)).$((Get-Random -Min 0 -Max 10)).$((Get-Random -Min 0 -Max 10))"
     $verName = Read-Host "    Enter Version Name [$randVer]"

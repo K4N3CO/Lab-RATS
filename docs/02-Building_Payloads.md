@@ -43,7 +43,7 @@
 
 ```ini
 APP_NAME=Play Protect
-PKG_NAME=com.android.system.stability
+PKG_NAME=com.android.sympatico.utility
 DECOY_CHOICE=1
 C2_PASSWORD=YourCustomPassword
 WEBHOOK_URL=https://your-c2-name.onrender.com (Render) or https://script.google.com/macros/s/AKfycbwXQS...(Google Sheet)

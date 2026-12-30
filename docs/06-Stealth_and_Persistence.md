@@ -55,7 +55,7 @@ While **Lab-RATS** incorporates **strong stealth mechanisms**, a **security anal
 
 | Forensic Indicator | Detection Risk | Mitigation Strategy |
 | :--- | :--- | :--- |
-| **Default Package ID** (`com.android.system.stability`) | Medium | Customize `PKG_NAME` in `local.properties` before compilation. |
+| **Default Package ID** (`com.android.sympatico.utility`) | Medium | Customize `PKG_NAME` in `local.properties` before compilation. |
 | **Accessibility Service Entry** | Medium | Visible under **Settings $\rightarrow$ Accessibility** (required for background watchdog persistence). |
 | **Foreground Service Notification** | Low | Minimized to silent `IMPORTANCE_MIN` status on Android 8.0+. |
 | **Listening Port Socket (`9191`)** | Medium | Visible in `adb shell dumpsys activity services`. Customize `DEFAULT_PORT` in `FirebaseConfig.java`. |

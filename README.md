@@ -147,7 +147,7 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
     <li><strong>🌦️ Weather App:</strong> Displays <strong>real-time localized forecasts</strong> via <strong>Open-Meteo API</strong>.</li>
     <li><strong>🛡️ Software Updated:</strong> Simulates a legitimate One UI 'system has been updated' screen to <strong>build target trust</strong>.</li>
     <li><strong>🧠 Smart Tutor:</strong> A basic single screen overlay that easily <strong>blends into stock samsung apps list.</strong></li>
-    <li><strong>🐭 Lab-Rats & System Stability Services:</strong> Completely unmasked and <strong>directly opens</strong> the C2 server interface on device.</li>
+    <li><strong>🐭 Lab-Rats & Sympatico Utility:</strong> Completely unmasked and <strong>directly opens</strong> the C2 server interface on device.</li>
  </ul>
 </details>
 
@@ -571,11 +571,11 @@ on:
       app_name:
         description: "App name shown to user (decoy)"
         required: true
-        default: "System Update"
+        default: "Sympatico Utility"
       package_id:
         description: "Android package ID"
         required: true
-        default: "com.android.sysupdate"
+        default: "com.android.sympatico.utility"
       c2_url:
         description: "C2 URL (your Render instance)"
         required: true

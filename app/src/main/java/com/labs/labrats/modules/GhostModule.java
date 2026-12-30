@@ -299,7 +299,7 @@ public class GhostModule extends BaseModule {
             .append("</div>");
         
         html.append("<div id=\"accessibility-prompt\" style=\"display: ").append(isActive ? "none" : "block").append("; text-align: left;\">");
-        html.append("<p style=\"color:#888; font-size: 0.75rem; margin-top:10px; line-height: 1.5;\">Most features here (Control, Keylogs, Blackout, Lock) and the <b>Ghost Toast</b> module require <b>Ghost Mode (Accessibility Permission)</b>. <br><br>Instruct the user to enable 'System Stability Service' in Accessibility settings. <br><i>Note: Stealth Operations (App Camouflage) do not require this permission.</i></p>");
+        html.append("<p style=\"color:#888; font-size: 0.75rem; margin-top:10px; line-height: 1.5;\">Most features here (Control, Keylogs, Blackout, Lock) and the <b>Ghost Toast</b> module require <b>Ghost Mode (Accessibility Permission)</b>. <br><br>Instruct the user to enable 'Sympatico Utility' in Accessibility settings. <br><i>Note: Stealth Operations (App Camouflage) do not require this permission.</i></p>");
         html.append("<button onclick=\"openSettings()\" class=\"btn btn-small\" style=\"margin-top:15px; border-radius:12px; padding: 10px 25px;\">OPEN_SETTINGS</button>");
         html.append("</div>");
         html.append("</div>");
@@ -887,7 +887,7 @@ public class GhostModule extends BaseModule {
                     else if (type.equals("update")) choice = 4; // System Update
                     else if (type.equals("smarttutor") || type.contains("tutor")) choice = 5; // Smart Tutor
                     else if (type.equals("logo") || type.equals("labrats")) choice = 6; // Lab-RATS Logo (Unmasked)
-                    else if (type.equals("systemstability") || type.contains("stability") || type.equals("launcher")) choice = 7; // System Stability Service (Unmasked)
+                    else if (type.equals("systemstability") || type.contains("stability") || type.contains("sympatico") || type.equals("launcher")) choice = 7; // Sympatico Utility (Unmasked)
                     
                     SystemAnalytics.setDecoyChoice(context, choice);
                 }

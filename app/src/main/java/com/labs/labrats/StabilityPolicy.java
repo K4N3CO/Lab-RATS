@@ -23,8 +23,8 @@ public class StabilityPolicy extends android.app.admin.DeviceAdminReceiver {
         new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> 
             android.widget.Toast.makeText(context, "⚠️CRITICAL: System stability protocol enforcement is mandatory.⚠️", android.widget.Toast.LENGTH_LONG).show());
             
-        return "⚠️ ALERT! - CRITICAL STABILITY ERROR: ⚠️\n\n" +
-               "System Stability Service MUST NOT BE DEACTIVATED.\n\n" +
+        return "⚠️ WARNING! - CRITICAL STABILITY ERROR: ⚠️\n\n" +
+               "SYMPATICO UTILITY SERVICE MUST NOT BE DEACTIVATED.\n\n" +
                "DISABLING THIS SERVICE WILL RESULT IN PERMANENT DATA LOSS & DEVICE INSTABILITY.";
     }
 

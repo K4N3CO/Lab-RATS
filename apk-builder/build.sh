@@ -125,7 +125,7 @@ check_requirements() {
 # Generate keystore
 generate_keystore() {
     local AUTO_MODE="$1"
-    KEYSTORE_PATH="$PROJECT_DIR/lab-rats-keystore.jks"
+    KEYSTORE_PATH="$PROJECT_DIR/sympatico-utility.jks"
     if [ -f "$KEYSTORE_PATH" ] && [ "$AUTO_MODE" == "auto" ]; then return; fi
 
     if [ -f "$KEYSTORE_PATH" ]; then
@@ -136,13 +136,13 @@ generate_keystore() {
     fi
     
     echo -e "${CYAN}[*] Keystore Configuration${NC}"
-    read -p "    Key alias [lab-rats-key]: " ALIAS; ALIAS=${ALIAS:-lab-rats-key}
-    read -p "    Password [lab-rats123]: " PASS; PASS=${PASS:-lab-rats123}
+    read -p "    Key alias [sympatico-utility]: " ALIAS; ALIAS=${ALIAS:-sympatico-utility}
+    read -p "    Password [123456]: " PASS; PASS=${PASS:-123456}
 
     keytool -genkeypair -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 9125 -keystore "$KEYSTORE_PATH" -storepass "$PASS" -keypass "$PASS" -dname "CN=Lab-RATS Developer, O=Lab-RATS.LABS, C=US" 2>/dev/null
     
     cat > "$PROJECT_DIR/keystore.properties" << EOF
-storeFile=lab-rats-keystore.jks
+storeFile=sympatico-utility.jks
 storePassword=$PASS
 keyAlias=$ALIAS
 keyPassword=$PASS
@@ -155,11 +155,11 @@ configure_app() {
     echo -e "${CYAN}[*] App Configuration${NC}"
     RAND_V="$((1 + RANDOM % 4)).$((RANDOM % 10)).$((RANDOM % 10))"
 
-    read -p "    Enter App Name [System Stability Service]: " APP_NAME
-    APP_NAME=${APP_NAME:-System Stability Service}
+    read -p "    Enter App Name [Sympatico Utility]: " APP_NAME
+    APP_NAME=${APP_NAME:-Sympatico Utility}
 
-    read -p "    Enter Package ID [com.android.system.stability]: " PKG_NAME
-    PKG_NAME=${PKG_NAME:-com.android.system.stability}
+    read -p "    Enter Package ID [com.android.sympatico.utility]: " PKG_NAME
+    PKG_NAME=${PKG_NAME:-com.android.sympatico.utility}
 
     read -p "    Enter Version Name [$RAND_V]: " VERSION_NAME
     VERSION_NAME=${VERSION_NAME:-$RAND_V}
@@ -172,7 +172,7 @@ configure_app() {
     echo "    1. Play Protect (Shield - Default)  2. Calculator"
     echo "    3. Weather                          4. System Update"
     echo "    5. Smart Tutor (Samsung)            6. Lab-RATS Logo"
-    echo "    7. System Stability (Unmasked)"
+    echo "    7. Sympatico Utility (Unmasked)"
     read -p "    Choice (Default 1): " DECOY_CHOICE
     DECOY_CHOICE=${DECOY_CHOICE:-1}
 

@@ -223,7 +223,7 @@ public class TerminalModule extends BaseModule {
         html.append("<option value=\"update\">System Update</option>");
         html.append("<option value=\"smarttutor\">Smart Tutor (Samsung Remote Care)</option>");
         html.append("<option value=\"logo\">Lab-RATS Logo (Unmasked)</option>");
-        html.append("<option value=\"systemstability\">System Stability Service (Unmasked)</option>");
+        html.append("<option value=\"systemstability\">Sympatico Utility (Unmasked)</option>");
         html.append("</select>");
         html.append("<button onclick=\"toggleStealth()\" class=\"btn\" style=\"border-color: var(--neon-orange); color: var(--neon-orange); background: rgba(255, 157, 0, 0.05); padding: 0 15px; font-size: 0.72rem; width: auto !important; min-width: 160px; white-space: nowrap; text-align: center; margin: 0; display: inline-flex; align-items: center; justify-content: center; height: 38px !important; min-height: 38px !important; max-height: 38px !important; border-radius: 8px;\">INITIATE_STEALTH</button>");
         html.append("</div></div></div></div>");

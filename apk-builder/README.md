@@ -100,7 +100,7 @@ https://github.com/user-attachments/assets/891459a2-4769-4dd3-8679-f586eca81efc
 Complete guided setup:
 - **Keystore**: Unique signing certificate generation.
 - **Identity**: Select initial masquerade *(Update, Calc, Weather, Settings, or Logo)*.
-- **Branding**: Set App Name (e.g., "System Stability Service").
+- **Branding**: Set App Name (e.g., "Sympatico Utility").
 - **ID**: Set Package Name (Application ID).
 - **C2**: Configure Webhook URL for data reporting.
 

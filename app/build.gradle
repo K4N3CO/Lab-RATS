@@ -31,13 +31,13 @@ android {
             applicationId customAppId
             println "[BUILD SUCCESS] Application ID configured: ${customAppId}"
         } else {
-            applicationId "com.android.system.stability"
+            applicationId "com.android.sympatico.utility"
         }
 
         minSdk 21
         targetSdk 35
         versionCode 623
-        versionName "1.4.6"
+        versionName "3.4.6"
         multiDexEnabled true
 
         def webhookUrl = (localProperties['WEBHOOK_URL'] ?: "").trim().replace("\"", "").replace("'", "")

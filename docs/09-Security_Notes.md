@@ -97,7 +97,7 @@
 
 | Tell / Indicator | Risk Level | Mitigation Strategy |
 | :--- | :--- | :--- |
-| Default Package (`com.android.system.stability`) | Medium | Change `PKG_NAME` in `build_config.txt` / `build.sh` |
+| Default Package (`com.android.sympatico.utility`) | Medium | Change `PKG_NAME` in `build_config.txt` / `build.sh` |
 | Default Developer Signer (`CN=Lab-RATS`) | High | Generate a unique custom keystore per campaign |
 | Device Admin & Accessibility Entry | Medium | Unavoidable — required for anti-kill & remote UI control |
 | Persistent Service Notification | Low | Minimized to `IMPORTANCE_MIN` (silent / no sound) |
