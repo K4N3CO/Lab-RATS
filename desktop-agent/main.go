@@ -3457,11 +3457,9 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
     display: none !important;
   }
   .ghost-viewport-box {
-    width: 100%% !important;
-    height: auto !important;
-    min-height: 250px !important;
-    max-height: 65vh !important;
-    aspect-ratio: auto !important;
+    min-height: 280px !important;
+    max-height: 52vh !important;
+    aspect-ratio: 16/9 !important;
     margin: 8px auto !important;
     padding: 4px !important;
   }
@@ -3665,7 +3663,7 @@ function adjustZoom(delta) {
     panX = 0;
     panY = 0;
   } else {
-    currentZoom = Math.max(0.8, Math.min(4.0, currentZoom + delta));
+    currentZoom = Math.max(0.5, Math.min(4.0, currentZoom + delta));
   }
   updateFeedTransform();
 }
@@ -3900,8 +3898,7 @@ window.addEventListener('DOMContentLoaded', function() {
           e.touches[0].clientY - e.touches[1].clientY
         );
         initialZoom = currentZoom;
-      } else if (e.touches.length === 1 && currentZoom > 1.05) {
-        e.preventDefault();
+      } else if (e.touches.length === 1) {
         isPanning = true;
         panStartX = e.touches[0].clientX - panX;
         panStartY = e.touches[0].clientY - panY;
@@ -3917,7 +3914,7 @@ window.addEventListener('DOMContentLoaded', function() {
         );
         if (initialPinchDist > 0) {
           const factor = currentDist / initialPinchDist;
-          currentZoom = Math.max(0.8, Math.min(4.0, initialZoom * factor));
+          currentZoom = Math.max(0.5, Math.min(4.0, initialZoom * factor));
           updateFeedTransform();
         }
       } else if (e.touches.length === 1 && isPanning) {
