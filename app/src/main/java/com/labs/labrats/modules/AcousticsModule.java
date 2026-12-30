@@ -287,7 +287,7 @@ public class AcousticsModule extends BaseModule {
             html.append("<button onclick=\"stopMicRec()\" class=\"btn\" style=\"border-color: var(--danger); color: var(--danger); background: rgba(255, 49, 49, 0.05); cursor: pointer;\">&#9724; TERMINATE</button>");
         }
         
-        html.append("</div></div></div>"); // Close status-card and Card 1 (ACOUSTICS_INTERFACE)
+        html.append("</div></div></div></div>"); // Close inner flex div, status-card, and Card 1 (ACOUSTICS_INTERFACE)
 
         // Control buttons
         html.append("<div class=\"card\" style=\"border-left: 3px solid var(--neon-green);\">")
