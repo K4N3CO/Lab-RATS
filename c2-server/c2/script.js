@@ -112,26 +112,31 @@ function injectMobileStyles() {
       margin-bottom: 60px !important;
     }
     .phone-frame {
-      width: 270px !important;
-      height: 540px !important;
-      max-width: 100% !important;
+      width: 100% !important;
+      max-width: 310px !important;
+      height: auto !important;
+      max-height: 65vh !important;
+      aspect-ratio: 9/18 !important;
       box-sizing: border-box !important;
       position: relative !important;
       overflow: hidden !important;
-      box-shadow: 0 0 12px rgba(0, 242, 255, 0.25) !important;
+      border-radius: 20px !important;
+      border: 2px solid var(--neon-cyan) !important;
+      box-shadow: 0 0 18px rgba(0, 242, 255, 0.3) !important;
     }
     @media (max-width: 768px) {
       .phone-frame {
-        width: 190px !important;
-        height: 380px !important;
-        max-height: 48vh !important;
+        width: 100% !important;
+        max-width: 280px !important;
+        height: auto !important;
+        max-height: 58vh !important;
         margin: 0 auto !important;
       }
     }
     #ghost-screen-stream {
       width: 100% !important;
       height: 100% !important;
-      object-fit: fill !important;
+      object-fit: contain !important;
       margin: 0 auto !important;
       border-radius: 28px !important;
       box-shadow: none !important;
@@ -1308,13 +1313,15 @@ async function refreshOperatorChatHistory() {
 
 function sendOperatorMessage() {
   const inEl = document.getElementById("operator-msg-input");
+  const senderEl = document.getElementById("operator-sender-input");
   if (!inEl) return;
   const txt = inEl.value.trim();
+  const senderName = senderEl ? senderEl.value.trim() : "";
   if (txt) {
     fetch("/ghost/chat/send", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: "text=" + encodeURIComponent(txt)
+      body: "text=" + encodeURIComponent(txt) + "&sender=" + encodeURIComponent(senderName)
     }).then(() => {
       inEl.value = "";
       setTimeout(refreshOperatorChatHistory, 150);
