@@ -4431,24 +4431,24 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
     <h2 style="color: var(--neon-green); text-align: left !important; font-family: 'Orbitron', sans-serif !important; font-size: 1.52rem;">DESKTOP_OPTICS_HUB</h2>
     <p style="color: #aaa; font-size: 0.72rem; margin-top: 5px; font-family: monospace; text-align: left;">[COVERT OPTICS STREAM & RECONNAISSANCE]</p>
 
-    <div style="margin: 20px auto; width: 100%%; max-width: 1080px; min-height: 560px; aspect-ratio: 16/9; background: #000; border: 2px solid var(--neon-green); border-radius: 12px; overflow: hidden; padding: 10px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; position: relative;">
+    <div style="margin: 20px auto; width: 100%; max-width: 1080px; min-height: 250px; aspect-ratio: 16/9; background: #000; border: 2px solid var(--neon-green); border-radius: 12px; overflow: hidden; padding: 10px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; position: relative;">
       <div id="optics-placeholder" style="position: absolute; color: var(--neon-green); font-family: 'Orbitron', sans-serif !important; font-size: 1.1rem; letter-spacing: 2px; font-weight: bold; pointer-events: none; text-shadow: 0 0 15px var(--neon-green);">CAMERA FEED READY</div>
-      <img id="optics-feed" style="width: 100%%; height: 100%%; object-fit: cover; display: none; border-radius: 8px; background: transparent; position: relative; z-index: 2;" src="" alt="" onerror="this.style.display='none'">
+      <img id="optics-feed" style="width: 100%; height: 100%; object-fit: cover; display: none; border-radius: 8px; background: transparent; position: relative; z-index: 2;" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" onerror="this.style.display='none'">
     </div>
 
     <!-- 2-Line Optics Controls Layout -->
-    <div style="display: flex; flex-direction: column; gap: 10px; width: 100%%; max-width: 480px; margin: 15px auto 0 auto;">
+    <div style="display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 480px; margin: 15px auto 0 auto; box-sizing: border-box;">
       <!-- Line 1: Stream Controls -->
-      <div style="display: flex; gap: 10px; width: 100%%; justify-content: center;">
+      <div style="display: flex; gap: 10px; width: 100%; justify-content: center;">
         <button id="optics-toggle-btn" onclick="toggleOpticsStream()" class="btn btn-small" style="flex: 1; border-color: var(--neon-green); color: var(--neon-green); background: rgba(57, 255, 20, 0.08); font-family: 'Orbitron', sans-serif !important; padding: 10px 0 !important; font-size: 0.75rem !important;">START STREAM</button>
         <button id="night-btn" onclick="toggleNightMode()" class="btn btn-small" style="flex: 1; border-color: var(--neon-yellow); color: var(--neon-yellow); background: rgba(255, 255, 0, 0.05); font-family: 'Orbitron', sans-serif !important; padding: 10px 0 !important; font-size: 0.75rem !important;">NIGHTMODE</button>
       </div>
 
       <!-- Line 2: Capture Controls -->
-      <div style="display: flex; gap: 8px; width: 100%%; justify-content: center;">
-        <button onclick="snapOpticsPhoto()" class="btn btn-small" style="flex: 1; border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(0, 242, 255, 0.05); font-family: 'Orbitron', sans-serif !important; padding: 10px 0 !important; font-size: 0.72rem !important; white-space: nowrap !important;">SNAP PHOTO</button>
-        <button onclick="recordOpticsAudio()" class="btn btn-small" style="flex: 1; border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(0, 242, 255, 0.12); font-family: 'Orbitron', sans-serif !important; padding: 10px 0 !important; font-size: 0.72rem !important; white-space: nowrap !important;">🎙️ RECORD 10S MIC</button>
-        <button onclick="recordOpticsVideo()" class="btn btn-small" style="flex: 1; border-color: var(--danger); color: var(--danger); background: rgba(255, 49, 49, 0.1); font-family: 'Orbitron', sans-serif !important; padding: 10px 0 !important; font-size: 0.72rem !important; white-space: nowrap !important;">RECORD 10S VIDEO</button>
+      <div style="display: flex; gap: 6px; width: 100%; justify-content: center; box-sizing: border-box;">
+        <button onclick="snapOpticsPhoto()" class="btn btn-small" style="flex: 1; min-width: 0; border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(0, 242, 255, 0.05); font-family: 'Orbitron', sans-serif !important; padding: 10px 2px !important; font-size: 0.68rem !important; white-space: nowrap !important; text-overflow: ellipsis; overflow: hidden;">📷 PHOTO</button>
+        <button onclick="recordOpticsAudio()" class="btn btn-small" style="flex: 1; min-width: 0; border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(0, 242, 255, 0.12); font-family: 'Orbitron', sans-serif !important; padding: 10px 2px !important; font-size: 0.68rem !important; white-space: nowrap !important; text-overflow: ellipsis; overflow: hidden;">🎙️ 10s MIC</button>
+        <button onclick="recordOpticsVideo()" class="btn btn-small" style="flex: 1; min-width: 0; border-color: var(--danger); color: var(--danger); background: rgba(255, 49, 49, 0.1); font-family: 'Orbitron', sans-serif !important; padding: 10px 2px !important; font-size: 0.68rem !important; white-space: nowrap !important; text-overflow: ellipsis; overflow: hidden;">📹 10s VIDEO</button>
       </div>
     </div>
 
