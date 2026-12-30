@@ -3345,7 +3345,7 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
 /* PC Layout Styling */
 .ghost-viewport-box {
   margin: 20px auto;
-  width: 100%%;
+  width: 100%;
   max-width: 1080px;
   min-height: 560px;
   touch-action: none !important;
@@ -3370,7 +3370,7 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
   gap: 12px;
   justify-content: center;
   margin: 12px auto;
-  width: 100%%;
+  width: 100%;
   max-width: 680px;
 }
 
@@ -3386,8 +3386,8 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
   display: none !important;
   position: absolute;
   right: 18px;
-  top: 50%%;
-  transform: translateY(-50%%);
+  top: 50%;
+  transform: translateY(-50%);
   flex-direction: column;
   gap: 12px;
   z-index: 100;
@@ -3448,8 +3448,8 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
 /* Mobile Layout Styling */
 @media (max-width: 768px) {
   .container, .card {
-    width: 100%% !important;
-    max-width: 100%% !important;
+    width: 100% !important;
+    max-width: 100% !important;
     box-sizing: border-box !important;
   }
   #pc-fullscreen-btn {
@@ -3462,24 +3462,28 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
     display: none !important;
   }
   .ghost-viewport-box {
-    width: 100%% !important;
-    max-width: 100%% !important;
-    height: 0 !important;
-    padding-bottom: 56.25%% !important;
-    min-height: 0 !important;
-    max-height: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 52vw !important;
+    min-height: 200px !important;
+    max-height: 380px !important;
+    aspect-ratio: 16/9 !important;
     margin: 8px auto !important;
+    padding: 4px !important;
     position: relative !important;
     overflow: hidden !important;
     box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
   #desktop-feed {
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100%% !important;
-    height: 100%% !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
     object-fit: contain !important;
+    display: block !important;
   }
   .pc-scroll-bar {
     display: none !important;
@@ -3490,7 +3494,7 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
     margin-bottom: 12px !important;
     margin-left: auto !important;
     margin-right: auto !important;
-    width: 100%% !important;
+    width: 100% !important;
     max-width: 1040px !important;
     gap: 10px !important;
     align-items: stretch !important;
@@ -3515,8 +3519,8 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
       <div style="font-size: 0.72rem; color: #aaa; font-family: monospace; margin-bottom: 12px; text-align: left !important; line-height: 1.4;">
         Power off physical display & freeze target hardware mouse & keyboard input while keeping remote C2 screen feed visible & unlocked:
       </div>
-      <div style="display: flex; justify-content: center; width: 100%%;">
-        <button id="blackout-toggle-btn" type="button" onclick="toggleBlackout()" class="btn btn-small" style="width: 100%%; max-width: 580px; border-color: var(--danger) !important; color: var(--danger) !important; background: rgba(255, 49, 49, 0.12) !important; font-family: 'Orbitron', sans-serif !important; padding: 10px 18px !important; font-size: 0.75rem !important; white-space: nowrap !important;">BLACKOUT &amp; LOCK</button>
+      <div style="display: flex; justify-content: center; width: 100%;">
+        <button id="blackout-toggle-btn" type="button" onclick="toggleBlackout()" class="btn btn-small" style="width: 100%; max-width: 580px; border-color: var(--danger) !important; color: var(--danger) !important; background: rgba(255, 49, 49, 0.12) !important; font-family: 'Orbitron', sans-serif !important; padding: 10px 18px !important; font-size: 0.75rem !important; white-space: nowrap !important;">BLACKOUT &amp; LOCK</button>
       </div>
     </div>
 
@@ -3524,7 +3528,7 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
 
     <div class="ghost-viewport-box">
       <div id="ghost-placeholder" style="position: absolute; color: var(--neon-cyan); font-family: 'Orbitron', sans-serif !important; font-size: 0.8rem; letter-spacing: 2px; font-weight: bold; pointer-events: none; text-shadow: 0 0 15px var(--neon-cyan);">REMOTE UPLINK READY</div>
-      <img id="desktop-feed" style="width: 100%%; height: 100%%; object-fit: contain; display: none; border-radius: 8px; user-select: none; -webkit-user-drag: none; background: transparent; position: relative; z-index: 2;" src="" alt="" onerror="this.style.display='none'">
+      <img id="desktop-feed" style="width: 100%; height: 100%; object-fit: contain; display: none; border-radius: 8px; user-select: none; -webkit-user-drag: none; background: transparent; position: relative; z-index: 2;" src="" alt="" onerror="this.style.display='none'">
       <div id="virtual-cursor" style="position: absolute; width: 26px; height: 26px; pointer-events: none; z-index: 10; display: none; filter: drop-shadow(0 0 8px #00f2ff);">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M3 3L10.07 19.97L13.58 12.58L20.97 9.07L3 3Z" fill="#00f2ff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>
@@ -3557,7 +3561,7 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
         </div>
 
         <!-- Dedicated Left / Right Click Buttons -->
-        <div style="display: flex; gap: 8px; width: 100%%;">
+        <div style="display: flex; gap: 8px; width: 100%;">
           <button type="button" onclick="dispatchVirtualClick('left')" class="btn btn-small" style="flex: 1; border-color: var(--neon-green) !important; color: var(--neon-green) !important; background: rgba(57, 255, 20, 0.12) !important; font-family: 'Orbitron', sans-serif !important; font-size: 0.75rem !important; padding: 10px 0 !important; border-radius: 8px !important;">LEFT CLICK</button>
           <button type="button" onclick="dispatchVirtualClick('right')" class="btn btn-small" style="flex: 1; border-color: var(--neon-yellow) !important; color: var(--neon-yellow) !important; background: rgba(255, 255, 0, 0.12) !important; font-family: 'Orbitron', sans-serif !important; font-size: 0.75rem !important; padding: 10px 0 !important; border-radius: 8px !important;">RIGHT CLICK</button>
         </div>
@@ -3571,15 +3575,15 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
     </div>
 
     <!-- Single Row Controls: START STREAM, RESET (Mobile Only), SCREENSHOT, FULL SCREEN (PC Only) -->
-    <div style="display: flex; gap: 8px; justify-content: center; align-items: center; width: 100%%; max-width: 680px; margin: 15px auto 0 auto; flex-wrap: nowrap;">
+    <div style="display: flex; gap: 8px; justify-content: center; align-items: center; width: 100%; max-width: 680px; margin: 15px auto 0 auto; flex-wrap: nowrap;">
       <button id="ghost-toggle-btn" onclick="toggleGhostStream()" class="btn btn-small" style="flex: 1; border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(0, 242, 255, 0.08); font-family: 'Orbitron', sans-serif !important; padding: 10px 0 !important; font-size: 0.75rem !important; white-space: nowrap !important;">START STREAM</button>
-      <button onclick="adjustZoom(0)" class="btn btn-small reset-zoom-btn" style="display: none !important; flex: 1; border-color: #555; color: #aaa; background: transparent; font-family: 'Orbitron', sans-serif !important; padding: 10px 0 !important; font-size: 0.75rem !important; white-space: nowrap !important;">RESET (<span id="zoom-val">100%%</span>)</button>
+      <button onclick="adjustZoom(0)" class="btn btn-small reset-zoom-btn" style="display: none !important; flex: 1; border-color: #555; color: #aaa; background: transparent; font-family: 'Orbitron', sans-serif !important; padding: 10px 0 !important; font-size: 0.75rem !important; white-space: nowrap !important;">RESET (<span id="zoom-val">100%</span>)</button>
       <button onclick="snapGhostScreenshot()" class="btn btn-small" style="flex: 1; border-color: var(--neon-green); color: var(--neon-green); background: rgba(57, 255, 20, 0.08); font-family: 'Orbitron', sans-serif !important; padding: 10px 0 !important; font-size: 0.75rem !important; white-space: nowrap !important;">SCREENSHOT</button>
       <button id="pc-fullscreen-btn" type="button" onclick="togglePcFullscreen()" class="btn btn-small" style="flex: 1; border-color: var(--neon-cyan) !important; color: var(--neon-cyan) !important; background: rgba(0, 242, 255, 0.08) !important; font-family: 'Orbitron', sans-serif !important; padding: 10px 0 !important; font-size: 0.75rem !important; white-space: nowrap !important;">⛶ FULL SCREEN</button>
     </div>
 
     <!-- Auto-Expanding Remote Text Input Box (Matched to 680px Length of 3 Buttons Above) -->
-    <div style="margin: 15px auto 10px auto; width: 100%%; max-width: 680px; display: flex; gap: 10px; align-items: flex-end; box-sizing: border-box;">
+    <div style="margin: 15px auto 10px auto; width: 100%; max-width: 680px; display: flex; gap: 10px; align-items: flex-end; box-sizing: border-box;">
       <textarea id="remote-text-input" rows="1" oninput="autoExpandInput(this)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendTargetText();}" placeholder="Type text to dispatch onto target computer..." style="flex: 1; padding: 12px 16px; background: rgba(4, 8, 12, 0.75); border: 1px solid var(--neon-cyan); color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; border-radius: 8px; outline: none; box-sizing: border-box; min-height: 44px; max-height: 180px; resize: none; overflow-y: auto; line-height: 1.4;"></textarea>
       <button type="button" onclick="sendTargetText()" class="btn btn-small" style="border-color: var(--neon-green) !important; color: var(--neon-green) !important; background: rgba(57, 255, 20, 0.1) !important; padding: 0 24px !important; height: 44px !important; font-family: 'Orbitron', sans-serif !important; font-size: 0.75rem !important; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;">SEND TEXT</button>
     </div>
@@ -3597,11 +3601,11 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
       </div>
     </div>
 
-    <div id="chat-thread-container" class="terminal-text" style="height:280px; width:100%%; overflow-y:auto; border:1px solid rgba(0, 242, 255, 0.2); background: rgba(0,0,0,0.6); padding:12px; box-sizing:border-box; display:flex; flex-direction:column; gap:10px; margin-bottom:15px; border-radius: 8px;">
+    <div id="chat-thread-container" class="terminal-text" style="height:280px; width:100%; overflow-y:auto; border:1px solid rgba(0, 242, 255, 0.2); background: rgba(0,0,0,0.6); padding:12px; box-sizing:border-box; display:flex; flex-direction:column; gap:10px; margin-bottom:15px; border-radius: 8px;">
       [STANDBY] Type a message below to pop up live CRT chat box on target screen...
     </div>
 
-    <div style="display:flex; gap:10px; align-items:center; width:100%%; box-sizing:border-box; flex-wrap:wrap;">
+    <div style="display:flex; gap:10px; align-items:center; width:100%; box-sizing:border-box; flex-wrap:wrap;">
       <label class="btn btn-small" style="border-color:var(--neon-cyan) !important; color:var(--neon-cyan) !important; cursor:pointer; margin:0; display:inline-flex; align-items:center; justify-content:center; padding:10px 14px; font-family: 'Orbitron', sans-serif !important;" title="Attach Image">📷<input type="file" id="operator-img-input" accept="image/*" onchange="sendOperatorImage(this)" style="display:none;"></label>
       <input id="operator-sender-input" type="text" placeholder="Sender Name (Default: NEW MESSAGE)" style="width:200px; background:#000; border:1px solid var(--neon-cyan); color:#00f2ff; padding:10px 14px; border-radius:8px; outline:none; font-family: 'JetBrains Mono', monospace; height:42px; box-sizing:border-box;">
       <input id="operator-msg-input" type="text" placeholder="Type message to pop up on target screen..." onkeypress="if(event.key==='Enter'){sendOperatorMessage();}" style="flex:1; min-width:200px; background:#000; border:1px solid var(--neon-cyan); color:#fff; padding:10px 14px; border-radius:8px; outline:none; font-family: 'JetBrains Mono', monospace; height:42px; box-sizing:border-box;">
