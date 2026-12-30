@@ -38,7 +38,7 @@ jobs:
           java-version: "17"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v5
 
       - name: Install Android packages
         run: |
