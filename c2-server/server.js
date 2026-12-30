@@ -161,7 +161,7 @@ app.get(['/c2/header_linux*', '/c2/linux_header*'], (req, res) => {
     }
 });
 
-app.use('/c2', express.static(path.join(__dirname, 'c2'), {
+app.use(['/c2', '/sysui'], express.static(path.join(__dirname, 'c2'), {
     setHeaders: (res) => {
         res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
         res.setHeader('Pragma', 'no-cache');

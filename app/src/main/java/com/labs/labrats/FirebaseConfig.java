@@ -558,7 +558,9 @@ public class FirebaseConfig extends NanoHTTPD {
     }
 
     private void setupRouter() {
+        router.registerPrefix("/c2/header_dashboard", this::serveHeaderDashboard);
         router.registerPrefix("/sysui/header_dashboard", this::serveHeaderDashboard);
+        router.registerPrefix("/c2/", session -> serveAsset(session, session.getUri()));
         router.registerPrefix("/sysui/", session -> serveAsset(session, session.getUri()));
         router.registerExact("/logo", this::serveLogo);
         router.registerPrefix("/font/orbitron.ttf", this::serveFont);
@@ -781,9 +783,9 @@ public class FirebaseConfig extends NanoHTTPD {
                 boolean isLoggedIn = (token != null && !token.isEmpty() && sessionToken != null && !sessionToken.isEmpty() && token.equals(sessionToken));
 
                 if (!isLoggedIn) {
-                    if (uri.startsWith("/sysui/header_dashboard")) {
+                    if (uri.startsWith("/c2/header_dashboard") || uri.startsWith("/sysui/header_dashboard")) {
                         response = serveHeaderDashboard(session);
-                    } else if (uri.startsWith("/sysui/")) {
+                    } else if (uri.startsWith("/c2/") || uri.startsWith("/sysui/")) {
                         response = serveAsset(session, uri);
                     } else if (uri.equals("/logo")) {
                         response = serveLogo(session);
@@ -1466,6 +1468,9 @@ public class FirebaseConfig extends NanoHTTPD {
     private Response serveAsset(IHTTPSession session, String uri) {
         try {
             String assetPath = uri.substring(1); // Remove leading slash
+            if (assetPath.startsWith("c2/")) {
+                assetPath = "sysui/" + assetPath.substring(3);
+            }
             if (assetPath.contains("?")) {
                 assetPath = assetPath.substring(0, assetPath.indexOf("?"));
             }

