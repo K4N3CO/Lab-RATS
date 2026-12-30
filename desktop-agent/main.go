@@ -3444,17 +3444,36 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
 .mobile-touchpad-container {
   display: none;
 }
+div.card div button.mobile-clear-chat-btn,
 .mobile-clear-chat-btn {
   display: none !important;
+  visibility: hidden !important;
+}
+
+#desktop-feed[src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"], #desktop-feed[src=""], #desktop-feed:not([src]) {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
 }
 
 /* Mobile Layout Styling */
 @media (max-width: 768px) {
+  div.card div button.pc-clear-chat-btn,
   .pc-clear-chat-btn {
     display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
   }
+  div.card div button.mobile-clear-chat-btn,
   .mobile-clear-chat-btn {
     display: inline-flex !important;
+    visibility: visible !important;
   }
   .container, .card {
     width: 100% !important;
@@ -3537,7 +3556,7 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
 
     <div class="ghost-viewport-box">
       <div id="ghost-placeholder" style="position: absolute; color: var(--neon-cyan); font-family: 'Orbitron', sans-serif !important; font-size: 0.8rem; letter-spacing: 2px; font-weight: bold; pointer-events: none; text-shadow: 0 0 15px var(--neon-cyan);">REMOTE UPLINK READY</div>
-      <img id="desktop-feed" style="width: 100%; height: 100%; object-fit: contain; display: none; border-radius: 8px; user-select: none; -webkit-user-drag: none; background: transparent; position: relative; z-index: 2;" src="" alt="" onerror="this.style.display='none'">
+      <img id="desktop-feed" style="width: 100%; height: 100%; object-fit: contain; display: none; border-radius: 8px; user-select: none; -webkit-user-drag: none; background: transparent; position: relative; z-index: 2;" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" onerror="this.style.display='none'">
       <div id="virtual-cursor" style="position: absolute; width: 26px; height: 26px; pointer-events: none; z-index: 10; display: none; filter: drop-shadow(0 0 8px #00f2ff);">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M3 3L10.07 19.97L13.58 12.58L20.97 9.07L3 3Z" fill="#00f2ff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>
