@@ -3447,6 +3447,11 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
 
 /* Mobile Layout Styling */
 @media (max-width: 768px) {
+  .container, .card {
+    width: 100%% !important;
+    max-width: 100%% !important;
+    box-sizing: border-box !important;
+  }
   #pc-fullscreen-btn {
     display: none !important;
   }
@@ -3457,18 +3462,31 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
     display: none !important;
   }
   .ghost-viewport-box {
-    min-height: 280px !important;
-    max-height: 52vh !important;
-    aspect-ratio: 16/9 !important;
+    width: 100%% !important;
+    max-width: 100%% !important;
+    height: 0 !important;
+    padding-bottom: 56.25%% !important;
+    min-height: 0 !important;
+    max-height: none !important;
     margin: 8px auto !important;
-    padding: 4px !important;
+    position: relative !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  #desktop-feed {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100%% !important;
+    height: 100%% !important;
+    object-fit: contain !important;
   }
   .pc-scroll-bar {
     display: none !important;
   }
   .mobile-touchpad-container {
     display: flex !important;
-    margin-top: 1.5cm !important;
+    margin-top: 1.2cm !important;
     margin-bottom: 12px !important;
     margin-left: auto !important;
     margin-right: auto !important;
@@ -3663,7 +3681,7 @@ function adjustZoom(delta) {
     panX = 0;
     panY = 0;
   } else {
-    currentZoom = Math.max(0.5, Math.min(4.0, currentZoom + delta));
+    currentZoom = Math.max(0.2, Math.min(4.0, currentZoom + delta));
   }
   updateFeedTransform();
 }
@@ -3914,7 +3932,7 @@ window.addEventListener('DOMContentLoaded', function() {
         );
         if (initialPinchDist > 0) {
           const factor = currentDist / initialPinchDist;
-          currentZoom = Math.max(0.5, Math.min(4.0, initialZoom * factor));
+          currentZoom = Math.max(0.2, Math.min(4.0, initialZoom * factor));
           updateFeedTransform();
         }
       } else if (e.touches.length === 1 && isPanning) {
