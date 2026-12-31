@@ -3470,8 +3470,12 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
   background: #000 !important;
 }
 
-.mobile-touchpad-container, .mobile-chat-controls {
-  display: none;
+.mobile-touchpad-container,
+.mobile-chat-controls,
+div.mobile-chat-controls,
+div.card div.mobile-chat-controls {
+  display: none !important;
+  visibility: hidden !important;
 }
 
 #desktop-feed[src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"], #desktop-feed[src=""], #desktop-feed:not([src]) {
@@ -3482,11 +3486,18 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
 
 /* Mobile Layout Styling */
 @media (max-width: 768px) {
-  .pc-chat-header-controls, .pc-chat-bottom-controls {
+  .pc-chat-header-controls,
+  .pc-chat-bottom-controls,
+  div.pc-chat-header-controls,
+  div.pc-chat-bottom-controls {
     display: none !important;
+    visibility: hidden !important;
   }
-  .mobile-chat-controls {
+  .mobile-chat-controls,
+  div.mobile-chat-controls,
+  div.card div.mobile-chat-controls {
     display: flex !important;
+    visibility: visible !important;
   }
   .container, .card {
     width: 100% !important;
@@ -3655,7 +3666,7 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
     </div>
 
     <!-- Mobile Bottom Controls Rows: Stacked 3 Rows -->
-    <div class="mobile-chat-controls" style="display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
+    <div class="mobile-chat-controls" style="flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
       <div style="display:flex; gap:10px; align-items:center; width:100%;">
         <label class="btn btn-small" style="border-color:var(--neon-cyan) !important; color:var(--neon-cyan) !important; cursor:pointer; margin:0; display:inline-flex; align-items:center; justify-content:center; padding:10px 14px; font-family: 'Orbitron', sans-serif !important;" title="Attach Image">📷<input type="file" id="operator-img-input-mob" accept="image/*" onchange="sendOperatorImage(this)" style="display:none;"></label>
         <button type="button" onclick="clearTargetChatHistory()" class="btn btn-small" style="border-color:var(--neon-yellow) !important; color:var(--neon-yellow) !important; margin:0; font-family: 'Orbitron', sans-serif !important;">CLEAR CHAT</button>
