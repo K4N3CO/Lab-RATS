@@ -30,9 +30,9 @@
 Developed from the ground up by **K4N3CO**, **Lab-RATS** is an **open-source, lightweight Android Remote Administration Framework** packed with **real-time telemetry** and **covert control capabilities**. The framework automates the generation of custom, signed `.apk` payloads for seamless deployment onto any Android devices, paired with a **responsive, web-based C2 dashboard**. Engineered for resilience in modern mobile security environments, **Lab-RATS** delivers a **robust feature suite** operating reliably across both **legacy** and **current Android OS releases**.
 <details>
   <summary><b>📸 View Ranking Among Similar Tools</summary></b>
-<img width="1074" height="496" alt="Screenshot 2026-12-31 at 12 13 43 PM" src="https://github.com/user-attachments/assets/e661602d-fcbe-4ed0-860e-2a605fcbd12e" />
+<img width="1036" height="485" alt="Screenshot 2026-12-31 at 3 35 35 PM" src="https://github.com/user-attachments/assets/a6f2396a-635e-4753-8525-7fc7cfeba44f" />
 
- </details>
+</details>
     
 ---
 
