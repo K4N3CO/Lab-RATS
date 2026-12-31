@@ -91,8 +91,9 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
     <li><strong>Desktop File System & Telemetry:</strong> File browsing, parent directory navigation, and hardware system specs.</li>
   </ul>
   
-### Desktop-Agent Dashboard Tabs (Macbook M2)
-  <img width="820" height="430" alt="Desktop-AgentRAT_Macbook" src="https://github.com/user-attachments/assets/9ce87e8a-2cd0-4ec5-b756-378498cce3b5" />
+### Desktop-Agent Dashboard Tabs
+<img width="735" height="700" alt="Screenshot 2026-12-31 at 1 21 02 AM" src="https://github.com/user-attachments/assets/cb3b423f-b704-4199-9a21-dd820e89b596" />
+
 </details>
 
 ---
