@@ -221,4 +221,5 @@ alt="Typing Banner"/>
 3. Click **CONNECT** from any **web browser** or phone to **remotely control** its **Terminal**, **Ghost Screen**, **Optics**, and **File System**.
 
 ### 📸 Desktop-Agent Dashboard Tabs
-<img width="1072" height="629" alt="Screenshot 2026-12-20 at 4 47 01 AM" src="https://github.com/user-attachments/assets/34df379b-df9d-41c4-886b-a4196efb4016" />
+<img width="935" height="914" alt="Screenshot 2026-12-31 at 1 21 02 AM" src="https://github.com/user-attachments/assets/328d9316-ed9f-4272-b68b-2608fd0dcc19" />
+
