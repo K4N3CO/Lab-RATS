@@ -1932,15 +1932,19 @@ func handleGhostScroll(params url.Values, body string) {
 		dyStr = params.Get("amount")
 	}
 	dir := params.Get("dir")
-	dy := 4
+	dy := 1
 	if dyStr != "" {
 		if val, err := strconv.Atoi(dyStr); err == nil {
-			dy = val
+			if val > 0 {
+				dy = 1
+			} else if val < 0 {
+				dy = -1
+			}
 		}
 	} else if dir == "down" {
-		dy = -4
+		dy = -1
 	} else if dir == "up" {
-		dy = 4
+		dy = 1
 	}
 	dispatchDesktopScroll(dy)
 }
@@ -1957,8 +1961,11 @@ if (-not ([System.Management.Automation.PSTypeName]'Win32Mouse').Type) {
     Add-Type -MemberDefinition $signature -Name "Win32Mouse" -Namespace "Win32"
 }
 [Win32.Win32Mouse]::mouse_event(0x0800, 0, 0, %d, 0)
-`, dy*120)
-		_ = exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript).Run()
+`, dy*60)
+		cmd := exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript)
+		cmd.Stdout = io.Discard
+		cmd.Stderr = io.Discard
+		_ = cmd.Run()
 
 	case "linux":
 		dispatchLinuxScroll(dy)
@@ -2021,6 +2028,8 @@ func dispatchLinuxClick(px, py int, btn int) {
 		cmdStr := fmt.Sprintf("export DISPLAY=%s; eval $(xdotool getdisplaygeometry --shell 2>/dev/null); X=$(( $WIDTH * %d / 100 )); Y=$(( $HEIGHT * %d / 100 )); xdotool mousemove $X $Y click %d", display, px, py, btn)
 		cmd := exec.Command("bash", "-c", cmdStr)
 		cmd.Env = append(os.Environ(), "DISPLAY="+display)
+		cmd.Stdout = io.Discard
+		cmd.Stderr = io.Discard
 		if err := cmd.Run(); err == nil {
 			return
 		}
@@ -2028,7 +2037,10 @@ func dispatchLinuxClick(px, py int, btn int) {
 
 	if _, err := exec.LookPath("ydotool"); err == nil {
 		cmdStr := fmt.Sprintf("ydotool mousemove --absolute %d %d click %d", px, py, btn)
-		if err := exec.Command("sh", "-c", cmdStr).Run(); err == nil {
+		cmd := exec.Command("sh", "-c", cmdStr)
+		cmd.Stdout = io.Discard
+		cmd.Stderr = io.Discard
+		if err := cmd.Run(); err == nil {
 			return
 		}
 	}
@@ -2037,6 +2049,8 @@ func dispatchLinuxClick(px, py int, btn int) {
 		cmdStr := fmt.Sprintf("export DISPLAY=%s; xte 'mousemove %d %d' 'mouseclick %d'", display, px, py, btn)
 		cmd := exec.Command("bash", "-c", cmdStr)
 		cmd.Env = append(os.Environ(), "DISPLAY="+display)
+		cmd.Stdout = io.Discard
+		cmd.Stderr = io.Discard
 		_ = cmd.Run()
 		return
 	}
@@ -2049,6 +2063,8 @@ func dispatchLinuxMove(dx, dy int) {
 		cmdStr := fmt.Sprintf("export DISPLAY=%s; xdotool mousemove_relative -- %d %d", display, dx, dy)
 		cmd := exec.Command("bash", "-c", cmdStr)
 		cmd.Env = append(os.Environ(), "DISPLAY="+display)
+		cmd.Stdout = io.Discard
+		cmd.Stderr = io.Discard
 		if err := cmd.Run(); err == nil {
 			return
 		}
@@ -2056,7 +2072,10 @@ func dispatchLinuxMove(dx, dy int) {
 
 	if _, err := exec.LookPath("ydotool"); err == nil {
 		cmdStr := fmt.Sprintf("ydotool mousemove_relative -- %d %d", dx, dy)
-		_ = exec.Command("sh", "-c", cmdStr).Run()
+		cmd := exec.Command("sh", "-c", cmdStr)
+		cmd.Stdout = io.Discard
+		cmd.Stderr = io.Discard
+		_ = cmd.Run()
 		return
 	}
 }
@@ -2068,26 +2087,24 @@ func dispatchLinuxScroll(dy int) {
 	if dy < 0 {
 		btn = "5"
 	}
-	absDy := dy
-	if absDy < 0 {
-		absDy = -absDy
-	}
-	if absDy > 10 {
-		absDy = 10
-	}
 
 	if _, err := exec.LookPath("xdotool"); err == nil {
-		cmdStr := fmt.Sprintf("export DISPLAY=%s; xdotool click --repeat %d %s", display, absDy, btn)
+		cmdStr := fmt.Sprintf("export DISPLAY=%s; xdotool click %s", display, btn)
 		cmd := exec.Command("bash", "-c", cmdStr)
 		cmd.Env = append(os.Environ(), "DISPLAY="+display)
+		cmd.Stdout = io.Discard
+		cmd.Stderr = io.Discard
 		if err := cmd.Run(); err == nil {
 			return
 		}
 	}
 
 	if _, err := exec.LookPath("ydotool"); err == nil {
-		cmdStr := fmt.Sprintf("ydotool click --repeat %d %s", absDy, btn)
-		_ = exec.Command("sh", "-c", cmdStr).Run()
+		cmdStr := fmt.Sprintf("ydotool click %s", btn)
+		cmd := exec.Command("sh", "-c", cmdStr)
+		cmd.Stdout = io.Discard
+		cmd.Stderr = io.Discard
+		_ = cmd.Run()
 		return
 	}
 }
@@ -2101,6 +2118,8 @@ func dispatchLinuxType(text string) {
 	if _, err := exec.LookPath("xdotool"); err == nil {
 		cmd := exec.Command("xdotool", "type", "--clearmodifiers", "--delay", "10", text)
 		cmd.Env = append(os.Environ(), "DISPLAY="+display)
+		cmd.Stdout = io.Discard
+		cmd.Stderr = io.Discard
 		if err := cmd.Run(); err == nil {
 			return
 		}
@@ -2108,6 +2127,8 @@ func dispatchLinuxType(text string) {
 
 	if _, err := exec.LookPath("ydotool"); err == nil {
 		cmd := exec.Command("ydotool", "type", text)
+		cmd.Stdout = io.Discard
+		cmd.Stderr = io.Discard
 		if err := cmd.Run(); err == nil {
 			return
 		}
@@ -2118,6 +2139,8 @@ func dispatchLinuxType(text string) {
 		cmdStr := fmt.Sprintf("export DISPLAY=%s; xte 'str %s'", display, escaped)
 		cmd := exec.Command("bash", "-c", cmdStr)
 		cmd.Env = append(os.Environ(), "DISPLAY="+display)
+		cmd.Stdout = io.Discard
+		cmd.Stderr = io.Discard
 		_ = cmd.Run()
 		return
 	}
@@ -2882,23 +2905,29 @@ func popTargetPCChatWindow(operatorText string, senderName string) {
 
 	default: // Linux
 		if _, err := exec.LookPath("zenity"); err == nil {
-			out, err := exec.Command("zenity", "--entry", "--title=Anonymous", "--text="+cleanSender+":\n\n"+cleanMsg).Output()
-			if err == nil {
+			cmd := exec.Command("zenity", "--entry", "--title=Anonymous", "--text="+cleanSender+":\n\n"+cleanMsg)
+			cmd.Stderr = io.Discard
+			if out, err := cmd.Output(); err == nil {
 				replyText = strings.TrimSpace(string(out))
 			}
 		} else if _, err := exec.LookPath("kdialog"); err == nil {
-			out, err := exec.Command("kdialog", "--inputbox", cleanSender+":\n\n"+cleanMsg, "--title", "Anonymous").Output()
-			if err == nil {
+			cmd := exec.Command("kdialog", "--inputbox", cleanSender+":\n\n"+cleanMsg, "--title", "Anonymous")
+			cmd.Stderr = io.Discard
+			if out, err := cmd.Output(); err == nil {
 				replyText = strings.TrimSpace(string(out))
 			}
 		} else if _, err := exec.LookPath("python3"); err == nil {
 			pyScript := fmt.Sprintf(`import tkinter as tk, tkinter.simpledialog as sd; root=tk.Tk(); root.withdraw(); res=sd.askstring('Anonymous', '%s:\n\n%s'); print(res or '')`, cleanSender, cleanMsg)
-			out, err := exec.Command("python3", "-c", pyScript).Output()
-			if err == nil {
+			cmd := exec.Command("python3", "-c", pyScript)
+			cmd.Stderr = io.Discard
+			if out, err := cmd.Output(); err == nil {
 				replyText = strings.TrimSpace(string(out))
 			}
 		} else if _, err := exec.LookPath("notify-send"); err == nil {
-			_ = exec.Command("notify-send", "Anonymous", cleanSender+": "+cleanMsg).Run()
+			cmd := exec.Command("notify-send", "Anonymous", cleanSender+": "+cleanMsg)
+			cmd.Stdout = io.Discard
+			cmd.Stderr = io.Discard
+			_ = cmd.Run()
 		}
 	}
 
@@ -3441,13 +3470,8 @@ body, h1, h2, h3, .btn, button, .nav a { font-family: 'Orbitron', sans-serif !im
   background: #000 !important;
 }
 
-.mobile-touchpad-container {
+.mobile-touchpad-container, .mobile-chat-controls {
   display: none;
-}
-div.card div button.mobile-clear-chat-btn,
-.mobile-clear-chat-btn {
-  display: none !important;
-  visibility: hidden !important;
 }
 
 #desktop-feed[src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"], #desktop-feed[src=""], #desktop-feed:not([src]) {
@@ -3458,22 +3482,11 @@ div.card div button.mobile-clear-chat-btn,
 
 /* Mobile Layout Styling */
 @media (max-width: 768px) {
-  div.card div button.pc-clear-chat-btn,
-  .pc-clear-chat-btn {
+  .pc-chat-header-controls, .pc-chat-bottom-controls {
     display: none !important;
-    visibility: hidden !important;
-    width: 0 !important;
-    height: 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border: none !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
   }
-  div.card div button.mobile-clear-chat-btn,
-  .mobile-clear-chat-btn {
-    display: inline-flex !important;
-    visibility: visible !important;
+  .mobile-chat-controls {
+    display: flex !important;
   }
   .container, .card {
     width: 100% !important;
@@ -3621,19 +3634,31 @@ div.card div button.mobile-clear-chat-btn,
 
   <!-- Target Live Chat Hub Card -->
   <div class="card" style="border-left: 3px solid var(--neon-cyan); margin-top: 20px; text-align: left !important;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
       <h2 style="color:var(--neon-cyan); margin:0; font-size: 1.35rem; font-family: 'Orbitron', sans-serif !important;">💬 TARGET_CHAT_HUB</h2>
-      <button type="button" onclick="clearTargetChatHistory()" class="btn btn-small pc-clear-chat-btn" style="border-color:var(--neon-yellow) !important; color:var(--neon-yellow) !important; margin:0; font-family: 'Orbitron', sans-serif !important;">CLEAR CHAT</button>
+
+      <div class="pc-chat-header-controls" style="display:flex; gap:12px; align-items:center;">
+        <input id="operator-sender-input-pc" type="text" placeholder="Sender Name (Default: NEW MESSAGE)" style="width:280px; background:#000; border:1px solid var(--neon-cyan); color:#00f2ff; padding:8px 12px; border-radius:8px; outline:none; font-family: 'JetBrains Mono', monospace; font-size:0.75rem; height:36px; box-sizing:border-box;">
+        <button type="button" onclick="clearTargetChatHistory()" class="btn btn-small" style="border-color:var(--neon-yellow) !important; color:var(--neon-yellow) !important; margin:0; height:36px !important; font-family: 'Orbitron', sans-serif !important;">CLEAR CHAT</button>
+      </div>
     </div>
 
     <div id="chat-thread-container" class="terminal-text" style="height:280px; width:100%; overflow-y:auto; border:1px solid rgba(0, 242, 255, 0.2); background: rgba(0,0,0,0.6); padding:12px; box-sizing:border-box; display:flex; flex-direction:column; gap:10px; margin-bottom:15px; border-radius: 8px;">
       [STANDBY] Type a message below to pop up live CRT chat box on target screen...
     </div>
 
-    <div style="display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
+    <!-- PC Bottom Controls Row: 📷 + Type Message Input + SEND TO TARGET -->
+    <div class="pc-chat-bottom-controls" style="display:flex; gap:10px; align-items:center; width:100%; box-sizing:border-box;">
+      <label class="btn btn-small" style="border-color:var(--neon-cyan) !important; color:var(--neon-cyan) !important; cursor:pointer; margin:0; display:inline-flex; align-items:center; justify-content:center; padding:10px 14px; font-family: 'Orbitron', sans-serif !important; height:42px !important; box-sizing:border-box;" title="Attach Image">📷<input type="file" id="operator-img-input" accept="image/*" onchange="sendOperatorImage(this)" style="display:none;"></label>
+      <input id="operator-msg-input" type="text" placeholder="Type Message to pop-up on target screen" onkeypress="if(event.key==='Enter'){sendOperatorMessage();}" style="flex:1; background:#000; border:1px solid var(--neon-cyan); color:#fff; padding:10px 18px; border-radius:20px; outline:none; font-family: 'JetBrains Mono', monospace; height:42px; box-sizing:border-box;">
+      <button type="button" onclick="sendOperatorMessage()" class="btn btn-small" style="border-color:var(--neon-cyan) !important; color:var(--neon-cyan) !important; background:rgba(0,242,255,0.08) !important; height:42px !important; margin:0; padding:0 22px !important; font-family: 'Orbitron', sans-serif !important; border-radius:8px !important; white-space:nowrap; flex-shrink:0;">SEND TO TARGET</button>
+    </div>
+
+    <!-- Mobile Bottom Controls Rows: Stacked 3 Rows -->
+    <div class="mobile-chat-controls" style="display:flex; flex-direction:column; gap:10px; width:100%; box-sizing:border-box;">
       <div style="display:flex; gap:10px; align-items:center; width:100%;">
-        <label class="btn btn-small" style="border-color:var(--neon-cyan) !important; color:var(--neon-cyan) !important; cursor:pointer; margin:0; display:inline-flex; align-items:center; justify-content:center; padding:10px 14px; font-family: 'Orbitron', sans-serif !important;" title="Attach Image">📷<input type="file" id="operator-img-input" accept="image/*" onchange="sendOperatorImage(this)" style="display:none;"></label>
-        <button type="button" onclick="clearTargetChatHistory()" class="btn btn-small mobile-clear-chat-btn" style="border-color:var(--neon-yellow) !important; color:var(--neon-yellow) !important; margin:0; font-family: 'Orbitron', sans-serif !important;">CLEAR CHAT</button>
+        <label class="btn btn-small" style="border-color:var(--neon-cyan) !important; color:var(--neon-cyan) !important; cursor:pointer; margin:0; display:inline-flex; align-items:center; justify-content:center; padding:10px 14px; font-family: 'Orbitron', sans-serif !important;" title="Attach Image">📷<input type="file" id="operator-img-input-mob" accept="image/*" onchange="sendOperatorImage(this)" style="display:none;"></label>
+        <button type="button" onclick="clearTargetChatHistory()" class="btn btn-small" style="border-color:var(--neon-yellow) !important; color:var(--neon-yellow) !important; margin:0; font-family: 'Orbitron', sans-serif !important;">CLEAR CHAT</button>
       </div>
 
       <div style="width:100%;">
@@ -3641,7 +3666,7 @@ div.card div button.mobile-clear-chat-btn,
       </div>
 
       <div style="display:flex; gap:10px; align-items:center; width:100%;">
-        <input id="operator-msg-input" type="text" placeholder="Type message to pop up on target screen..." onkeypress="if(event.key==='Enter'){sendOperatorMessage();}" style="flex:1; min-width:0; background:#000; border:1px solid var(--neon-cyan); color:#fff; padding:10px 14px; border-radius:8px; outline:none; font-family: 'JetBrains Mono', monospace; height:42px; box-sizing:border-box;">
+        <input id="operator-msg-input-mob" type="text" placeholder="Type Message to pop-up on target screen" onkeypress="if(event.key==='Enter'){sendOperatorMessage();}" style="flex:1; min-width:0; background:#000; border:1px solid var(--neon-cyan); color:#fff; padding:10px 14px; border-radius:8px; outline:none; font-family: 'JetBrains Mono', monospace; height:42px; box-sizing:border-box;">
         <button type="button" onclick="sendOperatorMessage()" class="btn btn-small" style="border-color:var(--neon-cyan) !important; color:var(--neon-cyan) !important; background:rgba(0,242,255,0.08) !important; height:42px !important; margin:0; padding:0 18px !important; font-family: 'Orbitron', sans-serif !important; white-space:nowrap; flex-shrink:0;">SEND TO TARGET</button>
       </div>
     </div>
@@ -4289,18 +4314,24 @@ function refreshOperatorChatHistory() {
 }
 
 function sendOperatorMessage() {
-  const inEl = document.getElementById('operator-msg-input');
-  const senderEl = document.getElementById('operator-sender-input');
-  if (!inEl) return;
-  const txt = inEl.value.trim();
-  const senderName = senderEl ? senderEl.value.trim() : '';
+  const msgEl = document.getElementById('operator-msg-input') || document.getElementById('operator-msg-input-mob');
+  const senderPcEl = document.getElementById('operator-sender-input-pc');
+  const senderMobEl = document.getElementById('operator-sender-input');
+  if (!msgEl) return;
+  const txt = msgEl.value.trim();
+  let senderName = '';
+  if (senderPcEl && senderPcEl.offsetParent !== null && senderPcEl.value.trim() !== '') {
+    senderName = senderPcEl.value.trim();
+  } else if (senderMobEl && senderMobEl.value.trim() !== '') {
+    senderName = senderMobEl.value.trim();
+  }
   if (txt) {
     fetch(getEndpointUrl('ghost/chat/send'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: 'text=' + encodeURIComponent(txt) + '&sender=' + encodeURIComponent(senderName)
     }).then(() => {
-      inEl.value = '';
+      msgEl.value = '';
       setTimeout(refreshOperatorChatHistory, 150);
     });
   }
