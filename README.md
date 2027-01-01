@@ -377,20 +377,24 @@ In **Direct IPv6 Mode**, the **target Android device itself acts as the C2 web s
 ---
 
 <p align="left">
-  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Command+and+Control+(C2)+Options" alt="Typing Banner"/>
+  <img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=700&size=30&pause=19900&color=00F2FF&center=false&vCenter=true&width=800&height=70&lines=Lets+Get+Started" alt="Typing Banner"/>
 </p>
+
+# STEP 1.
+## Command & Control (C2) Options
 
 > **⚠️ Prerequisite**:<br>
 > Before building the APK, you must configure an active Webhook URL to receive device communications.<br>
-
-# STEP 1.
-**Lab-RATS** supports **TWO** primary methods to **Receive Data, Connect Remotely & Track your Devices**.<br>
-**Select & Configure** your **preferred option** from this section then proceed to **STEP 2** below.
+>
+> **Lab-RATS** supports **TWO** primary methods to **Receive Data, Connect Remotely & Track your Devices**.<br>
+> **Select & Configure** your **preferred option** from below, then proceed to **STEP 2**.
 <details>
-  <summary><b>📸 View Direct IPv6 vs. Cloud Relay Chart</summary></b>
+  <summary><b>📸 Click to View Direct IPv6 vs. Cloud Relay Chart</summary></b>
   <br>
   <img alt="Screenshot 2026-11-16 at 5 24 11 PM" src="https://github.com/user-attachments/assets/a95fdd22-1226-45ab-ae61-b099a7d0311b" width="70%">
  </details>
+
+---
 
 ### ☝🏻 Option 1: Direct IPv6 Mode (Google Sheet)
 > Best for **Basic IP tracking** & **logging**. **NO server maintenance required**.
@@ -520,10 +524,11 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
   cd /Lab-RATS/apk-builder/
   ```
 
-### Choose Builder Method:
-  | 📸 Tactical GUI | 📸 Command Line |
-|:---:|:---:|
-| <img src="https://github.com/user-attachments/assets/1b52ce49-472b-43a5-8737-3274ecf5d249" alt="GUI APK-Builder" width="300"> | <img src="https://github.com/user-attachments/assets/3b16fac1-c679-46d0-9e9d-57335c897313" alt="Command Line APK-Builder" width="250"> |
+### Choose Build Method:
+  | A - Tactical GUI | B - Command Line | C - Github Workflow |
+|:---:|:---:|:---:|
+| <img src="https://github.com/user-attachments/assets/1b52ce49-472b-43a5-8737-3274ecf5d249" alt="GUI APK-Builder" width="300"> | <img src="https://github.com/user-attachments/assets/3b16fac1-c679-46d0-9e9d-57335c897313" alt="Command Line APK-Builder" width="250"> | <img src="https://github.com/user-attachments/assets/282122a9-e53e-4046-953b-5c6aac387ec5" alt="Github Workflow" width="400" />
+
 
 ### Method A — Tactical GUI Builder:
 > Launches an interactive web interface at `http://localhost:8000` featuring decoy app icon previews, payload binding, Exploit Lab vectors, and Litterbox cloud delivery.
@@ -554,22 +559,21 @@ data.stealth === "true") ? "ACTIVE" : "OFF",
 
 ---
 
-### Method C - Github Cloud Workflow (Beginner Guide)
+### Method C - Github Cloud Workflow
 <details>
-<summary><b>📱 Click here for the Complete Automated APK Build Guide & Workflow Code</b></summary>
+<summary><b>Click for GitHub Automated APK Build Guide & Workflow Code</b></summary>
 
->
 > **Follow these simple steps to build your custom Android APK directly in the cloud without needing Android Studio or coding knowledge**  .
 
-#### 1️⃣ One-Time Setup (Do this once)
+#### One-Time Setup (Do this once)
 
-1. Open your **forked Lab-RATS repository** on GitHub: **`https://github.com/YOUR-GITHUB-NAME/Lab-RATS`**
+1. Fork the **Lab-RATS** repo and open it in your GitHub profile: **`https://github.com/YOUR-GITHUB-NAME/Lab-RATS`**
 2. Click **Add file** (near the top right) ➡️ click **Create new file**.
 3. In the top filename box, type: `.github/workflows/build-apk.yml`
-4. **Copy the workflow code below** and paste it into the GitHub text editor:
+4. **Copy the workflow code below** and **paste it** into the GitHub text editor:
 
 <details>
-<summary><b>Click for Workflow Code</b></summary>
+<summary><b>📸 Click for Workflow Code</b></summary>
 
 ```yaml
 name: Build Lab-RATS APK
@@ -679,9 +683,11 @@ jobs:
 
 </details>
 
-5. Click the green **Commit changes...** button in the top right ➡️ click **Commit changes**.
+5. Click the green **Commit changes...** button in the **top right** ➡️ click **Commit changes**.
 
-#### 2️⃣ How to Build Your APK (Whenever you want a new build)
+---
+
+#### How to Build Your APK (Whenever you want a new build)
 
 1. Click the **Actions** tab at the top of your GitHub repository page.
 2. On the left sidebar under **Workflows**, click **Build Lab-RATS APK**.
@@ -689,7 +695,9 @@ jobs:
 4. In the **`c2_url`** box, paste your Render server URL (e.g., `https://your-app.onrender.com`).
 5. Click the green **Run workflow** button.
 
-#### 3️⃣ How to Download Your Finished App
+---
+
+#### How to Download Your Finished App
 
 1. Wait ~2 minutes until a green checkmark **`[✓]`** appears next to the build run.
 2. Click on the title of the build (e.g., **`Build Lab-RATS APK #1`**).
@@ -808,7 +816,7 @@ jobs:
  />
 </p>
 
-### Git Clone & APK-Builder Example *(MacBook-Air M2)*:
+### Git Clone & Command Line APK-Builder Example *(MacBook-Air M2)*:
 
 https://github.com/user-attachments/assets/c3045352-ea2c-437f-9736-b0988c21a5d8
 
@@ -994,7 +1002,7 @@ https://github.com/user-attachments/assets/c82a46fd-2a15-4e7f-864e-d4b61d6b96e9
  />
 </p>
 
-**Lab-RATS is for Educational and Authorized Security testing purposes ONLY!**. The **Developers & Contributors assume NO Responsibility for ANY** **Misuse, Damage to Devices or Relationships caused by this Software**. **Please use it Responsibly**. **Thank You!**
+**Lab-RATS is for Educational and Authorized Security testing purposes ONLY!**. The **Developers & Contributors assume NO Responsibility for ANY** **Misuse, Damage to Devices or Relationships caused by this Software**. **Please use it Responsibly**. **Thank You, Enjoy!**
 
 ---
 
