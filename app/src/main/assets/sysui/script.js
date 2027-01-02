@@ -91,7 +91,7 @@ function injectMobileStyles() {
   style.textContent = `
     .ghost-screen-wrapper, .ghost-viewport-container {
       width: 100% !important;
-      max-width: 360px !important;
+      max-width: 440px !important;
       margin: 0 auto !important;
       display: flex !important;
       flex-direction: column !important;
@@ -112,11 +112,11 @@ function injectMobileStyles() {
       margin-bottom: 60px !important;
     }
     .phone-frame {
-      width: 100% !important;
-      max-width: 310px !important;
+      width: auto !important;
       height: auto !important;
-      max-height: 65vh !important;
-      aspect-ratio: 9/18 !important;
+      max-width: 420px !important;
+      max-height: 72vh !important;
+      display: inline-block !important;
       box-sizing: border-box !important;
       position: relative !important;
       overflow: hidden !important;
@@ -124,11 +124,22 @@ function injectMobileStyles() {
       border: 2px solid var(--neon-cyan) !important;
       box-shadow: 0 0 18px rgba(0, 242, 255, 0.3) !important;
     }
+    @media (max-width: 768px) {
+      .phone-frame {
+        width: auto !important;
+        max-width: 90vw !important;
+        height: auto !important;
+        max-height: 60vh !important;
+        margin: 0 auto !important;
+      }
+    }
     #ghost-screen-stream {
       width: 100% !important;
-      height: 100% !important;
+      height: auto !important;
+      max-height: 72vh !important;
       object-fit: contain !important;
       margin: 0 auto !important;
+      display: block !important;
       border-radius: 18px !important;
       box-shadow: none !important;
       touch-action: none !important;

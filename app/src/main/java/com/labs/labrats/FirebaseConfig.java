@@ -242,7 +242,8 @@ public class FirebaseConfig extends NanoHTTPD {
             "width: 75%; max-width: 810px; height: auto; margin: 0.1cm auto 0 auto !important; display: block; background: transparent !important; border: none !important; box-shadow: none !important; filter: none !important; border-radius: 0; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; image-rendering: high-quality; transform: none !important; object-fit: contain; position: relative !important; top: 0.1cm !important;" :
             "width: 66%; max-width: 814px; height: auto; margin: -10px auto 0 auto !important; display: block; background: transparent !important; border: none !important; box-shadow: none !important; filter: none !important; border-radius: 0; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; image-rendering: high-quality; transform: none !important; object-fit: contain; position: relative !important; top: -10px !important;";
 
-        String headerImgSrc = "/sysui/header_dashboard_v160.png?v=";
+        boolean isConnectedTargetsPage = uri.equals("/") || uri.equals("/c2-dashboard") || uri.equals("/stealth") || uri.startsWith("/c2/render_c2_header") || uri.contains("render_c2_header");
+        String headerImgSrc = isConnectedTargetsPage ? "/c2/render_c2_header.png?v=" : "/sysui/header_dashboard_v160.png?v=";
 
         return "<!DOCTYPE html>" +
             "<html lang=\"en\">" +
@@ -328,7 +329,7 @@ public class FirebaseConfig extends NanoHTTPD {
             "</style></head><body>" +
             "<div class=\"login-centering-wrapper\">" +
             "<div class=\"login-card\">" +
-            "<img src=\"/logo?v=150\" style=\"width: 260px; height: 260px; background: transparent !important; border: none !important; box-shadow: none !important; outline: none !important; margin: 0 auto 10px auto; display: block;\">" +
+            "<img src=\"/sysui/header_dashboard_v160.png\" style=\"width: 100%; max-width: 360px; height: auto; margin: 0 auto 20px auto; display: block; object-fit: contain; background: transparent !important; border: none !important; box-shadow: none !important; outline: none !important;\" alt=\"LAB-RATS\">" +
             "<div id=\"status-header\" class=\"title-font\">RESTRICTED_ACCESS</div>" +
             "<div style=\"font-size:0.95rem; opacity:0.6; margin-top: 4px; margin-bottom: 18px; letter-spacing:3px; font-family: 'Aldrich', sans-serif;\">v1.6.0</div>" +
                         "<form id=\"login-form\" method=\"POST\" action=\"/login\" onsubmit=\"handleLogin(event)\">" +
@@ -344,22 +345,41 @@ public class FirebaseConfig extends NanoHTTPD {
 
     private static final String LOGOUT_HTML = "<!DOCTYPE html><html><head><title>LAB-RATS | LOGOUT</title>" +
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0\">" +
+            "<link href=\"https://fonts.googleapis.com/css2?family=Aldrich&family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;700;900&display=swap\" rel=\"stylesheet\">" +
             "<style>" +
-            "@font-face { font-family: 'OrbitronC2'; src: url('/font/orbitron.ttf?v=100') format('truetype'); font-display: swap; }" +
-            "body { background: #000; color: #ff3131; font-family: 'OrbitronC2', sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; text-align: center; }" +
-            ".logout-card { background: rgba(15,15,25,0.9); border: 1px solid #ff3131; padding: 40px; border-radius: 12px; box-shadow: 0 0 30px rgba(255,49,49,0.2); width: 90%; max-width: 400px; }" +
-            "h1 { font-size: 1.8rem; letter-spacing: 2px; }" +
-            "@media (max-width: 600px) { .logout-card { padding: 25px; } h1 { font-size: 1.2rem; } p { font-size: 0.8rem; } }" +
-            "p { color: #00f2ff; font-family: 'Orbitron', sans-serif; margin-top: 20px; opacity: 0.8; letter-spacing: 1px; }" +
+            "* { box-sizing: border-box; margin: 0; padding: 0; }" +
+            "body { background: #02080d; color: #ff3131; font-family: 'Orbitron', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; text-align: center; padding: 15px; }" +
+            ".logout-card { background: rgba(15,15,25,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid #ff3131; padding: 35px 25px; border-radius: 16px; box-shadow: 0 0 50px rgba(255,49,49,0.2); width: 100%; max-width: 420px; }" +
+            "h1 { font-size: 1.5rem; letter-spacing: 2px; margin-bottom: 12px; font-weight: 900; }" +
+            "p { color: #00f2ff; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; opacity: 0.8; letter-spacing: 1px; line-height: 1.5; }" +
+            ".countdown { color: #ffff00; font-family: 'Orbitron', sans-serif; font-size: 0.85rem; margin-top: 20px; font-weight: bold; letter-spacing: 1px; }" +
+            "@media (max-width: 480px) { .logout-card { padding: 25px 18px; } h1 { font-size: 1.25rem; } p { font-size: 0.75rem; } }" +
             "</style></head><body>" +
             "<div class=\"logout-card\">" +
             "<h1>SESSION_TERMINATED</h1>" +
             "<p>UPLINK DISCONNECTED // SESSION CLOSED</p>" +
+            "<div class=\"countdown\">REDIRECTING TO LOGIN IN <span id=\"timer\">5</span>s...</div>" +
             "</div>" +
             "<script>" +
             "  document.cookie = 'token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';" +
+            "  document.cookie = 'c2_auth_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';" +
+            "  document.cookie = 'c2_session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';" +
+            "  document.cookie = 'access_token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';" +
             "  localStorage.clear();" +
             "  sessionStorage.clear();" +
+            "  if (window.history && window.history.replaceState) {" +
+            "    window.history.replaceState(null, '', '/login');" +
+            "  }" +
+            "  let timeLeft = 5;" +
+            "  const timerEl = document.getElementById('timer');" +
+            "  const interval = setInterval(function() {" +
+            "    timeLeft--;" +
+            "    if (timerEl) timerEl.innerText = timeLeft;" +
+            "    if (timeLeft <= 0) {" +
+            "      clearInterval(interval);" +
+            "      window.location.replace('/login');" +
+            "    }" +
+            "  }, 1000);" +
             "</script></body></html>";
 
     private static volatile String sessionToken = "";
@@ -558,6 +578,9 @@ public class FirebaseConfig extends NanoHTTPD {
     }
 
     private void setupRouter() {
+        router.registerPrefix("/c2/render_c2_header", this::serveRenderC2Header);
+        router.registerPrefix("/c2/header_render", this::serveRenderC2Header);
+        router.registerPrefix("/sysui/render_c2_header", this::serveRenderC2Header);
         router.registerPrefix("/c2/header_dashboard", this::serveHeaderDashboard);
         router.registerPrefix("/sysui/header_dashboard", this::serveHeaderDashboard);
         router.registerPrefix("/c2/", session -> serveAsset(session, session.getUri()));
@@ -831,6 +854,29 @@ public class FirebaseConfig extends NanoHTTPD {
     private Response serveHeaderDashboard(IHTTPSession session) {
         try {
             int resId = context.getResources().getIdentifier("header_dashboard", "drawable", context.getPackageName());
+            if (resId == 0) return serveAsset(session, session.getUri());
+
+            android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeResource(context.getResources(), resId);
+            if (bitmap == null) return serveAsset(session, session.getUri());
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out);
+            byte[] bytes = out.toByteArray();
+            bitmap.recycle();
+
+            Response response = newFixedLengthResponse(Response.Status.OK, "image/png", new java.io.ByteArrayInputStream(bytes), bytes.length);
+            response.addHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+            response.addHeader("Pragma", "no-cache");
+            response.addHeader("Expires", "0");
+            return response;
+        } catch (Exception e) {
+            return serveAsset(session, session.getUri());
+        }
+    }
+
+    private Response serveRenderC2Header(IHTTPSession session) {
+        try {
+            int resId = context.getResources().getIdentifier("render_c2_header", "drawable", context.getPackageName());
             if (resId == 0) return serveAsset(session, session.getUri());
 
             android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeResource(context.getResources(), resId);

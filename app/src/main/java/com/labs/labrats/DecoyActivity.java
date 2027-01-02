@@ -804,11 +804,7 @@ public class DecoyActivity extends AppCompatActivity {
                     if (!isDeployed) {
                         getSharedPreferences("StabilityConfig", MODE_PRIVATE).edit().putBoolean("decoy_deployed", true).apply();
                     }
-                    if (isLaunchingPermissions) {
-                        isLaunchingPermissions = false;
-                        goHome();
-                        return;
-                    }
+                    isLaunchingPermissions = false;
                     setupSuccessDecoy();
                 } else {
                     isLaunchingPermissions = true;
@@ -840,11 +836,7 @@ public class DecoyActivity extends AppCompatActivity {
                 if (!isDeployed) {
                     getSharedPreferences("StabilityConfig", MODE_PRIVATE).edit().putBoolean("decoy_deployed", true).apply();
                 }
-                if (isLaunchingPermissions) {
-                    isLaunchingPermissions = false;
-                    goHome();
-                    return;
-                }
+                isLaunchingPermissions = false;
                 setupSuccessDecoy();
             } else {
                 if (!isLaunchingPermissions) {

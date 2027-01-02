@@ -1402,12 +1402,18 @@ func handleTunnelRequest(req TunnelRequest) {
 		}
 	}
 	passToken := getPasscodeToken()
-	isSessionAuth := strings.Contains(cookieHeader, "c2_session="+passToken) ||
-		strings.Contains(cookieHeader, "c2_auth_token=") ||
-		strings.Contains(cookieHeader, "c2_target_device=") ||
-		(key != "" && key == c2Passcode)
+	logoutRequested := queryParams.Get("logout") == "true" || path == "/logout"
+	invalidKeySubmitted := (key != "" && key != c2Passcode)
 
-	if path == "/self-destruct" {
+	isSessionAuth := !logoutRequested && !invalidKeySubmitted && ((key != "" && key == c2Passcode) || strings.Contains(cookieHeader, "c2_session="+passToken) || strings.Contains(cookieHeader, "c2_auth_token="+passToken))
+
+	if invalidKeySubmitted {
+		sendTunnelResponse(req.ID, 200, "text/html", renderLoginPage("INVALID C2 PASSCODE // ACCESS DENIED"))
+		return
+	} else if logoutRequested || path == "/logout" || strings.HasSuffix(path, "/logout") {
+		sendTunnelResponse(req.ID, 200, "text/html", renderLogoutPage())
+		return
+	} else if path == "/self-destruct" {
 		selfDestruct()
 		responseBody = `{"success":true,"status":"SELF_DESTRUCTED"}`
 		contentType = "application/json"
@@ -1692,6 +1698,17 @@ func renderLoginPage(errorMsg string) string {
 		errHtml = fmt.Sprintf(`<div class="error-msg">%s</div>`, errorMsg)
 	}
 
+	vParam := fmt.Sprintf("%d", time.Now().Unix())
+	headerImg := "/c2/header_dashboard_v160.png?v=" + vParam
+	switch runtime.GOOS {
+	case "darwin":
+		headerImg = "/c2/header_mac.png?v=" + vParam
+	case "windows":
+		headerImg = "/c2/header_windows.png?v=" + vParam
+	case "linux":
+		headerImg = "/c2/header_linux.png?v=" + vParam
+	}
+
 	return fmt.Sprintf(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1725,7 +1742,7 @@ func renderLoginPage(errorMsg string) string {
         .title-font { font-family: 'Orbitron', sans-serif !important; font-weight: 900 !important; font-size: 1.35rem !important; letter-spacing: 2px !important; margin-bottom: 20px; color: #00f2ff; line-height: 1.2; text-transform: uppercase; word-break: break-word; overflow-wrap: break-word; }
         input[type=password] { background: #000; border: 1px solid rgba(0,242,255,0.4); color: #fff; padding: 14px; margin-bottom: 20px; width: 100%% !important; max-width: 100%% !important; box-sizing: border-box !important; border-radius: 8px; outline: none; text-align: center; font-family: 'Orbitron', monospace !important; font-size: 16px; transition: 0.3s; display: block; }
         input[type=password]:focus { border-color: #00f2ff; box-shadow: 0 0 20px rgba(0,242,255,0.3); }
-        button { background: rgba(0,242,255,0.1); border: 1px solid #00f2ff; color: #00f2ff; padding: 14px 28px; width: 100%% !important; max-width: 100%% !important; box-sizing: border-box !important; border-radius: 8px; font-weight: 900; font-family: 'Orbitron', sans-serif !important; cursor: pointer; letter-spacing: 2px; text-transform: uppercase; transition: 0.3s; display: block; }
+        button { background: rgba(0,242,255,0.1); border: 1px solid #00f2ff; color: #00f2ff; padding: 0 !important; width: 100%% !important; max-width: 100%% !important; box-sizing: border-box !important; border-radius: 8px; font-weight: 900; font-family: 'Orbitron', sans-serif !important; cursor: pointer; letter-spacing: 2px; text-transform: uppercase; transition: 0.3s; display: inline-flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; height: 48px !important; line-height: 1 !important; font-size: 0.85rem !important; }
         button:hover { background: #00f2ff; color: #000; box-shadow: 0 0 30px #00f2ff; }
         .error-msg { color: #ff3131; font-size: 0.75rem; margin-bottom: 15px; font-weight: bold; letter-spacing: 1px; word-break: break-word; }
         @media (max-width: 480px) {
@@ -1737,9 +1754,9 @@ func renderLoginPage(errorMsg string) string {
 </head>
 <body>
     <div class="login-card">
-        <img src="/c2/header_dashboard_v160.png" style="width: 100%%; max-width: 360px; height: auto; margin: 0 auto 20px auto; display: block; object-fit: contain;" alt="LAB-RATS">
+        <img src="%s" style="width: 100%%; max-width: 360px; height: auto; margin: 0 auto 20px auto; display: block; object-fit: contain;" alt="LAB-RATS">
         <div class="title-font">C2 OPERATOR AUTH</div>
-        <div id="err-msg" class="error-msg">%s</div>
+        %s
         <form onsubmit="submitAuth(event)" style="width: 100%% !important; box-sizing: border-box !important;">
             <input type="password" id="pass-input" placeholder="ENTER C2 PASSCODE" required autofocus>
             <button type="submit">AUTHENTICATE</button>
@@ -1751,32 +1768,92 @@ func renderLoginPage(errorMsg string) string {
 <script>
 function submitAuth(e) {
   e.preventDefault();
-  const pass = document.getElementById('pass-input').value;
-  const errEl = document.getElementById('err-msg');
-  if (errEl) errEl.innerText = 'AUTHENTICATING...';
+  const input = document.getElementById('pass-input');
+  if (!input || !input.value.trim()) return;
+  const pass = input.value.trim();
 
   sessionStorage.setItem('c2_passcode', pass);
 
   const currentUrl = new URL(window.location.href);
-  let basePath = currentUrl.pathname;
-  if (basePath.endsWith('/')) {
-    basePath = basePath.slice(0, -1);
-  }
-
-  let targetPath = basePath;
-  if (!targetPath.endsWith('/terminal') && !targetPath.endsWith('/ghost') && !targetPath.endsWith('/camera') && !targetPath.endsWith('/files') && !targetPath.endsWith('/device')) {
-    targetPath += '/terminal';
-  }
-
-  const redirectUrl = new URL(targetPath, window.location.origin);
-  redirectUrl.search = currentUrl.search;
-  redirectUrl.searchParams.set('key', pass);
-
-  window.location.href = redirectUrl.href;
+  currentUrl.searchParams.delete('logout');
+  currentUrl.searchParams.set('key', pass);
+  window.location.replace(currentUrl.href);
 }
 </script>
 </body>
-</html>`, errHtml, errHtml)
+</html>`, errorMsg, headerImg, errHtml)
+}
+
+func renderLogoutPage() string {
+	vParam := fmt.Sprintf("%d", time.Now().Unix())
+	headerImg := "/c2/header_dashboard_v160.png?v=" + vParam
+	switch runtime.GOOS {
+	case "darwin":
+		headerImg = "/c2/header_mac.png?v=" + vParam
+	case "windows":
+		headerImg = "/c2/header_windows.png?v=" + vParam
+	case "linux":
+		headerImg = "/c2/header_linux.png?v=" + vParam
+	}
+
+	return fmt.Sprintf(`<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <title>LAB-RATS | SESSION TERMINATED</title>
+    <link href="https://fonts.googleapis.com/css2?family=Aldrich&family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/c2/style.css">
+    <style>
+        * { box-sizing: border-box !important; margin: 0; padding: 0; }
+        body { background-color: #02080d; background-image: radial-gradient(circle at 50%% 0%%, rgba(0,242,255,.16) 0, rgba(0,168,179,.05) 40%%, transparent 80%%), radial-gradient(circle at 0%% 100%%, rgba(0,242,255,.09) 0, transparent 50%%), radial-gradient(circle at 100%% 100%%, rgba(0,242,255,.09) 0, transparent 50%%); color: #ff3131; font-family: 'Orbitron', sans-serif !important; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 15px; overflow-x: hidden; text-align: center; }
+        .logout-card { background: rgba(15,15,25,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid #ff3131; padding: 35px 25px; border-radius: 16px; text-align: center; box-shadow: 0 0 50px rgba(255,49,49,0.25); width: 100%%; max-width: 420px; box-sizing: border-box !important; position: relative; overflow: hidden; word-break: break-word; }
+        h1 { font-size: 1.5rem !important; letter-spacing: 2px !important; margin-bottom: 12px; font-weight: 900 !important; color: #ff3131; text-transform: uppercase; }
+        p { color: #00f2ff; font-family: 'JetBrains Mono', monospace !important; font-size: 0.8rem; opacity: 0.8; letter-spacing: 1px; line-height: 1.5; }
+        .countdown { color: var(--neon-yellow, #ffff00); font-family: 'Orbitron', sans-serif !important; font-size: 0.85rem; margin-top: 20px; font-weight: bold; letter-spacing: 1px; }
+        @media (max-width: 480px) {
+            .logout-card { padding: 22px 16px !important; max-width: 95%% !important; }
+            h1 { font-size: 1.25rem !important; }
+            p { font-size: 0.75rem !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="logout-card">
+        <img src="%s" style="width: 100%%; max-width: 360px; height: auto; margin: 0 auto 20px auto; display: block; object-fit: contain;" alt="LAB-RATS">
+        <h1>SESSION_TERMINATED</h1>
+        <p>UPLINK DISCONNECTED // SESSION CLOSED</p>
+        <div class="countdown">REDIRECTING TO LOGIN IN <span id="timer">5</span>s...</div>
+    </div>
+    <div style="text-align: center; color: var(--neon-cyan); font-size: 0.65rem; margin-top: 20px; font-family: 'Orbitron', sans-serif !important; letter-spacing: 0.5px; line-height: 1.5; padding: 10px; max-width: 420px; width: 100%%;">
+        &copy;K4N3CO.LABS 2026 // "The ones who MIND don't matter... The ones who MATTER don't mind..." // Push the Limits
+    </div>
+<script>
+  sessionStorage.removeItem('c2_passcode');
+  document.cookie = 'c2_session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; max-age=0;';
+  document.cookie = 'c2_auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; max-age=0;';
+  if (window.history && window.history.replaceState) {
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.searchParams.delete('logout');
+    window.history.replaceState(null, '', cleanUrl.href);
+  }
+  let timeLeft = 5;
+  const timerEl = document.getElementById('timer');
+  const interval = setInterval(function() {
+    timeLeft--;
+    if (timerEl) timerEl.innerText = timeLeft;
+    if (timeLeft <= 0) {
+      clearInterval(interval);
+      const targetUrl = new URL(window.location.href);
+      targetUrl.pathname = targetUrl.pathname.substring(0, targetUrl.pathname.lastIndexOf('/')) + '/terminal';
+      targetUrl.searchParams.delete('logout');
+      targetUrl.searchParams.set('auth_required', 'true');
+      window.location.replace(targetUrl.href);
+    }
+  }, 1000);
+</script>
+</body>
+</html>`, headerImg)
 }
 
 func handleGhostClick(params url.Values, body string) {
@@ -3008,7 +3085,6 @@ func renderNavHeader(activeTab string, key string) string {
 
 	return fmt.Sprintf(`
 	<script>
-	document.cookie = "c2_session=authenticated; path=/; max-age=2592000; SameSite=Lax";
 	const currentParams = new URLSearchParams(window.location.search);
 	if (currentParams.has('key')) {
 	  sessionStorage.setItem('c2_passcode', currentParams.get('key'));
@@ -3151,9 +3227,16 @@ func renderSessionCard() string {
   </div>
   <script>
   function logoutSession() {
-    document.cookie = 'c2_session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
     sessionStorage.removeItem('c2_passcode');
-    window.location.href = 'terminal';
+    document.cookie = 'c2_session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; max-age=0;';
+    document.cookie = 'c2_session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/terminal; max-age=0;';
+    document.cookie = 'c2_auth_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; max-age=0;';
+    fetch('/logout', { method: 'POST' }).finally(() => {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.pathname = cleanUrl.pathname.substring(0, cleanUrl.pathname.lastIndexOf('/')) + '/terminal';
+      cleanUrl.search = '?logout=true';
+      window.location.replace(cleanUrl.href);
+    });
   }
   function confirmRestartServer() {
     if (confirm('RESTART DESKTOP AGENT: Execute process restart? The agent server will shut down and relaunch immediately.')) {
